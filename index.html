@@ -580,11 +580,9 @@
     }
 
     function esc(v) {
-      return String(v === undefined || v === null ? "" : v)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+      const d = document.createElement("div");
+      d.textContent = v === undefined || v === null ? "" : String(v);
+      return d.innerHTML.split(String.fromCharCode(34)).join("&" + "quot;");
     }
 
     function getStoreMeta(shortStore, fullStore) {
