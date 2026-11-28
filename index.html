@@ -1036,7 +1036,7 @@
 
   <script>
     (function () {
-      const CACHE_KEY = "sabipricez_data_cache_v4";
+      const CACHE_KEY = "sabipricez_data_cache_v5";
       let appData = { updated_at: "", stores: [], items: [] };
       let state = {
         category: "All",
@@ -1571,6 +1571,7 @@
         const active = computed.summaries.find(function (s) { return s.store.label === state.selectedStore; }) || computed.summaries[0];
         if (!active) return;
 
+        const nl = String.fromCharCode(10);
         const lines = ["🛒 *SabiPricez List — " + active.store.short_name + "*", ""];
         active.lineItems.forEach(function (li) {
           if (li.match) {
@@ -1585,7 +1586,7 @@
         });
         lines.push("", "*Estimated Total: ₪" + active.total.toFixed(2) + "*");
 
-        window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+        window.open("https://wa.me/?text=" + encodeURIComponent(lines.join(nl)), "_blank");
       }
 
       async function fetchJsonWithTimeout(url, timeoutMs) {
