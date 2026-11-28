@@ -986,9 +986,9 @@
     <div id="storeFilterRow" class="filter-row"></div>
 
     <div class="filter-row">
-      <button class="chip" id="toggleDeals" data-filter="deals">🏷️ Active Promos</button>
-      <button class="chip" id="toggleLows" data-filter="lows">📉 30-Day Lows</button>
-      <button class="chip" id="toggleWalkOnly" data-filter="walk">🚶 Walkable Only</button>
+      <button class="chip" id="toggleDeals" data-filter="deals">Active Promos</button>
+      <button class="chip" id="toggleLows" data-filter="lows">30-Day Lows</button>
+      <button class="chip" id="toggleWalkOnly" data-filter="walk">Walkable Only</button>
     </div>
 
     <div id="cardsGrid" class="cards-grid">
@@ -1002,7 +1002,7 @@
       <div class="dock-controls">
         <div class="search-box">
           <input id="searchInput" class="search-input" type="text" placeholder="Search English or עברית..." />
-          <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">✕</button>
+          <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">x</button>
         </div>
         <button id="basketFab" class="basket-fab" type="button">
           <span>Basket</span>
@@ -1017,11 +1017,11 @@
       <div class="drawer-header">
         <div class="drawer-top-row">
           <div class="drawer-title">Smart Basket</div>
-          <button id="closeDrawerBtn" class="icon-close" type="button" aria-label="Close">✕</button>
+          <button id="closeDrawerBtn" class="icon-close" type="button" aria-label="Close">x</button>
         </div>
         <div class="mode-switch">
-          <button id="modePlanBtn" class="mode-btn active" type="button" data-mode="plan">🏠 Plan at Home</button>
-          <button id="modeAisleBtn" class="mode-btn" type="button" data-mode="aisle">🛒 Shop in Aisle</button>
+          <button id="modePlanBtn" class="mode-btn active" type="button" data-mode="plan">Plan at Home</button>
+          <button id="modeAisleBtn" class="mode-btn" type="button" data-mode="aisle">Shop in Aisle</button>
         </div>
       </div>
 
@@ -1035,7 +1035,7 @@
   </div>
 
   <script>
-    const CACHE_KEY = "sabipricez_data_cache_v6";
+    const CACHE_KEY = "sabipricez_data_cache_v7";
     let appData = { updated_at: "", stores: [], items: [] };
     let state = {
       category: "All",
@@ -1077,7 +1077,7 @@
       else if (s.includes("אושר עד")) cls = "store-osher";
       else if (s.includes("שופרסל")) cls = "store-shufersal";
       else if (s.includes("am:pm")) cls = "store-ampm";
-      return { cls, isWalk, icon: isWalk ? "🚶" : "🚗" };
+      return { cls, isWalk, icon: isWalk ? "[W]" : "[D]" };
     }
 
     function updateFreshness(updatedAt, isCached) {
@@ -1118,22 +1118,24 @@
         return;
       }
 
-      const allBtn = `<button type="button" class="chip store-chip ${state.storeFilter === "All" ? "active" : ""}" data-store="All">All Stores</button>`;
-      const storeBtns = activeStores.map((s) => {
-        const icon = s.tier === "neighborhood" ? "🚶" : "🚗";
+      let html = `<button type="button" class="chip store-chip ${state.storeFilter === "All" ? "active" : ""}" data-store="All">All Stores</button>`;
+      for (const s of activeStores) {
+        const icon = s.tier === "neighborhood" ? "[W]" : "[D]";
         const active = state.storeFilter === s.label ? "active" : "";
-        return `<button type="button" class="chip store-chip ${active}" data-store="${esc(s.label)}">${icon} ${esc(s.short_name || s.label)}</button>`;
-      });
-      row.innerHTML = allBtn + storeBtns.join("");
+        html += `<button type="button" class="chip store-chip ${active}" data-store="${esc(s.label)}">${icon} ${esc(s.short_name || s.label)}</button>`;
+      }
+      row.innerHTML = html;
     }
 
     function renderCategories() {
       const cats = ["All", ...new Set((appData.items || []).map((i) => i.category).filter(Boolean))];
       const strip = document.getElementById("catStrip");
-      strip.innerHTML = cats.map((c) => {
+      let html = "";
+      for (const c of cats) {
         const active = state.category === c ? "active" : "";
-        return `<button type="button" class="cat-pill ${active}" data-cat="${esc(c)}">${esc(c)}</button>`;
-      }).join("");
+        html += `<button type="button" class="cat-pill ${active}" data-cat="${esc(c)}">${esc(c)}</button>`;
+      }
+      strip.innerHTML = html;
     }
 
     function updateBasketBadge() {
@@ -1180,9 +1182,9 @@
       const shelf = Number(m.price ?? effUp) || effUp;
       const hasDiscount = effUp < baseUp - 0.01;
       const promoClass = m.promo && m.promo.promo_unit_price ? "active-deal" : "info-deal";
-      const promoIcon = m.promo && m.promo.promo_unit_price ? "🏷️" : "ℹ️";
+      const promoTag = m.promo && m.promo.promo_unit_price ? "PROMO" : "INFO";
       const promoHtml = m.promo
-        ? `<div class="promo-pill ${promoClass}">${promoIcon} ${esc(m.promo.desc)}</div>`
+        ? `<div class="promo-pill ${promoClass}">${promoTag}: ${esc(m.promo.desc)}</div>`
         : "";
 
       return `
@@ -1223,7 +1225,11 @@
           </div>
         `;
         const retryBtn = document.getElementById("retryLoadBtn");
-        if (retryBtn) retryBtn.addEventListener("click", () => loadPrices(true));
+        if (retryBtn) {
+          retryBtn.addEventListener("click", () => {
+            loadPrices(true);
+          });
+        }
         return;
       }
 
@@ -1246,7 +1252,8 @@
         return;
       }
 
-      grid.innerHTML = filtered.map((item) => {
+      let html = "";
+      for (const item of filtered) {
         const matches = getFilteredMatches(item);
         const qty = state.basket[item.name] || 0;
         const isExpanded = !!state.expanded[item.name];
@@ -1269,18 +1276,23 @@
 
         const uniqueStores = new Set(matches.map((m) => m.short_store || m.store)).size;
         const stepperHtml = qty > 0
-          ? `<button type="button" class="stepper-btn" data-qty-delta="-1" data-item="${esc(item.name)}" aria-label="Decrease">−</button>
+          ? `<button type="button" class="stepper-btn" data-qty-delta="-1" data-item="${esc(item.name)}" aria-label="Decrease">-</button>
              <span class="stepper-qty num">${qty}</span>
              <button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="${esc(item.name)}" aria-label="Increase">+</button>`
           : `<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="${esc(item.name)}" aria-label="Add">+</button>`;
 
         const expandLabel = isExpanded
-          ? "Show top picks ▲"
+          ? "Show top picks"
           : (uniqueStores > 1
-              ? `Compare all ${uniqueStores} stores (${matches.length} options) ▾`
-              : `Show all ${matches.length} options ▾`);
+              ? `Compare all ${uniqueStores} stores (${matches.length} options)`
+              : `Show all ${matches.length} options`);
 
-        return `
+        let rowsHtml = "";
+        for (let idx = 0; idx < visibleMatches.length; idx++) {
+          rowsHtml += renderMatchRow(visibleMatches[idx], idx === 0, idx === walkHighlightIdx);
+        }
+
+        html += `
           <article class="card">
             <div class="card-header">
               <div class="card-title-group">
@@ -1288,17 +1300,16 @@
                 <div class="card-title">${esc(item.name)}</div>
               </div>
               <div class="card-badges">
-                ${isLow ? `<span class="low-badge num">↓ ${Number(item.trend.pct_below_avg || 0)}% · 30d Low</span>` : ""}
+                ${isLow ? `<span class="low-badge num">-${Number(item.trend.pct_below_avg || 0)}% · 30d Low</span>` : ""}
                 <div class="stepper">${stepperHtml}</div>
               </div>
             </div>
-            <div class="matches-list">
-              ${visibleMatches.map((m, idx) => renderMatchRow(m, idx === 0, idx === walkHighlightIdx)).join("")}
-            </div>
+            <div class="matches-list">${rowsHtml}</div>
             ${matches.length > 2 ? `<button type="button" class="expand-btn" data-expand-item="${esc(item.name)}">${expandLabel}</button>` : ""}
           </article>
         `;
-      }).join("");
+      }
+      grid.innerHTML = html;
     }
 
     function computeStoreSummaries() {
@@ -1310,29 +1321,29 @@
       );
 
       let splitTotal = customTotal;
-      basketEntries.forEach(([itemName, qty]) => {
+      for (const [itemName, qty] of basketEntries) {
         const item = (appData.items || []).find((i) => i.name === itemName);
-        if (!item || !item.matches || !item.matches.length) return;
+        if (!item || !item.matches || !item.matches.length) continue;
         const best = item.matches[0];
         const unitShelf = (best.promo && best.promo.promo_unit_price && qty >= (best.promo.min_qty || 1))
           ? best.price * (best.promo.promo_unit_price / best.unit_price)
           : best.price;
         splitTotal += unitShelf * qty;
-      });
+      }
 
       const summaries = activeStores.map((store) => {
         let total = customTotal;
         let missing = 0;
         const lineItems = [];
 
-        basketEntries.forEach(([itemName, qty]) => {
+        for (const [itemName, qty] of basketEntries) {
           const item = (appData.items || []).find((i) => i.name === itemName);
-          if (!item) return;
+          if (!item) continue;
           const storeMatches = (item.matches || []).filter((m) => m.store === store.label);
           if (!storeMatches.length) {
             missing++;
             lineItems.push({ itemName, qty, match: null, lineCost: 0, promoApplied: false });
-            return;
+            continue;
           }
           const best = storeMatches[0];
           const minQty = (best.promo && best.promo.min_qty) ? best.promo.min_qty : 1;
@@ -1353,7 +1364,7 @@
             hasOpenPromo,
             minQty
           });
-        });
+        }
 
         return { store, total, missing, lineItems };
       }).sort((a, b) => (a.missing - b.missing) || (a.total - b.total));
@@ -1384,36 +1395,41 @@
       const cheapestOverall = summaries[0];
       const cheapestWalk = summaries.find((s) => s.store.tier === "neighborhood");
 
-      const storeTabsHtml = `
-        <div class="store-tabs">
-          ${summaries.map((s) => `
-            <button type="button" class="store-tab ${s.store.label === activeSummary.store.label ? "active" : ""}" data-select-store="${esc(s.store.label)}">
-              <div class="store-tab-name">${s.store.tier === "neighborhood" ? "🚶" : "🚗"} ${esc(s.store.short_name)}</div>
-              <div class="store-tab-total num">₪${s.total.toFixed(2)}</div>
-            </button>
-          `).join("")}
-        </div>
-      `;
+      let tabsHtml = `<div class="store-tabs">`;
+      for (const s of summaries) {
+        const icon = s.store.tier === "neighborhood" ? "[W]" : "[D]";
+        const active = s.store.label === activeSummary.store.label ? "active" : "";
+        tabsHtml += `
+          <button type="button" class="store-tab ${active}" data-select-store="${esc(s.store.label)}">
+            <div class="store-tab-name">${icon} ${esc(s.store.short_name)}</div>
+            <div class="store-tab-total num">₪${s.total.toFixed(2)}</div>
+          </button>
+        `;
+      }
+      tabsHtml += `</div>`;
 
       if (state.basketMode === "aisle") {
-        const allRows = [
-          ...activeSummary.lineItems.map((li) => ({
+        const allRows = [];
+        for (const li of activeSummary.lineItems) {
+          allRows.push({
             key: "staple:" + li.itemName,
             title: li.itemName,
             hebrew: li.match ? li.match.product : "Not stocked at this branch",
             qty: li.qty,
             cost: li.lineCost,
             promo: li.promoApplied ? li.match.promo.desc : ""
-          })),
-          ...state.customItems.map((c) => ({
+          });
+        }
+        for (const c of state.customItems) {
+          allRows.push({
             key: c.id,
             title: c.name,
             hebrew: "Custom item",
             qty: c.qty || 1,
             cost: (Number(c.price) || 0) * (Number(c.qty) || 1),
             promo: ""
-          }))
-        ];
+          });
+        }
 
         const unchecked = allRows.filter((r) => !state.checkedIds[r.key]);
         const checked = allRows.filter((r) => !!state.checkedIds[r.key]);
@@ -1421,8 +1437,24 @@
         const remainingCost = unchecked.reduce((sum, r) => sum + r.cost, 0);
         const pctDone = allRows.length ? Math.round((checked.length / allRows.length) * 100) : 0;
 
+        let aisleRowsHtml = "";
+        for (const r of sortedRows) {
+          const isChecked = !!state.checkedIds[r.key];
+          aisleRowsHtml += `
+            <div class="aisle-row ${isChecked ? "checked" : ""}" data-check-key="${esc(r.key)}">
+              <div class="aisle-check">${isChecked ? "v" : ""}</div>
+              <div class="basket-item-meta">
+                <div class="aisle-name basket-item-title">${r.qty}x ${esc(r.title)}</div>
+                <div class="basket-item-he">${esc(r.hebrew)}</div>
+                ${r.promo ? `<div class="promo-pill active-deal" style="margin-top:4px;">PROMO: ${esc(r.promo)}</div>` : ""}
+              </div>
+              <div class="num" style="font-weight:800;font-size:15px;">${r.cost > 0 ? "₪" + r.cost.toFixed(2) : "-"}</div>
+            </div>
+          `;
+        }
+
         body.innerHTML = `
-          ${storeTabsHtml}
+          ${tabsHtml}
           <div class="aisle-progress">
             <div class="aisle-progress-top">
               <span>${checked.length} of ${allRows.length} items in cart</span>
@@ -1430,22 +1462,7 @@
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pctDone}%"></div></div>
           </div>
-          <div class="basket-list">
-            ${sortedRows.map((r) => {
-              const isChecked = !!state.checkedIds[r.key];
-              return `
-                <div class="aisle-row ${isChecked ? "checked" : ""}" data-check-key="${esc(r.key)}">
-                  <div class="aisle-check">${isChecked ? "✓" : ""}</div>
-                  <div class="basket-item-meta">
-                    <div class="aisle-name basket-item-title">${r.qty}× ${esc(r.title)}</div>
-                    <div class="basket-item-he">${esc(r.hebrew)}</div>
-                    ${r.promo ? `<div class="promo-pill active-deal" style="margin-top:4px;">🏷️ ${esc(r.promo)}</div>` : ""}
-                  </div>
-                  <div class="num" style="font-weight:800;font-size:15px;">${r.cost > 0 ? "₪" + r.cost.toFixed(2) : "—"}</div>
-                </div>
-              `;
-            }).join("")}
-          </div>
+          <div class="basket-list">${aisleRowsHtml}</div>
         `;
         return;
       }
@@ -1453,74 +1470,81 @@
       let walkVsDriveHtml = "";
       if (cheapestWalk && cheapestOverall.store.tier === "big_box" && cheapestWalk.total > cheapestOverall.total + 1) {
         const diff = cheapestWalk.total - cheapestOverall.total;
-        walkVsDriveHtml = `<div>🚗 Driving to <strong>${esc(cheapestOverall.store.short_name)}</strong> saves <span class="callout-highlight num">₪${diff.toFixed(2)}</span> vs walking to <strong>${esc(cheapestWalk.store.short_name)}</strong>.</div>`;
+        walkVsDriveHtml = `<div><strong>${esc(cheapestOverall.store.short_name)}</strong> saves <span class="callout-highlight num">₪${diff.toFixed(2)}</span> vs <strong>${esc(cheapestWalk.store.short_name)}</strong>.</div>`;
       } else if (cheapestWalk && cheapestWalk.store.label === cheapestOverall.store.label) {
-        walkVsDriveHtml = `<div>🚶 <strong>${esc(cheapestWalk.store.short_name)}</strong> is both walkable and the cheapest single store!</div>`;
+        walkVsDriveHtml = `<div><strong>${esc(cheapestWalk.store.short_name)}</strong> is walkable and the cheapest single store.</div>`;
       }
 
       const splitSavings = activeSummary.total - splitTotal;
       const splitHtml = splitSavings > 3
-        ? `<div>🔀 Splitting across stores drops total to <span class="callout-highlight num">₪${splitTotal.toFixed(2)}</span> (saves ₪${splitSavings.toFixed(2)}).</div>`
+        ? `<div>Splitting across stores drops total to <span class="callout-highlight num">₪${splitTotal.toFixed(2)}</span> (saves ₪${splitSavings.toFixed(2)}).</div>`
         : "";
 
+      let itemsHtml = "";
+      for (const li of activeSummary.lineItems) {
+        const needMore = li.hasOpenPromo && li.qty < li.minQty;
+        const addCount = Math.ceil(li.minQty - li.qty);
+        const bundleCost = li.match
+          ? (li.match.price * (li.match.promo.promo_unit_price / li.match.unit_price) * li.minQty)
+          : 0;
+
+        let promoNotice = "";
+        if (needMore) {
+          promoNotice = `
+            <button type="button" class="nudge-pill" data-nudge-item="${esc(li.itemName)}" data-nudge-qty="${li.minQty}">
+              <span>Add ${addCount} more for: ${esc(li.match.promo.desc)}</span>
+              <span class="num">-> ₪${bundleCost.toFixed(2)}</span>
+            </button>
+          `;
+        } else if (li.promoApplied) {
+          promoNotice = `<div class="promo-pill active-deal">Deal active: ${esc(li.match.promo.desc)}</div>`;
+        }
+
+        itemsHtml += `
+          <div class="basket-row">
+            <div class="basket-row-main">
+              <div class="basket-item-meta">
+                <div class="basket-item-title">${esc(li.itemName)}</div>
+                <div class="basket-item-he">${li.match ? esc(li.match.product) : "Not available at this store"}</div>
+              </div>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" data-qty-delta="-1" data-item="${esc(li.itemName)}">-</button>
+                <span class="stepper-qty num">${li.qty}</span>
+                <button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="${esc(li.itemName)}">+</button>
+              </div>
+              <div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">${li.match ? "₪" + li.lineCost.toFixed(2) : "-"}</div>
+            </div>
+            ${promoNotice}
+          </div>
+        `;
+      }
+
+      for (const c of state.customItems) {
+        const p = Number(c.price) || 0;
+        const q = Number(c.qty) || 1;
+        itemsHtml += `
+          <div class="basket-row">
+            <div class="basket-row-main">
+              <div class="basket-item-meta">
+                <div class="basket-item-title">${esc(c.name)}</div>
+                <div style="font-size:11.5px;color:var(--ink-muted);">Custom item</div>
+              </div>
+              <div class="num" style="font-weight:800;font-size:14px;">${p > 0 ? "₪" + (p * q).toFixed(2) : "Est. ₪0"}</div>
+              <button type="button" class="icon-close" style="width:28px;height:28px;font-size:12px;" data-remove-custom="${esc(c.id)}">x</button>
+            </div>
+          </div>
+        `;
+      }
+
       body.innerHTML = `
-        ${storeTabsHtml}
+        ${tabsHtml}
         ${(walkVsDriveHtml || splitHtml) ? `<div class="callout-card">${walkVsDriveHtml}${splitHtml}</div>` : ""}
         <form class="custom-add-form" id="customAddForm">
           <input id="customItemName" class="custom-name-input" type="text" placeholder="Add extra item (e.g. Dish soap)..." />
           <input id="customItemPrice" class="custom-price-input num" type="number" step="0.5" min="0" placeholder="₪ Est." />
           <button type="submit" class="custom-add-btn">+ Add</button>
         </form>
-        <div class="basket-list">
-          ${activeSummary.lineItems.map((li) => {
-            const needMore = li.hasOpenPromo && li.qty < li.minQty;
-            const addCount = Math.ceil(li.minQty - li.qty);
-            const bundleCost = li.match
-              ? (li.match.price * (li.match.promo.promo_unit_price / li.match.unit_price) * li.minQty)
-              : 0;
-
-            return `
-              <div class="basket-row">
-                <div class="basket-row-main">
-                  <div class="basket-item-meta">
-                    <div class="basket-item-title">${esc(li.itemName)}</div>
-                    <div class="basket-item-he">${li.match ? esc(li.match.product) : "Not available at this store"}</div>
-                  </div>
-                  <div class="stepper">
-                    <button type="button" class="stepper-btn" data-qty-delta="-1" data-item="${esc(li.itemName)}">−</button>
-                    <span class="stepper-qty num">${li.qty}</span>
-                    <button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="${esc(li.itemName)}">+</button>
-                  </div>
-                  <div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">${li.match ? "₪" + li.lineCost.toFixed(2) : "—"}</div>
-                </div>
-                ${needMore
-                  ? `<button type="button" class="nudge-pill" data-nudge-item="${esc(li.itemName)}" data-nudge-qty="${li.minQty}">
-                       <span>🏷️ Add ${addCount} more to unlock: ${esc(li.match.promo.desc)}</span>
-                       <span class="num">→ ₪${bundleCost.toFixed(2)}</span>
-                     </button>`
-                  : (li.promoApplied
-                      ? `<div class="promo-pill active-deal">✓ Deal unlocked: ${esc(li.match.promo.desc)}</div>`
-                      : "")}
-              </div>
-            `;
-          }).join("")}
-          ${state.customItems.map((c) => {
-            const p = Number(c.price) || 0;
-            const q = Number(c.qty) || 1;
-            return `
-              <div class="basket-row">
-                <div class="basket-row-main">
-                  <div class="basket-item-meta">
-                    <div class="basket-item-title">${esc(c.name)}</div>
-                    <div style="font-size:11.5px;color:var(--ink-muted);">Custom item</div>
-                  </div>
-                  <div class="num" style="font-weight:800;font-size:14px;">${p > 0 ? "₪" + (p * q).toFixed(2) : "Est. ₪0"}</div>
-                  <button type="button" class="icon-close" style="width:28px;height:28px;font-size:12px;" data-remove-custom="${esc(c.id)}">✕</button>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
+        <div class="basket-list">${itemsHtml}</div>
       `;
 
       const form = document.getElementById("customAddForm");
@@ -1547,22 +1571,23 @@
       const active = summaries.find((s) => s.store.label === state.selectedStore) || summaries[0];
       if (!active) return;
 
-      const lines = ["🛒 *SabiPricez List — " + active.store.short_name + "*", ""];
-      active.lineItems.forEach((li) => {
+      const lines = ["*SabiPricez List - " + active.store.short_name + "*", ""];
+      for (const li of active.lineItems) {
         if (li.match) {
-          lines.push("• " + li.qty + "× " + li.itemName + " (" + li.match.product + ") — ₪" + li.lineCost.toFixed(2));
+          lines.push("- " + li.qty + "x " + li.itemName + " (" + li.match.product + ") - ₪" + li.lineCost.toFixed(2));
         } else {
-          lines.push("• " + li.qty + "× " + li.itemName);
+          lines.push("- " + li.qty + "x " + li.itemName);
         }
-      });
-      state.customItems.forEach((c) => {
+      }
+      for (const c of state.customItems) {
         const p = Number(c.price) || 0;
-        lines.push("• " + (c.qty || 1) + "× " + c.name + (p > 0 ? " — ₪" + p.toFixed(2) : ""));
-      });
+        lines.push("- " + (c.qty || 1) + "x " + c.name + (p > 0 ? " - ₪" + p.toFixed(2) : ""));
+      }
       lines.push("", "*Estimated Total: ₪" + active.total.toFixed(2) + "*");
 
-      const msg = encodeURIComponent(lines.join("\n"));
-      window.open("https://wa.me/?text=" + msg, "_blank");
+      const sep = String.fromCharCode(10);
+      const encoded = encodeURIComponent(lines.join(sep));
+      window.open("https://wa.me/?text=" + encoded, "_blank");
     }
 
     async function loadPrices(isRetry) {
@@ -1615,7 +1640,7 @@
       renderCards();
     });
 
-    document.querySelectorAll("[data-filter]").forEach((btn) => {
+    for (const btn of document.querySelectorAll("[data-filter]")) {
       btn.addEventListener("click", () => {
         const type = btn.getAttribute("data-filter");
         if (type === "deals") state.onlyDeals = !state.onlyDeals;
@@ -1626,7 +1651,7 @@
         document.getElementById("toggleWalkOnly").classList.toggle("active", state.walkOnly);
         renderCards();
       });
-    });
+    }
 
     document.getElementById("catStrip").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-cat]");
@@ -1677,14 +1702,14 @@
       }
     });
 
-    document.querySelectorAll("[data-mode]").forEach((btn) => {
+    for (const btn of document.querySelectorAll("[data-mode]")) {
       btn.addEventListener("click", () => {
         state.basketMode = btn.getAttribute("data-mode");
         document.getElementById("modePlanBtn").classList.toggle("active", state.basketMode === "plan");
         document.getElementById("modeAisleBtn").classList.toggle("active", state.basketMode === "aisle");
         renderBasketDrawer();
       });
-    });
+    }
 
     document.getElementById("drawerBody").addEventListener("click", (e) => {
       const storeBtn = e.target.closest("[data-select-store]");
