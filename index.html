@@ -560,7 +560,7 @@
     let appData = { updated_at: "", stores: [], items: [] };
     let state = {
       category: "All",
-      storeFilter: "All",
+      storeFilters: [],
       search: "",
       onlyDeals: false,
       onlyLows: false,
@@ -628,7 +628,7 @@
       }
     }
 
-    function renderStoreFilters() {
+   function renderStoreFilters() {
       const row = document.getElementById("storeFilterRow");
       const activeStores = (appData.stores || []).filter(function (s) {
         return (appData.items || []).some(function (it) {
@@ -639,11 +639,12 @@
         row.innerHTML = "";
         return;
       }
-      let html = '<button type="button" class="chip store-chip ' + (state.storeFilter === "All" ? "active" : "") + '" data-store="All">All Stores</button>';
+      const isAll = state.storeFilters.length === 0;
+      let html = '<button type="button" class="chip store-chip ' + (isAll ? "active" : "") + '" data-store="All">All Stores</button>';
       for (let i = 0; i < activeStores.length; i++) {
         const s = activeStores[i];
         const tag = s.tier === "neighborhood" ? "Walk" : "Drive";
-        const active = state.storeFilter === s.label ? "active" : "";
+        const active = state.storeFilters.indexOf(s.label) !== -1 ? "active" : "";
         html += '<button type="button" class="chip store-chip ' + active + '" data-store="' + esc(s.label) + '">' + tag + ': ' + esc(s.short_name || s.label) + '</button>';
       }
       row.innerHTML = html;
