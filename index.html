@@ -628,7 +628,7 @@
       }
     }
 
-   function renderStoreFilters() {
+    function renderStoreFilters() {
       const row = document.getElementById("storeFilterRow");
       const activeStores = (appData.stores || []).filter(function (s) {
         return (appData.items || []).some(function (it) {
@@ -695,8 +695,10 @@
 
     function getFilteredMatches(item) {
       let matches = Array.isArray(item.matches) ? item.matches : [];
-      if (state.storeFilter !== "All") {
-        matches = matches.filter(function (m) { return m.store === state.storeFilter; });
+      if (state.storeFilters.length > 0) {
+        matches = matches.filter(function (m) {
+          return state.storeFilters.indexOf(m.store) !== -1;
+        });
       }
       if (state.walkOnly) {
         matches = matches.filter(function (m) { return getStoreMeta(m.short_store, m.store).isWalk; });
@@ -863,6 +865,7 @@
       }
 
       const activeStores = (appData.stores || []).filter(function (s) {
+        if (state.storeFilters.length > 0 && state.storeFilters.indexOf(s.label) === -1) return false;
         return (appData.items || []).some(function (it) {
           return (it.matches || []).some(function (m) { return m.store === s.label; });
         });
@@ -874,7 +877,14 @@
         const qty = Number(basketEntries[i][1] || 0);
         const item = (appData.items || []).find(function (it) { return it.name === itemName; });
         if (!item || !item.matches || !item.matches.length) continue;
-        const best = item.matches[0];
+        let itemMatches = item.matches;
+        if (state.storeFilters.length > 0) {
+          itemMatches = itemMatches.filter(function (m) {
+            return state.storeFilters.indexOf(m.store) !== -1;
+          });
+        }
+        if (!itemMatches.length) continue;
+        const best = itemMatches[0];
         const unitShelf = (best.promo && best.promo.promo_unit_price && qty >= Number(best.promo.min_qty || 1))
           ? best.price * (best.promo.promo_unit_price / best.unit_price)
           : best.price;
@@ -1192,9 +1202,22 @@
     document.getElementById("storeFilterRow").addEventListener("click", function (e) {
       const btn = e.target.closest("[data-store]");
       if (!btn) return;
-      state.storeFilter = btn.getAttribute("data-store");
+      const val = btn.getAttribute("data-store");
+      if (val === "All") {
+        state.storeFilters = [];
+      } else {
+        const idx = state.storeFilters.indexOf(val);
+        if (idx === -1) {
+          state.storeFilters.push(val);
+        } else {
+          state.storeFilters.splice(idx, 1);
+        }
+      }
       renderStoreFilters();
       renderCards();
+      if (document.getElementById("drawerBackdrop").classList.contains("open")) {
+        renderBasketDrawer();
+      }
     });
 
     const filterBtns = document.querySelectorAll("[data-filter]");
