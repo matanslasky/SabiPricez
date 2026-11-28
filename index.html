@@ -71,8 +71,6 @@
       gap: 12px;
     }
 
-    .brand { display: flex; align-items: center; min-width: 0; }
-
     .logo-wrap {
       height: 44px;
       padding: 4px 10px;
@@ -493,16 +491,14 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <div class="logo-wrap">
-          <img
-            src="logo.jpg"
-            alt="SabiPricez"
-            onload="this.style.display='block';"
-            onerror="if (!this.dataset.triedIcon) { this.dataset.triedIcon='1'; this.src='icon.jpg'; } else { this.remove(); document.getElementById('logoFallback').style.display='inline'; }"
-          />
-          <span id="logoFallback" class="logo-fallback" style="display:none;">SabiPricez</span>
-        </div>
+      <div class="logo-wrap">
+        <img
+          src="logo.jpg"
+          alt="SabiPricez"
+          onload="this.style.display='block';"
+          onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='icon.jpg';}else{this.remove();document.getElementById('logoFallback').style.display='inline';}"
+        />
+        <span id="logoFallback" class="logo-fallback" style="display:none;">SabiPricez</span>
       </div>
       <div id="freshnessPill" class="freshness-pill">
         <span class="freshness-dot"></span>
@@ -560,7 +556,7 @@
   </div>
 
   <script>
-    const CACHE_KEY = "sabipricez_cache_v8";
+    const CACHE_KEY = "sabipricez_cache_v9";
     let appData = { updated_at: "", stores: [], items: [] };
     let state = {
       category: "All",
@@ -583,8 +579,8 @@
       localStorage.setItem("sabipricez_checked_v1", JSON.stringify(state.checkedIds));
     }
 
-    function esc(str) {
-      return String(str ?? "")
+    function esc(v) {
+      return String(v === undefined || v === null ? "" : v)
         .replace(/&/g, "&")
         .replace(/</g, "<")
         .replace(/>/g, ">")
@@ -593,16 +589,18 @@
 
     function getStoreMeta(shortStore, fullStore) {
       const s = String(shortStore || fullStore || "").toLowerCase();
-      const storeObj = (appData.stores || []).find((st) => st.label === fullStore || st.short_name === shortStore);
+      const storeObj = (appData.stores || []).find(function (st) {
+        return st.label === fullStore || st.short_name === shortStore;
+      });
       const isWalk = storeObj
         ? storeObj.tier === "neighborhood"
-        : (s.includes("בן יהודה") || s.includes("שופרסל שלי") || s.includes("am:pm"));
+        : (s.indexOf("בן יהודה") !== -1 || s.indexOf("שופרסל שלי") !== -1 || s.indexOf("am:pm") !== -1);
       let cls = "store-default";
-      if (s.includes("רמי לוי")) cls = "store-rami";
-      else if (s.includes("אושר עד")) cls = "store-osher";
-      else if (s.includes("שופרסל")) cls = "store-shufersal";
-      else if (s.includes("am:pm")) cls = "store-ampm";
-      return { cls, isWalk, tag: isWalk ? "Walk" : "Drive" };
+      if (s.indexOf("רמי לוי") !== -1) cls = "store-rami";
+      else if (s.indexOf("אושר עד") !== -1) cls = "store-osher";
+      else if (s.indexOf("שופרסל") !== -1) cls = "store-shufersal";
+      else if (s.indexOf("am:pm") !== -1) cls = "store-ampm";
+      return { cls: cls, isWalk: isWalk, tag: isWalk ? "Walk" : "Drive" };
     }
 
     function updateFreshness(updatedAt, isCached) {
@@ -634,41 +632,55 @@
 
     function renderStoreFilters() {
       const row = document.getElementById("storeFilterRow");
-      const activeStores = (appData.stores || []).filter((s) =>
-        (appData.items || []).some((it) => (it.matches || []).some((m) => m.store === s.label))
-      );
+      const activeStores = (appData.stores || []).filter(function (s) {
+        return (appData.items || []).some(function (it) {
+          return (it.matches || []).some(function (m) { return m.store === s.label; });
+        });
+      });
       if (!activeStores.length) {
         row.innerHTML = "";
         return;
       }
-      let html = `<button type="button" class="chip store-chip ${state.storeFilter === "All" ? "active" : ""}" data-store="All">All Stores</button>`;
-      for (const s of activeStores) {
+      let html = '<button type="button" class="chip store-chip ' + (state.storeFilter === "All" ? "active" : "") + '" data-store="All">All Stores</button>';
+      for (let i = 0; i < activeStores.length; i++) {
+        const s = activeStores[i];
         const tag = s.tier === "neighborhood" ? "Walk" : "Drive";
         const active = state.storeFilter === s.label ? "active" : "";
-        html += `<button type="button" class="chip store-chip ${active}" data-store="${esc(s.label)}">${tag}: ${esc(s.short_name || s.label)}</button>`;
+        html += '<button type="button" class="chip store-chip ' + active + '" data-store="' + esc(s.label) + '">' + tag + ': ' + esc(s.short_name || s.label) + '</button>';
       }
       row.innerHTML = html;
     }
 
     function renderCategories() {
-      const cats = ["All", ...new Set((appData.items || []).map((i) => i.category).filter(Boolean))];
-      const strip = document.getElementById("catStrip");
-      let html = "";
-      for (const c of cats) {
-        const active = state.category === c ? "active" : "";
-        html += `<button type="button" class="cat-pill ${active}" data-cat="${esc(c)}">${esc(c)}</button>`;
+      const seen = {};
+      const cats = ["All"];
+      const items = appData.items || [];
+      for (let i = 0; i < items.length; i++) {
+        const c = items[i] && items[i].category;
+        if (c && !seen[c]) {
+          seen[c] = true;
+          cats.push(c);
+        }
       }
-      strip.innerHTML = html;
+      let html = "";
+      for (let i = 0; i < cats.length; i++) {
+        const c = cats[i];
+        const active = state.category === c ? "active" : "";
+        html += '<button type="button" class="cat-pill ' + active + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+      }
+      document.getElementById("catStrip").innerHTML = html;
     }
 
     function updateBasketBadge() {
-      const stapleCount = Object.values(state.basket).reduce((a, b) => a + b, 0);
-      const customCount = state.customItems.reduce((a, b) => a + (b.qty || 1), 0);
-      document.getElementById("basketCountBadge").textContent = String(stapleCount + customCount);
+      let count = 0;
+      const bKeys = Object.keys(state.basket);
+      for (let i = 0; i < bKeys.length; i++) count += Number(state.basket[bKeys[i]] || 0);
+      for (let i = 0; i < state.customItems.length; i++) count += Number(state.customItems[i].qty || 1);
+      document.getElementById("basketCountBadge").textContent = String(count);
     }
 
     function changeQty(itemName, delta) {
-      const curr = state.basket[itemName] || 0;
+      const curr = Number(state.basket[itemName] || 0);
       const next = Math.max(0, curr + delta);
       if (next === 0) {
         delete state.basket[itemName];
@@ -679,60 +691,60 @@
       saveState();
       updateBasketBadge();
       renderCards();
-      if (document.getElementById("drawerBackdrop").classList.contains("open")) {
-        renderBasketDrawer();
-      }
+      if (document.getElementById("drawerBackdrop").classList.contains("open")) renderBasketDrawer();
     }
 
     function getFilteredMatches(item) {
       let matches = Array.isArray(item.matches) ? item.matches : [];
       if (state.storeFilter !== "All") {
-        matches = matches.filter((m) => m.store === state.storeFilter);
+        matches = matches.filter(function (m) { return m.store === state.storeFilter; });
       }
       if (state.walkOnly) {
-        matches = matches.filter((m) => getStoreMeta(m.short_store, m.store).isWalk);
+        matches = matches.filter(function (m) { return getStoreMeta(m.short_store, m.store).isWalk; });
       }
       if (state.onlyDeals) {
-        matches = matches.filter((m) => m.promo && m.promo.promo_unit_price);
+        matches = matches.filter(function (m) { return m.promo && m.promo.promo_unit_price; });
       }
       return matches;
     }
 
     function renderMatchRow(m, isWinner, isWalkHighlight) {
       const meta = getStoreMeta(m.short_store, m.store);
-      const effUp = Number(m.effective_unit_price ?? m.unit_price ?? m.price ?? 0) || 0;
-      const baseUp = Number(m.unit_price ?? effUp) || effUp;
-      const shelf = Number(m.price ?? effUp) || effUp;
+      const rawEff = m.effective_unit_price !== undefined && m.effective_unit_price !== null
+        ? m.effective_unit_price
+        : (m.unit_price !== undefined && m.unit_price !== null ? m.unit_price : m.price);
+      const effUp = Number(rawEff || 0) || 0;
+      const baseUp = Number((m.unit_price !== undefined && m.unit_price !== null ? m.unit_price : effUp) || effUp) || effUp;
+      const shelf = Number((m.price !== undefined && m.price !== null ? m.price : effUp) || effUp) || effUp;
       const hasDiscount = effUp < baseUp - 0.01;
-      const promoClass = m.promo && m.promo.promo_unit_price ? "active-deal" : "info-deal";
-      const promoLabel = m.promo && m.promo.promo_unit_price ? "PROMO" : "INFO";
+      const isOpenPromo = !!(m.promo && m.promo.promo_unit_price);
       const promoHtml = m.promo
-        ? `<div class="promo-pill ${promoClass}">${promoLabel}: ${esc(m.promo.desc)}</div>`
+        ? '<div class="promo-pill ' + (isOpenPromo ? "active-deal" : "info-deal") + '">' + (isOpenPromo ? "PROMO: " : "INFO: ") + esc(m.promo.desc) + '</div>'
         : "";
 
-      return `
-        <div class="match-row ${isWinner ? "winner" : ""}">
-          <div class="match-info">
-            <div class="match-top-line">
-              <span class="store-pill ${meta.cls}">${meta.tag} · ${esc(m.short_store || m.store)}</span>
-              ${isWinner ? `<span class="winner-tag">#1 Best</span>` : ""}
-              ${!isWinner && isWalkHighlight ? `<span class="walk-tag">Best Walk</span>` : ""}
-            </div>
-            <div class="product-name" title="${esc(m.product)}">${esc(m.product)}</div>
-            ${promoHtml}
-          </div>
-          <div class="price-col num">
-            <div>
-              <span class="price-hero">₪${effUp.toFixed(2)}</span>
-              <span class="price-unit">/ ${esc(m.unit || "יח'")}</span>
-            </div>
-            <div class="price-sub">
-              ${hasDiscount ? `<span class="price-strike">₪${baseUp.toFixed(2)}</span>` : ""}
-              Shelf ₪${shelf.toFixed(2)}
-            </div>
-          </div>
-        </div>
-      `;
+      return (
+        '<div class="match-row ' + (isWinner ? "winner" : "") + '">' +
+          '<div class="match-info">' +
+            '<div class="match-top-line">' +
+              '<span class="store-pill ' + meta.cls + '">' + meta.tag + ' · ' + esc(m.short_store || m.store) + '</span>' +
+              (isWinner ? '<span class="winner-tag">#1 Best</span>' : '') +
+              (!isWinner && isWalkHighlight ? '<span class="walk-tag">Best Walk</span>' : '') +
+            '</div>' +
+            '<div class="product-name" title="' + esc(m.product) + '">' + esc(m.product) + '</div>' +
+            promoHtml +
+          '</div>' +
+          '<div class="price-col num">' +
+            '<div>' +
+              '<span class="price-hero">₪' + effUp.toFixed(2) + '</span>' +
+              '<span class="price-unit">/ ' + esc(m.unit || "יח'") + '</span>' +
+            '</div>' +
+            '<div class="price-sub">' +
+              (hasDiscount ? '<span class="price-strike">₪' + baseUp.toFixed(2) + '</span>' : '') +
+              'Shelf ₪' + shelf.toFixed(2) +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function renderCards(errorDetail) {
@@ -740,45 +752,45 @@
       const items = Array.isArray(appData.items) ? appData.items : [];
 
       if (!items.length) {
-        const detailHtml = errorDetail ? `<br/><small>${esc(errorDetail)}</small>` : "";
-        grid.innerHTML = `
-          <div class="empty-state">
-            <div>Unable to load <code>data.json</code>${detailHtml}.</div>
-            <button type="button" class="retry-btn" id="retryLoadBtn">Retry Load</button>
-          </div>
-        `;
+        const detailHtml = errorDetail ? "<br/><small>" + esc(errorDetail) + "</small>" : "";
+        grid.innerHTML =
+          '<div class="empty-state">' +
+            '<div>Unable to load <code>data.json</code>' + detailHtml + '.</div>' +
+            '<button type="button" class="retry-btn" id="retryLoadBtn">Retry Load</button>' +
+          '</div>';
         const retryBtn = document.getElementById("retryLoadBtn");
-        if (retryBtn) {
-          retryBtn.addEventListener("click", function () { loadPrices(true); });
-        }
+        if (retryBtn) retryBtn.addEventListener("click", function () { loadPrices(true); });
         return;
       }
 
-      const filtered = items.filter((item) => {
+      const filtered = items.filter(function (item) {
         if (!item || !item.name) return false;
         if (state.category !== "All" && item.category !== state.category) return false;
         const matches = getFilteredMatches(item);
         if (matches.length === 0) return false;
         if (state.onlyLows && !(item.trend && item.trend.is_low)) return false;
         if (state.search) {
-          const inTitle = String(item.name).toLowerCase().includes(state.search);
-          const inProducts = matches.some((m) => String(m.product || "").toLowerCase().includes(state.search));
+          const inTitle = String(item.name).toLowerCase().indexOf(state.search) !== -1;
+          const inProducts = matches.some(function (m) {
+            return String(m.product || "").toLowerCase().indexOf(state.search) !== -1;
+          });
           if (!inTitle && !inProducts) return false;
         }
         return true;
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No matching items found. Try clearing a filter or search term.</div>`;
+        grid.innerHTML = '<div class="empty-state">No matching items found. Try clearing a filter or search term.</div>';
         return;
       }
 
       let html = "";
-      for (const item of filtered) {
+      for (let i = 0; i < filtered.length; i++) {
+        const item = filtered[i];
         const matches = getFilteredMatches(item);
-        const qty = state.basket[item.name] || 0;
+        const qty = Number(state.basket[item.name] || 0);
         const isExpanded = !!state.expanded[item.name];
-        const isLow = item.trend && item.trend.is_low;
+        const isLow = !!(item.trend && item.trend.is_low);
 
         let visibleMatches = [];
         let walkHighlightIdx = -1;
@@ -786,7 +798,13 @@
           visibleMatches = matches;
         } else {
           visibleMatches.push(matches[0]);
-          const firstWalkIdx = matches.findIndex((m, i) => i > 0 && getStoreMeta(m.short_store, m.store).isWalk);
+          let firstWalkIdx = -1;
+          for (let k = 1; k < matches.length; k++) {
+            if (getStoreMeta(matches[k].short_store, matches[k].store).isWalk) {
+              firstWalkIdx = k;
+              break;
+            }
+          }
           if (firstWalkIdx !== -1 && matches[firstWalkIdx].short_store !== matches[0].short_store) {
             visibleMatches.push(matches[firstWalkIdx]);
             walkHighlightIdx = 1;
@@ -795,78 +813,93 @@
           }
         }
 
-        const uniqueStores = new Set(matches.map((m) => m.short_store || m.store)).size;
+        const storeNames = {};
+        let uniqueStores = 0;
+        for (let k = 0; k < matches.length; k++) {
+          const sn = matches[k].short_store || matches[k].store;
+          if (!storeNames[sn]) { storeNames[sn] = true; uniqueStores++; }
+        }
+
         const stepperHtml = qty > 0
-          ? `<button type="button" class="stepper-btn" data-qty-delta="-1" data-item="${esc(item.name)}" aria-label="Decrease">-</button>
-             <span class="stepper-qty num">${qty}</span>
-             <button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="${esc(item.name)}" aria-label="Increase">+</button>`
-          : `<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="${esc(item.name)}" aria-label="Add">+</button>`;
+          ? '<button type="button" class="stepper-btn" data-qty-delta="-1" data-item="' + esc(item.name) + '" aria-label="Decrease">-</button>' +
+            '<span class="stepper-qty num">' + qty + '</span>' +
+            '<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="' + esc(item.name) + '" aria-label="Increase">+</button>'
+          : '<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="' + esc(item.name) + '" aria-label="Add">+</button>';
 
         const expandLabel = isExpanded
           ? "Show top picks"
           : (uniqueStores > 1
-              ? `Compare all ${uniqueStores} stores (${matches.length} options)`
-              : `Show all ${matches.length} options`);
+              ? "Compare all " + uniqueStores + " stores (" + matches.length + " options)"
+              : "Show all " + matches.length + " options");
 
         let rowsHtml = "";
         for (let idx = 0; idx < visibleMatches.length; idx++) {
           rowsHtml += renderMatchRow(visibleMatches[idx], idx === 0, idx === walkHighlightIdx);
         }
 
-        html += `
-          <article class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <div class="card-cat">${esc(item.category || "Groceries")}</div>
-                <div class="card-title">${esc(item.name)}</div>
-              </div>
-              <div class="card-badges">
-                ${isLow ? `<span class="low-badge num">-${Number(item.trend.pct_below_avg || 0)}% · 30d Low</span>` : ""}
-                <div class="stepper">${stepperHtml}</div>
-              </div>
-            </div>
-            <div class="matches-list">${rowsHtml}</div>
-            ${matches.length > 2 ? `<button type="button" class="expand-btn" data-expand-item="${esc(item.name)}">${expandLabel}</button>` : ""}
-          </article>
-        `;
+        html +=
+          '<article class="card">' +
+            '<div class="card-header">' +
+              '<div class="card-title-group">' +
+                '<div class="card-cat">' + esc(item.category || "Groceries") + '</div>' +
+                '<div class="card-title">' + esc(item.name) + '</div>' +
+              '</div>' +
+              '<div class="card-badges">' +
+                (isLow ? '<span class="low-badge num">-' + Number(item.trend.pct_below_avg || 0) + '% · 30d Low</span>' : '') +
+                '<div class="stepper">' + stepperHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="matches-list">' + rowsHtml + '</div>' +
+            (matches.length > 2 ? '<button type="button" class="expand-btn" data-expand-item="' + esc(item.name) + '">' + expandLabel + '</button>' : '') +
+          '</article>';
       }
       grid.innerHTML = html;
     }
 
     function computeStoreSummaries() {
       const basketEntries = Object.entries(state.basket);
-      const customTotal = state.customItems.reduce((sum, c) => sum + (Number(c.price) || 0) * (Number(c.qty) || 1), 0);
-      const activeStores = (appData.stores || []).filter((s) =>
-        (appData.items || []).some((it) => (it.matches || []).some((m) => m.store === s.label))
-      );
+      let customTotal = 0;
+      for (let i = 0; i < state.customItems.length; i++) {
+        customTotal += (Number(state.customItems[i].price) || 0) * (Number(state.customItems[i].qty) || 1);
+      }
+
+      const activeStores = (appData.stores || []).filter(function (s) {
+        return (appData.items || []).some(function (it) {
+          return (it.matches || []).some(function (m) { return m.store === s.label; });
+        });
+      });
 
       let splitTotal = customTotal;
-      for (const [itemName, qty] of basketEntries) {
-        const item = (appData.items || []).find((i) => i.name === itemName);
+      for (let i = 0; i < basketEntries.length; i++) {
+        const itemName = basketEntries[i][0];
+        const qty = Number(basketEntries[i][1] || 0);
+        const item = (appData.items || []).find(function (it) { return it.name === itemName; });
         if (!item || !item.matches || !item.matches.length) continue;
         const best = item.matches[0];
-        const unitShelf = (best.promo && best.promo.promo_unit_price && qty >= (best.promo.min_qty || 1))
+        const unitShelf = (best.promo && best.promo.promo_unit_price && qty >= Number(best.promo.min_qty || 1))
           ? best.price * (best.promo.promo_unit_price / best.unit_price)
           : best.price;
         splitTotal += unitShelf * qty;
       }
 
-      const summaries = activeStores.map((store) => {
+      const summaries = activeStores.map(function (store) {
         let total = customTotal;
         let missing = 0;
         const lineItems = [];
 
-        for (const [itemName, qty] of basketEntries) {
-          const item = (appData.items || []).find((i) => i.name === itemName);
+        for (let i = 0; i < basketEntries.length; i++) {
+          const itemName = basketEntries[i][0];
+          const qty = Number(basketEntries[i][1] || 0);
+          const item = (appData.items || []).find(function (it) { return it.name === itemName; });
           if (!item) continue;
-          const storeMatches = (item.matches || []).filter((m) => m.store === store.label);
+          const storeMatches = (item.matches || []).filter(function (m) { return m.store === store.label; });
           if (!storeMatches.length) {
             missing++;
-            lineItems.push({ itemName, qty, match: null, lineCost: 0, promoApplied: false });
+            lineItems.push({ itemName: itemName, qty: qty, match: null, lineCost: 0, promoApplied: false, hasOpenPromo: false, minQty: 1 });
             continue;
           }
           const best = storeMatches[0];
-          const minQty = (best.promo && best.promo.min_qty) ? best.promo.min_qty : 1;
+          const minQty = (best.promo && best.promo.min_qty) ? Number(best.promo.min_qty) : 1;
           const hasOpenPromo = !!(best.promo && best.promo.promo_unit_price);
           const promoApplied = hasOpenPromo && qty >= minQty;
           const effectiveShelf = promoApplied
@@ -875,13 +908,23 @@
           const lineCost = effectiveShelf * qty;
           total += lineCost;
 
-          lineItems.push({ itemName, qty, match: best, lineCost, promoApplied, hasOpenPromo, minQty });
+          lineItems.push({
+            itemName: itemName,
+            qty: qty,
+            match: best,
+            lineCost: lineCost,
+            promoApplied: promoApplied,
+            hasOpenPromo: hasOpenPromo,
+            minQty: minQty
+          });
         }
 
-        return { store, total, missing, lineItems };
-      }).sort((a, b) => (a.missing - b.missing) || (a.total - b.total));
+        return { store: store, total: total, missing: missing, lineItems: lineItems };
+      }).sort(function (a, b) {
+        return (a.missing - b.missing) || (a.total - b.total);
+      });
 
-      return { summaries, splitTotal };
+      return { summaries: summaries, splitTotal: splitTotal };
     }
 
     function renderBasketDrawer() {
@@ -889,40 +932,43 @@
       const basketEntries = Object.entries(state.basket);
 
       if (basketEntries.length === 0 && state.customItems.length === 0) {
-        body.innerHTML = `<div class="empty-state">Your basket is empty.<br/>Tap <strong>+</strong> on any item card to build your list.</div>`;
+        body.innerHTML = '<div class="empty-state">Your basket is empty.<br/>Tap <strong>+</strong> on any item card to build your list.</div>';
         return;
       }
 
-      const { summaries, splitTotal } = computeStoreSummaries();
+      const computed = computeStoreSummaries();
+      const summaries = computed.summaries;
+      const splitTotal = computed.splitTotal;
       if (!summaries.length) {
-        body.innerHTML = `<div class="empty-state">No store pricing loaded yet.</div>`;
+        body.innerHTML = '<div class="empty-state">No store pricing loaded yet.</div>';
         return;
       }
 
-      if (!state.selectedStore || !summaries.some((s) => s.store.label === state.selectedStore)) {
+      if (!state.selectedStore || !summaries.some(function (s) { return s.store.label === state.selectedStore; })) {
         state.selectedStore = summaries[0].store.label;
       }
 
-      const activeSummary = summaries.find((s) => s.store.label === state.selectedStore) || summaries[0];
+      const activeSummary = summaries.find(function (s) { return s.store.label === state.selectedStore; }) || summaries[0];
       const cheapestOverall = summaries[0];
-      const cheapestWalk = summaries.find((s) => s.store.tier === "neighborhood");
+      const cheapestWalk = summaries.find(function (s) { return s.store.tier === "neighborhood"; });
 
-      let tabsHtml = `<div class="store-tabs">`;
-      for (const s of summaries) {
+      let tabsHtml = '<div class="store-tabs">';
+      for (let i = 0; i < summaries.length; i++) {
+        const s = summaries[i];
         const tag = s.store.tier === "neighborhood" ? "Walk" : "Drive";
         const active = s.store.label === activeSummary.store.label ? "active" : "";
-        tabsHtml += `
-          <button type="button" class="store-tab ${active}" data-select-store="${esc(s.store.label)}">
-            <div class="store-tab-name">${tag}: ${esc(s.store.short_name)}</div>
-            <div class="store-tab-total num">₪${s.total.toFixed(2)}</div>
-          </button>
-        `;
+        tabsHtml +=
+          '<button type="button" class="store-tab ' + active + '" data-select-store="' + esc(s.store.label) + '">' +
+            '<div class="store-tab-name">' + tag + ': ' + esc(s.store.short_name) + '</div>' +
+            '<div class="store-tab-total num">₪' + s.total.toFixed(2) + '</div>' +
+          '</button>';
       }
-      tabsHtml += `</div>`;
+      tabsHtml += '</div>';
 
       if (state.basketMode === "aisle") {
         const allRows = [];
-        for (const li of activeSummary.lineItems) {
+        for (let i = 0; i < activeSummary.lineItems.length; i++) {
+          const li = activeSummary.lineItems[i];
           allRows.push({
             key: "staple:" + li.itemName,
             title: li.itemName,
@@ -932,68 +978,70 @@
             promo: li.promoApplied ? li.match.promo.desc : ""
           });
         }
-        for (const c of state.customItems) {
+        for (let i = 0; i < state.customItems.length; i++) {
+          const c = state.customItems[i];
           allRows.push({
             key: c.id,
             title: c.name,
             hebrew: "Custom item",
-            qty: c.qty || 1,
+            qty: Number(c.qty || 1),
             cost: (Number(c.price) || 0) * (Number(c.qty) || 1),
             promo: ""
           });
         }
 
-        const unchecked = allRows.filter((r) => !state.checkedIds[r.key]);
-        const checked = allRows.filter((r) => !!state.checkedIds[r.key]);
-        const sortedRows = [...unchecked, ...checked];
-        const remainingCost = unchecked.reduce((sum, r) => sum + r.cost, 0);
+        const unchecked = allRows.filter(function (r) { return !state.checkedIds[r.key]; });
+        const checked = allRows.filter(function (r) { return !!state.checkedIds[r.key]; });
+        const sortedRows = unchecked.concat(checked);
+        let remainingCost = 0;
+        for (let i = 0; i < unchecked.length; i++) remainingCost += unchecked[i].cost;
         const pctDone = allRows.length ? Math.round((checked.length / allRows.length) * 100) : 0;
 
         let aisleRowsHtml = "";
-        for (const r of sortedRows) {
+        for (let i = 0; i < sortedRows.length; i++) {
+          const r = sortedRows[i];
           const isChecked = !!state.checkedIds[r.key];
-          aisleRowsHtml += `
-            <div class="aisle-row ${isChecked ? "checked" : ""}" data-check-key="${esc(r.key)}">
-              <div class="aisle-check">${isChecked ? "v" : ""}</div>
-              <div class="basket-item-meta">
-                <div class="aisle-name basket-item-title">${r.qty}x ${esc(r.title)}</div>
-                <div class="basket-item-he">${esc(r.hebrew)}</div>
-                ${r.promo ? `<div class="promo-pill active-deal" style="margin-top:4px;">PROMO: ${esc(r.promo)}</div>` : ""}
-              </div>
-              <div class="num" style="font-weight:800;font-size:15px;">${r.cost > 0 ? "₪" + r.cost.toFixed(2) : "-"}</div>
-            </div>
-          `;
+          aisleRowsHtml +=
+            '<div class="aisle-row ' + (isChecked ? "checked" : "") + '" data-check-key="' + esc(r.key) + '">' +
+              '<div class="aisle-check">' + (isChecked ? "v" : "") + '</div>' +
+              '<div class="basket-item-meta">' +
+                '<div class="aisle-name basket-item-title">' + r.qty + 'x ' + esc(r.title) + '</div>' +
+                '<div class="basket-item-he">' + esc(r.hebrew) + '</div>' +
+                (r.promo ? '<div class="promo-pill active-deal" style="margin-top:4px;">PROMO: ' + esc(r.promo) + '</div>' : '') +
+              '</div>' +
+              '<div class="num" style="font-weight:800;font-size:15px;">' + (r.cost > 0 ? "₪" + r.cost.toFixed(2) : "-") + '</div>' +
+            '</div>';
         }
 
-        body.innerHTML = `
-          ${tabsHtml}
-          <div class="aisle-progress">
-            <div class="aisle-progress-top">
-              <span>${checked.length} of ${allRows.length} items in cart</span>
-              <span class="num" style="color: var(--brand);">Remaining: ₪${remainingCost.toFixed(2)}</span>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pctDone}%"></div></div>
-          </div>
-          <div class="basket-list">${aisleRowsHtml}</div>
-        `;
+        body.innerHTML =
+          tabsHtml +
+          '<div class="aisle-progress">' +
+            '<div class="aisle-progress-top">' +
+              '<span>' + checked.length + ' of ' + allRows.length + ' items in cart</span>' +
+              '<span class="num" style="color: var(--brand);">Remaining: ₪' + remainingCost.toFixed(2) + '</span>' +
+            '</div>' +
+            '<div class="progress-track"><div class="progress-fill" style="width:' + pctDone + '%"></div></div>' +
+          '</div>' +
+          '<div class="basket-list">' + aisleRowsHtml + '</div>';
         return;
       }
 
       let walkVsDriveHtml = "";
       if (cheapestWalk && cheapestOverall.store.tier === "big_box" && cheapestWalk.total > cheapestOverall.total + 1) {
         const diff = cheapestWalk.total - cheapestOverall.total;
-        walkVsDriveHtml = `<div><strong>${esc(cheapestOverall.store.short_name)}</strong> saves <span class="callout-highlight num">₪${diff.toFixed(2)}</span> vs <strong>${esc(cheapestWalk.store.short_name)}</strong>.</div>`;
+        walkVsDriveHtml = '<div><strong>' + esc(cheapestOverall.store.short_name) + '</strong> saves <span class="callout-highlight num">₪' + diff.toFixed(2) + '</span> vs <strong>' + esc(cheapestWalk.store.short_name) + '</strong>.</div>';
       } else if (cheapestWalk && cheapestWalk.store.label === cheapestOverall.store.label) {
-        walkVsDriveHtml = `<div><strong>${esc(cheapestWalk.store.short_name)}</strong> is walkable and the cheapest single store.</div>`;
+        walkVsDriveHtml = '<div><strong>' + esc(cheapestWalk.store.short_name) + '</strong> is walkable and the cheapest single store.</div>';
       }
 
       const splitSavings = activeSummary.total - splitTotal;
       const splitHtml = splitSavings > 3
-        ? `<div>Splitting across stores drops total to <span class="callout-highlight num">₪${splitTotal.toFixed(2)}</span> (saves ₪${splitSavings.toFixed(2)}).</div>`
+        ? '<div>Splitting across stores drops total to <span class="callout-highlight num">₪' + splitTotal.toFixed(2) + '</span> (saves ₪' + splitSavings.toFixed(2) + ').</div>'
         : "";
 
       let itemsHtml = "";
-      for (const li of activeSummary.lineItems) {
+      for (let i = 0; i < activeSummary.lineItems.length; i++) {
+        const li = activeSummary.lineItems[i];
         const needMore = li.hasOpenPromo && li.qty < li.minQty;
         const addCount = Math.ceil(li.minQty - li.qty);
         const bundleCost = li.match
@@ -1002,62 +1050,59 @@
 
         let promoNotice = "";
         if (needMore) {
-          promoNotice = `
-            <button type="button" class="nudge-pill" data-nudge-item="${esc(li.itemName)}" data-nudge-qty="${li.minQty}">
-              <span>Add ${addCount} more for: ${esc(li.match.promo.desc)}</span>
-              <span class="num">-> ₪${bundleCost.toFixed(2)}</span>
-            </button>
-          `;
+          promoNotice =
+            '<button type="button" class="nudge-pill" data-nudge-item="' + esc(li.itemName) + '" data-nudge-qty="' + li.minQty + '">' +
+              '<span>Add ' + addCount + ' more for: ' + esc(li.match.promo.desc) + '</span>' +
+              '<span class="num">-> ₪' + bundleCost.toFixed(2) + '</span>' +
+            '</button>';
         } else if (li.promoApplied) {
-          promoNotice = `<div class="promo-pill active-deal">Deal active: ${esc(li.match.promo.desc)}</div>`;
+          promoNotice = '<div class="promo-pill active-deal">Deal active: ' + esc(li.match.promo.desc) + '</div>';
         }
 
-        itemsHtml += `
-          <div class="basket-row">
-            <div class="basket-row-main">
-              <div class="basket-item-meta">
-                <div class="basket-item-title">${esc(li.itemName)}</div>
-                <div class="basket-item-he">${li.match ? esc(li.match.product) : "Not available at this store"}</div>
-              </div>
-              <div class="stepper">
-                <button type="button" class="stepper-btn" data-qty-delta="-1" data-item="${esc(li.itemName)}">-</button>
-                <span class="stepper-qty num">${li.qty}</span>
-                <button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="${esc(li.itemName)}">+</button>
-              </div>
-              <div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">${li.match ? "₪" + li.lineCost.toFixed(2) : "-"}</div>
-            </div>
-            ${promoNotice}
-          </div>
-        `;
+        itemsHtml +=
+          '<div class="basket-row">' +
+            '<div class="basket-row-main">' +
+              '<div class="basket-item-meta">' +
+                '<div class="basket-item-title">' + esc(li.itemName) + '</div>' +
+                '<div class="basket-item-he">' + (li.match ? esc(li.match.product) : "Not available at this store") + '</div>' +
+              '</div>' +
+              '<div class="stepper">' +
+                '<button type="button" class="stepper-btn" data-qty-delta="-1" data-item="' + esc(li.itemName) + '">-</button>' +
+                '<span class="stepper-qty num">' + li.qty + '</span>' +
+                '<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="' + esc(li.itemName) + '">+</button>' +
+              '</div>' +
+              '<div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">' + (li.match ? "₪" + li.lineCost.toFixed(2) : "-") + '</div>' +
+            '</div>' +
+            promoNotice +
+          '</div>';
       }
 
-      for (const c of state.customItems) {
+      for (let i = 0; i < state.customItems.length; i++) {
+        const c = state.customItems[i];
         const p = Number(c.price) || 0;
         const q = Number(c.qty) || 1;
-        itemsHtml += `
-          <div class="basket-row">
-            <div class="basket-row-main">
-              <div class="basket-item-meta">
-                <div class="basket-item-title">${esc(c.name)}</div>
-                <div style="font-size:11.5px;color:var(--ink-muted);">Custom item</div>
-              </div>
-              <div class="num" style="font-weight:800;font-size:14px;">${p > 0 ? "₪" + (p * q).toFixed(2) : "Est. ₪0"}</div>
-              <button type="button" class="icon-close" style="width:28px;height:28px;font-size:12px;" data-remove-custom="${esc(c.id)}">x</button>
-            </div>
-          </div>
-        `;
+        itemsHtml +=
+          '<div class="basket-row">' +
+            '<div class="basket-row-main">' +
+              '<div class="basket-item-meta">' +
+                '<div class="basket-item-title">' + esc(c.name) + '</div>' +
+                '<div style="font-size:11.5px;color:var(--ink-muted);">Custom item</div>' +
+              '</div>' +
+              '<div class="num" style="font-weight:800;font-size:14px;">' + (p > 0 ? "₪" + (p * q).toFixed(2) : "Est. ₪0") + '</div>' +
+              '<button type="button" class="icon-close" style="width:28px;height:28px;font-size:12px;" data-remove-custom="' + esc(c.id) + '">x</button>' +
+            '</div>' +
+          '</div>';
       }
 
-      body.innerHTML = `
-        ${tabsHtml}
-        ${(walkVsDriveHtml || splitHtml) ? `<div class="callout-card">${walkVsDriveHtml}${splitHtml}</div>` : ""}
-        <form class="custom-add-form" id="customAddForm">
-          <input id="customItemName" class="custom-name-input" type="text" placeholder="Add extra item (e.g. Dish soap)..." />
-          <input id="customItemPrice" class="custom-price-input num" type="number" step="0.5" min="0" placeholder="₪ Est." />
-          <button type="submit" class="custom-add-btn">+ Add</button>
-        </form>
-        <div class="basket-list">${itemsHtml}</div>
-      `;
+      body.innerHTML =
+        tabsHtml +
+        ((walkVsDriveHtml || splitHtml) ? '<div class="callout-card">' + walkVsDriveHtml + splitHtml + '</div>' : '') +
+        '<form class="custom-add-form" id="customAddForm">' +
+          '<input id="customItemName" class="custom-name-input" type="text" placeholder="Add extra item (e.g. Dish soap)..." />' +
+          '<input id="customItemPrice" class="custom-price-input num" type="number" step="0.5" min="0" placeholder="₪ Est." />' +
+          '<button type="submit" class="custom-add-btn">+ Add</button>' +
+        '</form>' +
+        '<div class="basket-list">' + itemsHtml + '</div>';
 
       const form = document.getElementById("customAddForm");
       if (form) {
@@ -1080,26 +1125,27 @@
 
     function shareWhatsApp() {
       const computed = computeStoreSummaries();
-      const active = computed.summaries.find((s) => s.store.label === state.selectedStore) || computed.summaries[0];
+      const active = computed.summaries.find(function (s) { return s.store.label === state.selectedStore; }) || computed.summaries[0];
       if (!active) return;
 
       const lines = ["*SabiPricez List - " + active.store.short_name + "*", ""];
-      for (const li of active.lineItems) {
+      for (let i = 0; i < active.lineItems.length; i++) {
+        const li = active.lineItems[i];
         if (li.match) {
           lines.push("- " + li.qty + "x " + li.itemName + " (" + li.match.product + ") - ₪" + li.lineCost.toFixed(2));
         } else {
           lines.push("- " + li.qty + "x " + li.itemName);
         }
       }
-      for (const c of state.customItems) {
+      for (let i = 0; i < state.customItems.length; i++) {
+        const c = state.customItems[i];
         const p = Number(c.price) || 0;
         lines.push("- " + (c.qty || 1) + "x " + c.name + (p > 0 ? " - ₪" + p.toFixed(2) : ""));
       }
       lines.push("", "*Estimated Total: ₪" + active.total.toFixed(2) + "*");
 
       const sep = String.fromCharCode(10);
-      const target = "https://wa.me/?text=" + encodeURIComponent(lines.join(sep));
-      window.open(target, "_blank");
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join(sep)), "_blank");
     }
 
     async function loadPrices(isRetry) {
@@ -1114,20 +1160,20 @@
             renderCategories();
             renderCards();
           }
-        } catch (_) {}
+        } catch (err) {}
       }
 
       const urls = ["data.json?t=" + Date.now(), "./data.json"];
       let lastErr = null;
 
-      for (const url of urls) {
+      for (let i = 0; i < urls.length; i++) {
         try {
-          const res = await fetch(url);
+          const res = await fetch(urls[i]);
           if (!res.ok) throw new Error("HTTP " + res.status);
           const fresh = await res.json();
           if (fresh && Array.isArray(fresh.items)) {
             appData = fresh;
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch (_) {}
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch (e) {}
             updateFreshness(appData.updated_at, false);
             renderStoreFilters();
             renderCategories();
@@ -1152,9 +1198,10 @@
       renderCards();
     });
 
-    for (const btn of document.querySelectorAll("[data-filter]")) {
-      btn.addEventListener("click", function () {
-        const type = btn.getAttribute("data-filter");
+    const filterBtns = document.querySelectorAll("[data-filter]");
+    for (let i = 0; i < filterBtns.length; i++) {
+      filterBtns[i].addEventListener("click", function () {
+        const type = this.getAttribute("data-filter");
         if (type === "deals") state.onlyDeals = !state.onlyDeals;
         if (type === "lows") state.onlyLows = !state.onlyLows;
         if (type === "walk") state.walkOnly = !state.walkOnly;
@@ -1214,9 +1261,10 @@
       }
     });
 
-    for (const btn of document.querySelectorAll("[data-mode]")) {
-      btn.addEventListener("click", function () {
-        state.basketMode = btn.getAttribute("data-mode");
+    const modeBtns = document.querySelectorAll("[data-mode]");
+    for (let i = 0; i < modeBtns.length; i++) {
+      modeBtns[i].addEventListener("click", function () {
+        state.basketMode = this.getAttribute("data-mode");
         document.getElementById("modePlanBtn").classList.toggle("active", state.basketMode === "plan");
         document.getElementById("modeAisleBtn").classList.toggle("active", state.basketMode === "aisle");
         renderBasketDrawer();
