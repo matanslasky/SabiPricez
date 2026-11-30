@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29 17:04",
+  "updated_at": "2026-11-30 20:25",
   "stores": [
     {
       "label": "Rami Levy BaShchuna (Ben Yehuda 23)",
@@ -42,25 +42,13 @@
       "name": "Chicken Breast (חזה עוף)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 29.9,
-        "avg_30d": 33.23,
-        "pct_below_avg": 10,
-        "is_low": true
+        "avg_30d": 33.67,
+        "pct_below_avg": -4,
+        "is_low": false
       },
       "matches": [
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290002069041",
-          "product": "חזה עוף טרי פרימה",
-          "price": 29.9,
-          "unit_price": 29.9,
-          "effective_unit_price": 29.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
         {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
@@ -78,6 +66,18 @@
             "is_conditional": false,
             "promo_unit_price": 35.0
           }
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290002069041",
+          "product": "חזה עוף טרי פרימה",
+          "price": 39.9,
+          "unit_price": 39.9,
+          "effective_unit_price": 39.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
         },
         {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
@@ -157,37 +157,13 @@
       "name": "Chicken Thighs / Legs (כרעיים / שוקיים)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 17.43,
-        "avg_30d": 19.11,
-        "pct_below_avg": -4,
+        "avg_30d": 19.33,
+        "pct_below_avg": -3,
         "is_low": false
       },
       "matches": [
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290002069010",
-          "product": "כרעיים עוף טרי פרימה",
-          "price": 19.9,
-          "unit_price": 19.9,
-          "effective_unit_price": 19.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290002069034",
-          "product": "שוקיים עוף טרי פרימה",
-          "price": 19.9,
-          "unit_price": 19.9,
-          "effective_unit_price": 19.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
         {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
@@ -204,6 +180,24 @@
             "is_club": false,
             "is_conditional": false,
             "promo_unit_price": 20.0
+          }
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290002069010",
+          "product": "כרעיים עוף טרי פרימה",
+          "price": 27.9,
+          "unit_price": 27.9,
+          "effective_unit_price": 22.5,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "כרעיים/ירכיים עוף טרי  פרימה  2 ב 45",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 22.5
           }
         },
         {
@@ -249,30 +243,6 @@
           }
         },
         {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290002131519",
-          "product": "שוקיים עוף טרי בוטיק",
-          "price": 26.9,
-          "unit_price": 26.9,
-          "effective_unit_price": 26.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290004681128",
-          "product": "שוקיים עוף טרי \"בוטי",
-          "price": 28.9,
-          "unit_price": 28.9,
-          "effective_unit_price": 28.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
           "item_code": "7290002684183",
@@ -280,6 +250,18 @@
           "price": 29.8,
           "unit_price": 29.8,
           "effective_unit_price": 29.8,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290002069034",
+          "product": "שוקיים עוף טרי פרימה",
+          "price": 29.9,
+          "unit_price": 29.9,
+          "effective_unit_price": 29.9,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
@@ -379,6 +361,36 @@
             "is_conditional": false,
             "promo_unit_price": null
           }
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290001209387",
+          "product": "שוקיים עוף טרי עטרה",
+          "price": 36.9,
+          "unit_price": 36.9,
+          "effective_unit_price": 36.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "שוקיים עוף טרי  עטרה  29.90 מוג 3",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": null
+          }
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290002505464",
+          "product": "כרעיים עוף טרי קהילו",
+          "price": 39.9,
+          "unit_price": 39.9,
+          "effective_unit_price": 39.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
         }
       ]
     },
@@ -386,21 +398,21 @@
       "name": "Chicken Pargiyot (פרגיות)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 26.9,
-        "avg_30d": 26.9,
-        "pct_below_avg": 0,
+        "avg_30d": 32.65,
+        "pct_below_avg": -53,
         "is_low": false
       },
       "matches": [
         {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
-          "item_code": "7290004681739",
+          "item_code": "7290002731832",
           "product": "פרגית לתנור עם עצם \"",
-          "price": 26.9,
-          "unit_price": 26.9,
-          "effective_unit_price": 26.9,
+          "price": 49.9,
+          "unit_price": 49.9,
+          "effective_unit_price": 49.9,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
@@ -410,42 +422,6 @@
           "short_store": "אושר עד",
           "item_code": "7290002131540",
           "product": "פרגית לתנור טרי עם ע",
-          "price": 26.9,
-          "unit_price": 26.9,
-          "effective_unit_price": 26.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290002069072",
-          "product": "פרגית עוף טרי פרימה",
-          "price": 39.9,
-          "unit_price": 39.9,
-          "effective_unit_price": 39.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290002804666",
-          "product": "סטייק פרגית עוף טרי",
-          "price": 39.9,
-          "unit_price": 39.9,
-          "effective_unit_price": 39.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290006550040",
-          "product": "פרגית לתנור עם עצם \"",
           "price": 49.9,
           "unit_price": 49.9,
           "effective_unit_price": 49.9,
@@ -488,6 +464,36 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290002804666",
+          "product": "סטייק פרגית עוף טרי",
+          "price": 59.9,
+          "unit_price": 59.9,
+          "effective_unit_price": 59.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290002069072",
+          "product": "פרגית עוף טרי פרימה",
+          "price": 64.9,
+          "unit_price": 64.9,
+          "effective_unit_price": 60.0,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "פרגית טרי  פרימה  2 ב 120",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 60.0
+          }
         },
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
@@ -578,6 +584,24 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290013906502",
+          "product": "פסטרמה פרגיות לבגט 1",
+          "price": 15.9,
+          "unit_price": 132.5,
+          "effective_unit_price": 83.33,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "סלסולי פסטרמה טירת צבי 2ב20",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 83.33
+          }
         }
       ]
     },
@@ -585,7 +609,7 @@
       "name": "Ground Beef (בשר טחון)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 37.42,
         "avg_30d": 37.42,
         "pct_below_avg": 0,
@@ -605,6 +629,24 @@
           "promo": null
         },
         {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290001004746",
+          "product": "בשר בקר טחון טרי",
+          "price": 64.9,
+          "unit_price": 64.9,
+          "effective_unit_price": 54.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "בשר בקר טחון טרי ב54.90 מו9 רשתי",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 54.9
+          }
+        },
+        {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
           "item_code": "7290004257491",
@@ -612,18 +654,6 @@
           "price": 54.9,
           "unit_price": 54.9,
           "effective_unit_price": 54.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290001004746",
-          "product": "בשר בקר טחון טרי",
-          "price": 64.9,
-          "unit_price": 64.9,
-          "effective_unit_price": 64.9,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
@@ -706,7 +736,7 @@
       "name": "Beef Chuck / Shank (בשר לבישול / שריר)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 109.9,
         "avg_30d": 109.9,
         "pct_below_avg": 0,
@@ -755,7 +785,7 @@
       "name": "Tomatoes (עגבניות)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 6.9,
         "avg_30d": 6.9,
         "pct_below_avg": 0,
@@ -855,8 +885,8 @@
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
           "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290016270723",
-          "product": "עגבניות שרי ארוז",
+          "item_code": "7290122182408",
+          "product": "עגבניות שרי ליקופן ר",
           "price": 10.9,
           "unit_price": 10.9,
           "effective_unit_price": 10.9,
@@ -867,8 +897,8 @@
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
           "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290122182408",
-          "product": "עגבניות שרי ליקופן ר",
+          "item_code": "7290016270723",
+          "product": "עגבניות שרי ארוז",
           "price": 10.9,
           "unit_price": 10.9,
           "effective_unit_price": 10.9,
@@ -903,14 +933,38 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290011148102",
-          "product": "עגבניות שרי לובלו רמ",
-          "price": 11.9,
-          "unit_price": 11.9,
-          "effective_unit_price": 11.9,
+          "item_code": "7290107973861",
+          "product": "מאסטר שף עגבניות חתו",
+          "price": 18.9,
+          "unit_price": 15.75,
+          "effective_unit_price": 11.58,
           "unit": "יחידות",
           "price_updated": "",
-          "promo": null
+          "promo": {
+            "desc": "עגבניות חתוכות מאסטר שף ב13.90",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 11.58
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290111933554",
+          "product": "מאסטר שף עגבניות קוב",
+          "price": 19.9,
+          "unit_price": 16.58,
+          "effective_unit_price": 11.58,
+          "unit": "יחידות",
+          "price_updated": "",
+          "promo": {
+            "desc": "עגבניות חתוכות מאסטר שף ב13.90",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 11.58
+          }
         },
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
@@ -925,25 +979,13 @@
           "promo": null
         },
         {
-          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
-          "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290122182477",
-          "product": "עגבניות שרי מיקס רמי",
-          "price": 12.9,
-          "unit_price": 12.9,
-          "effective_unit_price": 12.9,
-          "unit": "יחידות",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
-          "short_store": "רמי לוי בן יהודה",
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
           "item_code": "7290122182491",
           "product": "עגבניות שרי לובלו רמ",
-          "price": 12.9,
-          "unit_price": 12.9,
-          "effective_unit_price": 12.9,
+          "price": 11.9,
+          "unit_price": 11.9,
+          "effective_unit_price": 11.9,
           "unit": "יחידות",
           "price_updated": "",
           "promo": null
@@ -954,7 +996,7 @@
       "name": "Cucumbers (מלפפונים)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 6.9,
         "avg_30d": 6.9,
         "pct_below_avg": 0,
@@ -1066,6 +1108,24 @@
         {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
           "short_store": "שופרסל שלי",
+          "item_code": "7296073733546",
+          "product": "ת.רחצה מלפפון750מ לה מון",
+          "price": 18.9,
+          "unit_price": 25.2,
+          "effective_unit_price": 16.0,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": {
+            "desc": "2ב24 תחליב רחצה 750 מ\"ל LaMoon",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 16.0
+          }
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
           "item_code": "645173911038",
           "product": "מלפפונים קורנישונים670גר",
           "price": 14.5,
@@ -1152,18 +1212,6 @@
             "is_conditional": false,
             "promo_unit_price": 21.43
           }
-        },
-        {
-          "store": "Shufersal Sheli (Ben Yehuda 79)",
-          "short_store": "שופרסל שלי",
-          "item_code": "7296073733546",
-          "product": "ת.רחצה מלפפון750מ לה מון",
-          "price": 18.9,
-          "unit_price": 25.2,
-          "effective_unit_price": 25.2,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": null
         }
       ]
     },
@@ -1171,11 +1219,11 @@
       "name": "Onions (בצלים)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
-        "min_30d": 4.5,
-        "avg_30d": 4.5,
-        "pct_below_avg": 0,
-        "is_low": false
+        "days": 4,
+        "min_30d": 3.9,
+        "avg_30d": 4.35,
+        "pct_below_avg": 10,
+        "is_low": true
       },
       "matches": [
         {
@@ -1185,15 +1233,15 @@
           "product": "בצל יבש",
           "price": 4.9,
           "unit_price": 4.9,
-          "effective_unit_price": 4.5,
+          "effective_unit_price": 3.9,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": {
-            "desc": "בצל יבש ב4.5 מוגבל ל3",
+            "desc": "בצל יבש ב3.9 מוגבל ל3",
             "min_qty": 1.0,
             "is_club": false,
             "is_conditional": false,
-            "promo_unit_price": 4.5
+            "promo_unit_price": 3.9
           }
         },
         {
@@ -1358,7 +1406,7 @@
       "name": "Garlic (שום)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 0.63,
         "avg_30d": 0.63,
         "pct_below_avg": 0,
@@ -1404,24 +1452,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290000000411",
-          "product": "שום יבש יבוא רמי לוי",
-          "price": 4.9,
-          "unit_price": 4.9,
-          "effective_unit_price": 2.9,
-          "unit": "יחידות",
-          "price_updated": "",
-          "promo": {
-            "desc": "שום יבש יבוא רמי לוי ב2.9 מוגבל ל3",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 2.9
-          }
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290000000133",
           "product": "שום יבש",
           "price": 4.9,
@@ -1431,6 +1461,24 @@
           "price_updated": "",
           "promo": {
             "desc": "שום יבש ב2.9 מוגבל ל3",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 2.9
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290000000411",
+          "product": "שום יבש יבוא רמי לוי",
+          "price": 4.9,
+          "unit_price": 4.9,
+          "effective_unit_price": 2.9,
+          "unit": "יחידות",
+          "price_updated": "",
+          "promo": {
+            "desc": "שום יבש יבוא רמי לוי ב2.9 מוגבל ל3",
             "min_qty": 1.0,
             "is_club": false,
             "is_conditional": false,
@@ -1484,6 +1532,24 @@
           "unit": "יחידות",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "6902023070524",
+          "product": "שיני שום מקולף אורגני)ק(",
+          "price": 14.9,
+          "unit_price": 14.9,
+          "effective_unit_price": 9.95,
+          "unit": "יחידות",
+          "price_updated": "",
+          "promo": {
+            "desc": "קטיף 2ב19.90 שיני שום מקולף אורגני",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 9.95
+          }
         },
         {
           "store": "Osher Ad (Kremenetski TLV)",
@@ -1564,18 +1630,6 @@
           }
         },
         {
-          "store": "Shufersal Sheli (Ben Yehuda 79)",
-          "short_store": "שופרסל שלי",
-          "item_code": "6902023070524",
-          "product": "שיני שום מקולף אורגני)ק(",
-          "price": 14.9,
-          "unit_price": 14.9,
-          "effective_unit_price": 14.9,
-          "unit": "יחידות",
-          "price_updated": "",
-          "promo": null
-        },
-        {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
           "item_code": "7290000208343",
@@ -1593,7 +1647,7 @@
       "name": "Potatoes (תפוחי אדמה)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 4.9,
         "avg_30d": 4.9,
         "pct_below_avg": 0,
@@ -1675,18 +1729,6 @@
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
           "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290000000306",
-          "product": "תפוח אדמה אדום במשקל",
-          "price": 5.9,
-          "unit_price": 5.9,
-          "effective_unit_price": 5.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
-          "short_store": "רמי לוי בן יהודה",
           "item_code": "7290019064022",
           "product": "תפו\"א לבן פרימיום אר",
           "price": 5.9,
@@ -1709,16 +1751,34 @@
           "promo": null
         },
         {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290000000300",
-          "product": "תפוח אדמה אדום ארוז",
+          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
+          "short_store": "רמי לוי בן יהודה",
+          "item_code": "7290000000306",
+          "product": "תפוח אדמה אדום במשקל",
           "price": 5.9,
           "unit_price": 5.9,
           "effective_unit_price": 5.9,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290000000300",
+          "product": "תפוח אדמה אדום ארוז",
+          "price": 6.7,
+          "unit_price": 6.7,
+          "effective_unit_price": 5.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "תפוח אדמה אדום ארוז ב5.9 מוגבל ל5",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 5.9
+          }
         },
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
@@ -1804,10 +1864,10 @@
       "name": "Carrots (גזר)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 3.9,
-        "avg_30d": 3.9,
-        "pct_below_avg": 0,
+        "avg_30d": 4.03,
+        "pct_below_avg": -9,
         "is_low": false
       },
       "matches": [
@@ -1816,9 +1876,9 @@
           "short_store": "רמי לוי איילון",
           "item_code": "7290000001021",
           "product": "גזר ארוז",
-          "price": 3.9,
-          "unit_price": 3.9,
-          "effective_unit_price": 3.9,
+          "price": 4.4,
+          "unit_price": 4.4,
+          "effective_unit_price": 4.4,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
@@ -2027,7 +2087,7 @@
       "name": "Red Bell Pepper (פלפל אדום)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 5.9,
         "avg_30d": 5.9,
         "pct_below_avg": 0,
@@ -2086,13 +2146,7 @@
           "effective_unit_price": 10.9,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": {
-            "desc": "קטיף 4.90 פלפל אדום",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
+          "promo": null
         },
         {
           "store": "AM:PM (Ben Yehuda 61)",
@@ -2142,7 +2196,7 @@
       "name": "Zucchini (קישואים)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 5.9,
         "avg_30d": 5.9,
         "pct_below_avg": 0,
@@ -2174,10 +2228,16 @@
           "product": "קישוא ירוק",
           "price": 7.8,
           "unit_price": 7.8,
-          "effective_unit_price": 7.8,
+          "effective_unit_price": 6.9,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": null
+          "promo": {
+            "desc": "קישוא ירוק ב6.9 מוגבל ל3",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.9
+          }
         },
         {
           "store": "Osher Ad (Kremenetski TLV)",
@@ -2249,13 +2309,7 @@
           "effective_unit_price": 12.9,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": {
-            "desc": "קטיף 4.90 קישוא /קישוא זוקיני",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
+          "promo": null
         },
         {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
@@ -2267,13 +2321,7 @@
           "effective_unit_price": 12.9,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": {
-            "desc": "קטיף 4.90 קישוא /קישוא זוקיני",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
+          "promo": null
         },
         {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
@@ -2365,11 +2413,11 @@
       "name": "Sweet Potato (בטטה)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
-        "min_30d": 5.9,
-        "avg_30d": 5.9,
-        "pct_below_avg": 0,
-        "is_low": false
+        "days": 4,
+        "min_30d": 3.9,
+        "avg_30d": 5.4,
+        "pct_below_avg": 28,
+        "is_low": true
       },
       "matches": [
         {
@@ -2379,15 +2427,15 @@
           "product": "בטטה",
           "price": 6.4,
           "unit_price": 6.4,
-          "effective_unit_price": 5.9,
+          "effective_unit_price": 3.9,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": {
-            "desc": "בטטה ב5.9 מוגבל ל3",
+            "desc": "בטטה ב3.9 מוגבל ל3",
             "min_qty": 1.0,
             "is_club": false,
             "is_conditional": false,
-            "promo_unit_price": 5.9
+            "promo_unit_price": 3.9
           }
         },
         {
@@ -2466,13 +2514,7 @@
           "effective_unit_price": 9.9,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": {
-            "desc": "קטיף 4.90 בטטות",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
+          "promo": null
         },
         {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
@@ -2594,7 +2636,7 @@
       "name": "Lemons (לימון)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 0.2,
         "avg_30d": 0.2,
         "pct_below_avg": 0,
@@ -2794,9 +2836,9 @@
           }
         },
         {
-          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
-          "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290000000117",
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
+          "item_code": "7290009005301",
           "product": "לימון",
           "price": 6.9,
           "unit_price": 6.9,
@@ -2811,7 +2853,7 @@
       "name": "Bananas (בננות)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 5.0,
         "avg_30d": 5.0,
         "pct_below_avg": 0,
@@ -2837,6 +2879,24 @@
           }
         },
         {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290000000134",
+          "product": "בננה",
+          "price": 7.8,
+          "unit_price": 7.8,
+          "effective_unit_price": 6.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "בננה ב6.9 מוגבל ל3",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.9
+          }
+        },
+        {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
           "item_code": "7290009005417",
@@ -2844,18 +2904,6 @@
           "price": 6.9,
           "unit_price": 6.9,
           "effective_unit_price": 6.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290000000134",
-          "product": "בננה",
-          "price": 7.8,
-          "unit_price": 7.8,
-          "effective_unit_price": 7.8,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
@@ -3052,7 +3100,7 @@
       "name": "Apples (תפוחי עץ)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 5.9,
         "avg_30d": 5.9,
         "pct_below_avg": 0,
@@ -3245,7 +3293,7 @@
       "name": "Eggs 12-Pack (ביצים)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 1.11,
         "avg_30d": 1.11,
         "pct_below_avg": 0,
@@ -3438,7 +3486,7 @@
       "name": "Milk 3% (חלב 3%)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 6.41,
         "avg_30d": 6.41,
         "pct_below_avg": 0,
@@ -3465,18 +3513,6 @@
           "price": 7.1,
           "unit_price": 7.1,
           "effective_unit_price": 7.1,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290116936307",
-          "product": "חלב תנובה 3% שומן 2",
-          "price": 14.4,
-          "unit_price": 7.2,
-          "effective_unit_price": 7.2,
           "unit": "ליטר",
           "price_updated": "",
           "promo": null
@@ -3522,6 +3558,18 @@
           "short_store": "רמי לוי איילון",
           "item_code": "7290102398065",
           "product": "חלב 3% טרה 2 ליטר",
+          "price": 14.4,
+          "unit_price": 7.2,
+          "effective_unit_price": 7.2,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290116936307",
+          "product": "חלב תנובה 3% שומן 2",
           "price": 14.4,
           "unit_price": 7.2,
           "effective_unit_price": 7.2,
@@ -3631,7 +3679,7 @@
       "name": "Cottage Cheese 5% (קוטג' 5%)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 23.6,
         "avg_30d": 23.6,
         "pct_below_avg": 0,
@@ -3764,7 +3812,7 @@
       "name": "White Cheese 5% (גבינה לבנה 5%)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 23.2,
         "avg_30d": 23.2,
         "pct_below_avg": 0,
@@ -3885,7 +3933,7 @@
       "name": "Plain Yogurt (יוגורט טבעי)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 13.25,
         "avg_30d": 13.25,
         "pct_below_avg": 0,
@@ -4084,10 +4132,10 @@
       "name": "Butter (חמאה)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 25.25,
-        "avg_30d": 28.55,
-        "pct_below_avg": 12,
+        "avg_30d": 27.72,
+        "pct_below_avg": 9,
         "is_low": true
       },
       "matches": [
@@ -4107,6 +4155,24 @@
             "is_club": false,
             "is_conditional": false,
             "promo_unit_price": 25.25
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290018091548",
+          "product": "בצק עלים חמאה מעדנות",
+          "price": 29.9,
+          "unit_price": 49.83,
+          "effective_unit_price": 33.16,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "בצק עלים 600 ג מעדנות ב19.90",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 33.16
           }
         },
         {
@@ -4232,18 +4298,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290018091548",
-          "product": "בצק עלים חמאה מעדנות",
-          "price": 29.9,
-          "unit_price": 49.83,
-          "effective_unit_price": 49.83,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290015039130",
           "product": "חמאה לל\"ת מלח 200 גר",
           "price": 10.9,
@@ -4272,24 +4326,6 @@
           "promo": null
         },
         {
-          "store": "Shufersal Sheli (Ben Yehuda 79)",
-          "short_store": "שופרסל שלי",
-          "item_code": "7290019939351",
-          "product": "מיני קוקיס ט.חמאה ללג200",
-          "price": 14.9,
-          "unit_price": 74.5,
-          "effective_unit_price": 55.88,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "25% הנחה עוגיות מיני קוקיס ללא גלוטן 20",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 55.88
-          }
-        },
-        {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
           "item_code": "7290000139234",
@@ -4300,6 +4336,18 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "AM:PM (Ben Yehuda 61)",
+          "short_store": "AM:PM בן יהודה",
+          "item_code": "7290116932033",
+          "product": "חמאה תנובה 200גרם מה",
+          "price": 11.9,
+          "unit_price": 59.5,
+          "effective_unit_price": 59.5,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
         }
       ]
     },
@@ -4307,7 +4355,7 @@
       "name": "Extra Virgin Olive Oil (שמן זית)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 14.9,
         "avg_30d": 14.9,
         "pct_below_avg": 0,
@@ -4347,8 +4395,8 @@
         {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
-          "item_code": "7290020396839",
-          "product": "שמן זית כתית מעולה א",
+          "item_code": "7290020396297",
+          "product": "שמן זית כתית מעולה ק",
           "price": 19.9,
           "unit_price": 30.0,
           "effective_unit_price": 30.0,
@@ -4365,8 +4413,8 @@
         {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
-          "item_code": "7290020396297",
-          "product": "שמן זית כתית מעולה ק",
+          "item_code": "7290020396839",
+          "product": "שמן זית כתית מעולה א",
           "price": 19.9,
           "unit_price": 30.0,
           "effective_unit_price": 30.0,
@@ -4415,6 +4463,24 @@
           "unit": "ליטר",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7296073693284",
+          "product": "שמן זית כתית 750 MATTEO",
+          "price": 39.9,
+          "unit_price": 53.2,
+          "effective_unit_price": 30.0,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": {
+            "desc": "2ב45 שמן זית כתית MATTEO 750",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 30.0
+          }
         },
         {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
@@ -4529,24 +4595,6 @@
           "unit": "ליטר",
           "price_updated": "",
           "promo": null
-        },
-        {
-          "store": "Shufersal Sheli (Ben Yehuda 79)",
-          "short_store": "שופרסל שלי",
-          "item_code": "7296073746485",
-          "product": "שמן זית כתית 3ל נריה",
-          "price": 129.9,
-          "unit_price": 43.3,
-          "effective_unit_price": 43.3,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": {
-            "desc": "99.90 שמן זית כתית 3ל נריה",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
         }
       ]
     },
@@ -4554,7 +4602,7 @@
       "name": "Neutral Oil (שמן קנולה / חמניות)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 6.67,
         "avg_30d": 6.67,
         "pct_below_avg": 0,
@@ -4600,6 +4648,24 @@
         {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
+          "item_code": "7290019035237",
+          "product": "שמן קנולה פילד גוד 1",
+          "price": 8.9,
+          "unit_price": 8.9,
+          "effective_unit_price": 6.67,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": {
+            "desc": "שמן קנולה 1 ל  3 ב 20 מוג2",
+            "min_qty": 3.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.67
+          }
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
           "item_code": "7290019245506",
           "product": "שמן קנולה אלומות 1 ל",
           "price": 8.9,
@@ -4620,24 +4686,6 @@
           "short_store": "אושר עד",
           "item_code": "7290112128362",
           "product": "שמן קנולה אינדירה 1",
-          "price": 8.9,
-          "unit_price": 8.9,
-          "effective_unit_price": 6.67,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": {
-            "desc": "שמן קנולה 1 ל  3 ב 20 מוג2",
-            "min_qty": 3.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 6.67
-          }
-        },
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290019035237",
-          "product": "שמן קנולה פילד גוד 1",
           "price": 8.9,
           "unit_price": 8.9,
           "effective_unit_price": 6.67,
@@ -4789,10 +4837,10 @@
       "name": "White / Bread Flour (קמח לבן / לחם)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 4.45,
-        "avg_30d": 4.63,
-        "pct_below_avg": 4,
+        "avg_30d": 4.59,
+        "pct_below_avg": 3,
         "is_low": true
       },
       "matches": [
@@ -4853,6 +4901,24 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
+          "item_code": "7290100701577",
+          "product": "קמח לחם סוגת 1 ק\"ג",
+          "price": 7.9,
+          "unit_price": 7.9,
+          "effective_unit_price": 6.0,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "מגוון קמחים סוגת 1 ק ג 2ב12",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.0
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
           "item_code": "7290016144093",
           "product": "נפלאות קמח לחם לבן מ",
           "price": 6.9,
@@ -4903,24 +4969,6 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290100701577",
-          "product": "קמח לחם סוגת 1 ק\"ג",
-          "price": 7.9,
-          "unit_price": 7.9,
-          "effective_unit_price": 7.0,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "מגוון קמחים סוגת 1 ק ג 2ב14",
-            "min_qty": 2.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 7.0
-          }
         },
         {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
@@ -4982,7 +5030,7 @@
       "name": "Rice (אורז)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 5.9,
         "avg_30d": 5.9,
         "pct_below_avg": 0,
@@ -5064,8 +5112,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290119672073",
-          "product": "אורז בסמטי 1ק\"ג רמי",
+          "item_code": "7290119672349",
+          "product": "אורז בסמטי לבן ארוך",
           "price": 10.8,
           "unit_price": 10.8,
           "effective_unit_price": 7.0,
@@ -5082,8 +5130,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290119672349",
-          "product": "אורז בסמטי לבן ארוך",
+          "item_code": "7290119672073",
+          "product": "אורז בסמטי 1ק\"ג רמי",
           "price": 10.8,
           "unit_price": 10.8,
           "effective_unit_price": 7.0,
@@ -5229,7 +5277,7 @@
       "name": "Pasta (פסטה)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 5.0,
         "avg_30d": 5.0,
         "pct_below_avg": 0,
@@ -5381,6 +5429,60 @@
           }
         },
         {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7296073707325",
+          "product": "פסטה פנה 500 גרם MANTINI",
+          "price": 7.9,
+          "unit_price": 15.8,
+          "effective_unit_price": 5.0,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "4ב10 פסטות 400 גרם /Favelli/Poplino",
+            "min_qty": 4.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 5.0
+          }
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7296073707332",
+          "product": "פסטה פוסילי 500ג MANTINI",
+          "price": 7.9,
+          "unit_price": 15.8,
+          "effective_unit_price": 5.0,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "4ב10 פסטות 400 גרם /Favelli/Poplino",
+            "min_qty": 4.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 5.0
+          }
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7296073707356",
+          "product": "ספגטי 500 גרם MANTINI",
+          "price": 7.9,
+          "unit_price": 15.8,
+          "effective_unit_price": 5.0,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "4ב10 פסטות 400 גרם /Favelli/Poplino",
+            "min_qty": 4.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 5.0
+          }
+        },
+        {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
           "item_code": "7290121220606",
@@ -5427,60 +5529,6 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
-        },
-        {
-          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
-          "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290119673469",
-          "product": "פסטה פוסילי 500גר רמ",
-          "price": 4.6,
-          "unit_price": 9.2,
-          "effective_unit_price": 8.0,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "פסטה רמי לוי 3ב12",
-            "min_qty": 3.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 8.0
-          }
-        },
-        {
-          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
-          "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290119673520",
-          "product": "פסטה פנה 500גר רמילו",
-          "price": 4.6,
-          "unit_price": 9.2,
-          "effective_unit_price": 8.0,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "פסטה רמי לוי 3ב12",
-            "min_qty": 3.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 8.0
-          }
-        },
-        {
-          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
-          "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290119673537",
-          "product": "ספגטי 500גר רמילוי",
-          "price": 4.6,
-          "unit_price": 9.2,
-          "effective_unit_price": 8.0,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "פסטה רמי לוי 3ב12",
-            "min_qty": 3.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 8.0
-          }
         }
       ]
     },
@@ -5488,7 +5536,7 @@
       "name": "Raw Tahini (טחינה גולמית)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 15.0,
         "avg_30d": 15.0,
         "pct_below_avg": 0,
@@ -5735,7 +5783,7 @@
       "name": "Crushed Tomatoes / Paste (עגבניות מרוסקות / רסק)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 0.01,
         "avg_30d": 0.01,
         "pct_below_avg": 0,
@@ -5847,6 +5895,18 @@
         {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
+          "item_code": "7290000208022",
+          "product": "עגבניות מרוסקות יכין",
+          "price": 9.9,
+          "unit_price": 12.38,
+          "effective_unit_price": 12.38,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Osher Ad (Kremenetski TLV)",
+          "short_store": "אושר עד",
           "item_code": "7290000208343",
           "product": "עגבניות מרוסקות עם ש",
           "price": 9.9,
@@ -5861,18 +5921,6 @@
           "short_store": "אושר עד",
           "item_code": "7290000207438",
           "product": "עגבניות קוביות יכין",
-          "price": 9.9,
-          "unit_price": 12.38,
-          "effective_unit_price": 12.38,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Osher Ad (Kremenetski TLV)",
-          "short_store": "אושר עד",
-          "item_code": "7290000208022",
-          "product": "עגבניות מרוסקות יכין",
           "price": 9.9,
           "unit_price": 12.38,
           "effective_unit_price": 12.38,
@@ -5976,7 +6024,7 @@
       "name": "Chickpeas (גרגירי חומוס)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 10.91,
         "avg_30d": 10.91,
         "pct_below_avg": 0,
@@ -6060,6 +6108,24 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7296073753414",
+          "product": "גרגרי חומוס מוקפא800ארבל",
+          "price": 18.9,
+          "unit_price": 23.62,
+          "effective_unit_price": 15.62,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "ב. 2ב25 אפונה/אפונה וגזר/לקט/חומוס/תיר",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 15.62
+          }
         },
         {
           "store": "Osher Ad (Kremenetski TLV)",
@@ -6198,18 +6264,6 @@
             "is_conditional": false,
             "promo_unit_price": 20.83
           }
-        },
-        {
-          "store": "AM:PM (Ben Yehuda 61)",
-          "short_store": "AM:PM בן יהודה",
-          "item_code": "7290017105895",
-          "product": "גרגרי חומוס מסעדות י",
-          "price": 11.9,
-          "unit_price": 21.25,
-          "effective_unit_price": 21.25,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
         }
       ]
     },
@@ -6217,7 +6271,7 @@
       "name": "Oats (שיבולת שועל)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 9.2,
         "avg_30d": 9.2,
         "pct_below_avg": 0,
@@ -6387,36 +6441,6 @@
           "promo": null
         },
         {
-          "store": "Shufersal Sheli (Ben Yehuda 79)",
-          "short_store": "שופרסל שלי",
-          "item_code": "7394376621703",
-          "product": "שיבולת שועל מופחת שומן1ל",
-          "price": 19.9,
-          "unit_price": 19.9,
-          "effective_unit_price": 14.92,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": {
-            "desc": "25% הנחה משקה שיבולת שועל בריסטה/וניל 1",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 14.92
-          }
-        },
-        {
-          "store": "Shufersal Sheli (Ben Yehuda 79)",
-          "short_store": "שופרסל שלי",
-          "item_code": "7290116936628",
-          "product": "מאצה שיבולת שועל תנובה",
-          "price": 15.9,
-          "unit_price": 15.9,
-          "effective_unit_price": 15.9,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": null
-        },
-        {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
           "short_store": "רמי לוי בן יהודה",
           "item_code": "7290014095861",
@@ -6427,6 +6451,36 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
+          "short_store": "רמי לוי בן יהודה",
+          "item_code": "7290014095960",
+          "product": "שיבולת שועל עבה 400",
+          "price": 6.5,
+          "unit_price": 16.25,
+          "effective_unit_price": 16.25,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7394376621703",
+          "product": "שיבולת שועל מופחת שומן1ל",
+          "price": 19.9,
+          "unit_price": 19.9,
+          "effective_unit_price": 17.0,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": {
+            "desc": "2ב34 משקה שיבולת שועל 1 ליטר",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 17.0
+          }
         }
       ]
     },
@@ -6434,7 +6488,7 @@
       "name": "Lentils & Bulgur (עדשים / בורגול)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 6.9,
         "avg_30d": 6.9,
         "pct_below_avg": 0,
@@ -6552,18 +6606,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290119671793",
-          "product": "בורגול דק 1קג רמי לו",
-          "price": 10.0,
-          "unit_price": 10.0,
-          "effective_unit_price": 10.0,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290119671083",
           "product": "בורגול עבה 1קג רמי ל",
           "price": 10.0,
@@ -6615,6 +6657,18 @@
           "item_code": "7290010153510",
           "product": "בורגול מיה 500 גרם",
           "price": 5.0,
+          "unit_price": 10.0,
+          "effective_unit_price": 10.0,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290119671793",
+          "product": "בורגול דק 1קג רמי לו",
+          "price": 10.0,
           "unit_price": 10.0,
           "effective_unit_price": 10.0,
           "unit": "ק\"ג",
@@ -6681,10 +6735,10 @@
       "name": "White Sugar (סוכר לבן)",
       "category": "אפייה וקפה",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 3.33,
-        "avg_30d": 3.85,
-        "pct_below_avg": 14,
+        "avg_30d": 3.72,
+        "pct_below_avg": 10,
         "is_low": true
       },
       "matches": [
@@ -6832,7 +6886,7 @@
       "name": "Dark Chocolate (שוקולד מריר)",
       "category": "אפייה וקפה",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 49.67,
         "avg_30d": 49.67,
         "pct_below_avg": 0,
@@ -6898,6 +6952,24 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290018893807",
+          "product": "צ'וקטה שוקולד מריר 6",
+          "price": 25.9,
+          "unit_price": 86.33,
+          "effective_unit_price": 66.33,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "שוקולד מריר צ וקטה   100*3 גרם ב19.90",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 66.33
+          }
         },
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
@@ -6992,24 +7064,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290018893807",
-          "product": "צ'וקטה שוקולד מריר 6",
-          "price": 25.9,
-          "unit_price": 86.33,
-          "effective_unit_price": 76.33,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "שוקולד מריר צ וקטה   100*3 גרם ב22.90",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 76.33
-          }
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290019079699",
           "product": "מטבעות שוקולד מריר 5",
           "price": 24.9,
@@ -7080,16 +7134,22 @@
           }
         },
         {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290019545330",
-          "product": "זוג שוקולד מריר 60%",
-          "price": 16.9,
-          "unit_price": 84.5,
-          "effective_unit_price": 84.5,
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7296073747727",
+          "product": "שוקולד מריר מעולה100 פפה",
+          "price": 8.9,
+          "unit_price": 89.0,
+          "effective_unit_price": 83.3,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": null
+          "promo": {
+            "desc": "3ב25 שוקולד פפה חלב/מריר/לבן 100 גר",
+            "min_qty": 3.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 83.3
+          }
         }
       ]
     },
@@ -7097,7 +7157,7 @@
       "name": "Cocoa Powder & Dry Yeast (קקאו / שמרים)",
       "category": "אפייה וקפה",
       "trend": {
-        "days": 3,
+        "days": 4,
         "min_30d": 25.8,
         "avg_30d": 25.8,
         "pct_below_avg": 0,
@@ -7107,8 +7167,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290000453385",
-          "product": "פאקא שמרים יבשים 500",
+          "item_code": "4607107440379",
+          "product": "שמרים יבשים 500 גר",
           "price": 12.9,
           "unit_price": 25.8,
           "effective_unit_price": 25.8,
@@ -7119,8 +7179,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "4607107440379",
-          "product": "שמרים יבשים 500 גר",
+          "item_code": "7290000453385",
+          "product": "פאקא שמרים יבשים 500",
           "price": 12.9,
           "unit_price": 25.8,
           "effective_unit_price": 25.8,
