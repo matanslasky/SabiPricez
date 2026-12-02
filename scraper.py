@@ -5,13 +5,15 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
-from il_supermarket_scarper import ScarpingTask, FileTypesFilters
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 with open("config.json", "r", encoding="utf-8") as f:
     config = json.load(f)
 
-TZ = ZoneInfo("Asia/Jerusalem")
+try:
+    TZ = ZoneInfo("Asia/Jerusalem")
+except ZoneInfoNotFoundError:
+    TZ = datetime.now().astimezone().tzinfo
 TODAY = datetime.now(TZ).date()
 TODAY_STR = TODAY.strftime("%Y-%m-%d")
 STALE_CUTOFF = (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")
@@ -335,141 +337,191 @@ def update_history_and_trend(history, item_name, sorted_matches):
     }
 
 
-# 1. Fast targeted download of PriceFull + PromoFull for our 5 Store IDs
-chains = list({s["chain"] for s in config["stores"]})
-known_ids = [s["store_id"].zfill(3) for s in config["stores"] if s.get("store_id")]
-id_pattern = "|".join(known_ids)
-file_regex = rf"(?i).*(PriceFull|PromoFull).*-({id_pattern})-\d{{8}}"
+def preserve_missing_stores(results, previous_payload, processed_stores):
+    """Keep last-known matches for stores that could not be downloaded."""
+    if not previous_payload:
+        return 0
 
-promo_file_types = [f.name for f in FileTypesFilters if "PROMO" in f.name and "FULL" in f.name]
-target_types = [FileTypesFilters.PRICE_FULL_FILE.name] + promo_file_types
+    previous_by_store = {}
+    for prev_item in previous_payload.get("items", []):
+        item_name = prev_item.get("name")
+        for match in prev_item.get("matches", []):
+            previous_by_store.setdefault(match.get("store"), {}).setdefault(item_name, []).append(match)
 
-print("Downloading types:", target_types, "with regex:", file_regex)
-scraper = ScarpingTask(
-    enabled_scrapers=chains,
-    files_types=target_types,
-    file_name_regex=file_regex,
-)
-scraper.start()
-scraper.join()
+    total = 0
+    for store_cfg in config["stores"]:
+        label = store_cfg["label"]
+        if label in processed_stores:
+            continue
+        preserved = previous_by_store.get(label, {})
+        count = 0
+        for item in config["items"]:
+            for match in preserved.get(item["name"], []):
+                results[item["name"]].append(match)
+                count += 1
+        if count:
+            print(f"  -> preserved {count} matches for {label} from previous data.json")
+            total += count
+    return total
 
-# 2. Parse newest PriceFull + PromoFull XML for each configured store
-results = {item["name"]: [] for item in config["items"]}
-seen_entries = {item["name"]: set() for item in config["items"]}
 
-for store_cfg in config["stores"]:
-    sid_pad = store_cfg["store_id"].zfill(3)
-    chain_dir = find_chain_dir(store_cfg["chain"])
-    if not chain_dir:
-        print(f"Missing folder for {store_cfg['chain']}")
-        continue
+def main():
+    from il_supermarket_scarper import ScarpingTask, FileTypesFilters
 
-    all_files = [
-        p for p in glob.glob(os.path.join(chain_dir, "**", "*"), recursive=True)
-        if os.path.isfile(p) and re.search(rf"-{sid_pad}-\d{{8}}", os.path.basename(p))
-    ]
-    price_files = sorted([p for p in all_files if "pricefull" in os.path.basename(p).lower()], reverse=True)
-    promo_files = sorted([p for p in all_files if "promofull" in os.path.basename(p).lower()], reverse=True)
+    # 1. Fast targeted download of PriceFull + PromoFull for our 5 Store IDs
+    chains = list({s["chain"] for s in config["stores"]})
+    known_ids = [s["store_id"].zfill(3) for s in config["stores"] if s.get("store_id")]
+    id_pattern = "|".join(known_ids)
+    file_regex = rf"(?i).*(PriceFull|PromoFull).*-({id_pattern})-\d{{8}}"
 
-    if not price_files:
-        print(f"No PriceFull file found for {store_cfg['label']} (ID {sid_pad})")
-        continue
+    promo_file_types = [f.name for f in FileTypesFilters if "PROMO" in f.name and "FULL" in f.name]
+    target_types = [FileTypesFilters.PRICE_FULL_FILE.name] + promo_file_types
 
-    promos_by_code = {}
-    if promo_files:
-        print(f"Parsing promos {os.path.basename(promo_files[0])} for {store_cfg['label']}")
-        promos_by_code = parse_promos(read_xml(promo_files[0]))
-        print(f"  -> {len(promos_by_code)} active promo barcodes indexed")
+    print("Downloading types:", target_types, "with regex:", file_regex)
+    scraper = ScarpingTask(
+        enabled_scrapers=chains,
+        files_types=target_types,
+        file_name_regex=file_regex,
+    )
+    scraper.start()
+    scraper.join()
 
-    pf = price_files[0]
-    print(f"Parsing prices {os.path.basename(pf)} for {store_cfg['label']}")
-    root = read_xml(pf)
-    if root is None:
-        continue
+    # 2. Parse newest PriceFull + PromoFull XML for each configured store
+    results = {item["name"]: [] for item in config["items"]}
+    seen_entries = {item["name"]: set() for item in config["items"]}
 
-    matched_count = 0
-    promo_hits = 0
-    discounted_hits = 0
-    for item_el in root.iter():
-        if local_tag(item_el.tag) == "item":
-            name = get_child_text(item_el, "ItemName")
-            item_code = get_child_text(item_el, "ItemCode")
-            price_updated = get_child_text(item_el, "PriceUpdateDate")[:10]
+    previous_payload = None
+    if os.path.exists("data.json"):
+        try:
+            with open("data.json", "r", encoding="utf-8") as f:
+                previous_payload = json.load(f)
+        except Exception as e:
+            print(f"Warning: could not read previous data.json: {e}")
 
-            if price_updated and price_updated < STALE_CUTOFF:
-                continue
+    processed_stores = set()
 
-            price = safe_float(get_child_text(item_el, "ItemPrice"), 0.0)
-            unit_price = safe_float(get_child_text(item_el, "UnitOfMeasurePrice"), 0.0)
-            qty = safe_float(get_child_text(item_el, "Quantity"), 0.0)
-            unit = get_child_text(item_el, "UnitOfMeasure")
-            unit_qty = get_child_text(item_el, "UnitQty")
-            is_weighted = get_child_text(item_el, "bIsWeighted") == "1"
-            if price <= 0:
-                continue
+    for store_cfg in config["stores"]:
+        sid_pad = store_cfg["store_id"].zfill(3)
+        chain_dir = find_chain_dir(store_cfg["chain"])
+        if not chain_dir:
+            print(f"Missing folder for {store_cfg['chain']}")
+            continue
 
-            item_promos = promos_by_code.get(item_code, [])
-            promo_text_blob = " ".join(p["desc"] for p in item_promos)
+        all_files = [
+            p for p in glob.glob(os.path.join(chain_dir, "**", "*"), recursive=True)
+            if os.path.isfile(p) and re.search(rf"-{sid_pad}-\d{{8}}", os.path.basename(p))
+        ]
+        price_files = sorted([p for p in all_files if "pricefull" in os.path.basename(p).lower()], reverse=True)
+        promo_files = sorted([p for p in all_files if "promofull" in os.path.basename(p).lower()], reverse=True)
 
-            for cfg_item in config["items"]:
-                if (
-                    any(matches_keyword(name, kw) for kw in cfg_item["keywords"])
-                    and not any(ex in name for ex in cfg_item["exclude"])
-                    and not ("קפוא" in cfg_item["exclude"] and "קפוא" in promo_text_blob)
-                ):
-                    norm_up, norm_unit = calc_normalized_unit_price(
-                        name, price, unit_price, unit, qty, unit_qty, is_weighted
-                    )
-                    dedup_key = (store_cfg["label"], name, round(price, 2))
-                    if dedup_key in seen_entries[cfg_item["name"]]:
-                        continue
-                    seen_entries[cfg_item["name"]].add(dedup_key)
+        if not price_files:
+            print(f"No PriceFull file found for {store_cfg['label']} (ID {sid_pad})")
+            continue
 
-                    eff_up, promo_obj = resolve_best_promo(
-                        item_promos, price, norm_up, is_weighted
-                    )
-                    if promo_obj:
-                        promo_hits += 1
-                    if eff_up < norm_up - 0.01:
-                        discounted_hits += 1
+        promos_by_code = {}
+        if promo_files:
+            print(f"Parsing promos {os.path.basename(promo_files[0])} for {store_cfg['label']}")
+            promos_by_code = parse_promos(read_xml(promo_files[0]))
+            print(f"  -> {len(promos_by_code)} active promo barcodes indexed")
 
-                    results[cfg_item["name"]].append({
-                        "store": store_cfg["label"],
-                        "short_store": store_cfg.get("short_name", store_cfg["label"]),
-                        "item_code": item_code,
-                        "product": name,
-                        "price": round(price, 2),
-                        "unit_price": norm_up,
-                        "effective_unit_price": eff_up,
-                        "unit": norm_unit,
-                        "price_updated": price_updated,
-                        "promo": promo_obj,
-                    })
-                    matched_count += 1
-    print(f"  -> {matched_count} matches ({promo_hits} promos, {discounted_hits} lowered price)")
+        pf = price_files[0]
+        print(f"Parsing prices {os.path.basename(pf)} for {store_cfg['label']}")
+        root = read_xml(pf)
+        if root is None:
+            continue
+        processed_stores.add(store_cfg["label"])
 
-# 3. Update 30-day history and save history.json + data.json
-history = load_history()
-items_payload = []
+        matched_count = 0
+        promo_hits = 0
+        discounted_hits = 0
+        for item_el in root.iter():
+            if local_tag(item_el.tag) == "item":
+                name = get_child_text(item_el, "ItemName")
+                item_code = get_child_text(item_el, "ItemCode")
+                price_updated = get_child_text(item_el, "PriceUpdateDate")[:10]
 
-for item in config["items"]:
-    sorted_matches = sorted(results[item["name"]], key=lambda x: x["effective_unit_price"])[:15]
-    trend = update_history_and_trend(history, item["name"], sorted_matches)
-    items_payload.append({
-        "name": item["name"],
-        "category": item.get("category", "כללי"),
-        "trend": trend,
-        "matches": sorted_matches,
-    })
+                if price_updated and price_updated < STALE_CUTOFF:
+                    continue
 
-with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-    json.dump(history, f, ensure_ascii=False, indent=2)
+                price = safe_float(get_child_text(item_el, "ItemPrice"), 0.0)
+                unit_price = safe_float(get_child_text(item_el, "UnitOfMeasurePrice"), 0.0)
+                qty = safe_float(get_child_text(item_el, "Quantity"), 0.0)
+                unit = get_child_text(item_el, "UnitOfMeasure")
+                unit_qty = get_child_text(item_el, "UnitQty")
+                is_weighted = get_child_text(item_el, "bIsWeighted") == "1"
+                if price <= 0:
+                    continue
 
-now = datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
-payload = {
-    "updated_at": now,
-    "stores": config["stores"],
-    "items": items_payload,
-}
-with open("data.json", "w", encoding="utf-8") as f:
-    json.dump(payload, f, ensure_ascii=False, indent=2)
+                item_promos = promos_by_code.get(item_code, [])
+                promo_text_blob = " ".join(p["desc"] for p in item_promos)
+
+                for cfg_item in config["items"]:
+                    if (
+                        any(matches_keyword(name, kw) for kw in cfg_item["keywords"])
+                        and not any(ex in name for ex in cfg_item["exclude"])
+                        and not ("קפוא" in cfg_item["exclude"] and "קפוא" in promo_text_blob)
+                    ):
+                        norm_up, norm_unit = calc_normalized_unit_price(
+                            name, price, unit_price, unit, qty, unit_qty, is_weighted
+                        )
+                        dedup_key = (store_cfg["label"], name, round(price, 2))
+                        if dedup_key in seen_entries[cfg_item["name"]]:
+                            continue
+                        seen_entries[cfg_item["name"]].add(dedup_key)
+
+                        eff_up, promo_obj = resolve_best_promo(
+                            item_promos, price, norm_up, is_weighted
+                        )
+                        if promo_obj:
+                            promo_hits += 1
+                        if eff_up < norm_up - 0.01:
+                            discounted_hits += 1
+
+                        results[cfg_item["name"]].append({
+                            "store": store_cfg["label"],
+                            "short_store": store_cfg.get("short_name", store_cfg["label"]),
+                            "item_code": item_code,
+                            "product": name,
+                            "price": round(price, 2),
+                            "unit_price": norm_up,
+                            "effective_unit_price": eff_up,
+                            "unit": norm_unit,
+                            "price_updated": price_updated,
+                            "promo": promo_obj,
+                        })
+                        matched_count += 1
+        print(f"  -> {matched_count} matches ({promo_hits} promos, {discounted_hits} lowered price)")
+
+    # 2b. If a store could not be downloaded (e.g. geo-blocked Carrefour),
+    # keep its last known matches instead of dropping it from the comparison.
+    preserve_missing_stores(results, previous_payload, processed_stores)
+
+    # 3. Update 30-day history and save history.json + data.json
+    history = load_history()
+    items_payload = []
+
+    for item in config["items"]:
+        sorted_matches = sorted(results[item["name"]], key=lambda x: x["effective_unit_price"])[:15]
+        trend = update_history_and_trend(history, item["name"], sorted_matches)
+        items_payload.append({
+            "name": item["name"],
+            "category": item.get("category", "כללי"),
+            "trend": trend,
+            "matches": sorted_matches,
+        })
+
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False, indent=2)
+
+    now = datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
+    payload = {
+        "updated_at": now,
+        "stores": config["stores"],
+        "items": items_payload,
+    }
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()
