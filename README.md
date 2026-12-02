@@ -16,9 +16,21 @@ Configured in `config.json`:
 ## Carrefour geo-block
 
 Carrefour publishes its price files at `https://prices.carrefour.co.il`, which
-only accepts connections from Israeli IPs. GitHub Actions runners cannot reach
-it, so `scraper.py` keeps the last known Carrefour matches from `data.json`
-when the download fails instead of dropping the store.
+only accepts connections from Israeli IPs. This was verified from eight
+countries: every non-Israeli node times out, and `www.carrefour.co.il` returns
+403. The other chains are reachable worldwide (Shufersal over HTTPS, the rest
+over `url.retail.publishedprices.co.il` FTP), but Carrefour has no account on
+that FTP host and no public mirror, so there is no equivalent global source.
+
+The workaround has two parts:
+
+1. `refresh_carrefour.py` downloads the newest Carrefour `PriceFull` and
+   `PromoFull` (walking back up to 7 days when the current day's file is not
+   published yet) and stores them in `carrefour_cache/`, together with
+   `meta.json`.
+2. When the daily workflow cannot download Carrefour, `scraper.py` parses that
+   committed snapshot with the normal matching/promo pipeline, so CI still
+   recomputes real matches for every basket item instead of copying old rows.
 
 To refresh Carrefour from a machine in Israel:
 
@@ -26,13 +38,11 @@ To refresh Carrefour from a machine in Israel:
 powershell -ExecutionPolicy Bypass -File scripts\refresh_carrefour.ps1
 ```
 
-The script pulls the latest data, downloads the newest Carrefour price/promo
-files, merges only Carrefour matches into `data.json`, pushes the result, and
-starts the Pages deploy (`deploy-ui.yml`).
-
-Note: adding `data.json` to `deploy-ui.yml`'s `paths` trigger requires a token
-with the `workflow` scope (`gh auth refresh -s workflow`), so the script
-triggers the deploy explicitly instead.
+The script pulls the latest data, refreshes Carrefour, updates
+`carrefour_cache/`, bumps the service-worker cache version, and pushes. The
+`sw.js` change is what triggers the Pages deploy, because adding `data.json`
+to `deploy-ui.yml`'s `paths` requires a token with the `workflow` scope
+(`gh auth refresh -s workflow`).
 
 ### Daily refresh (optional)
 

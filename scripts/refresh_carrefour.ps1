@@ -1,6 +1,6 @@
 # Refresh only Carrefour prices from a machine that can reach
 # https://prices.carrefour.co.il (GitHub Actions runners cannot).
-# Commits and pushes the updated data.json / history.json.
+# Commits and pushes data.json / history.json / carrefour_cache / sw.js.
 
 param(
     [switch]$SkipPull
@@ -25,7 +25,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Carrefour refresh failed (exit $LASTEXITCODE)"
 }
 
-& $git add data.json history.json
+& $git add data.json history.json carrefour_cache sw.js
 & $git diff --cached --quiet
 if ($LASTEXITCODE -eq 0) {
     Write-Host 'No Carrefour data changes to commit.'
@@ -33,15 +33,9 @@ if ($LASTEXITCODE -eq 0) {
 }
 
 & $git commit -m "chore: refresh Carrefour prices"
+# sw.js is versioned on every refresh, and it is in deploy-ui.yml's path
+# trigger, so this push also deploys the site.
 & $git push origin main
 if ($LASTEXITCODE -ne 0) {
     throw "Push failed (exit $LASTEXITCODE)"
 }
-
-# data.json changes do not auto-trigger the Pages deploy, so start it here.
-$gh = Join-Path $ghDir 'gh.exe'
-& $gh workflow run deploy-ui.yml --ref main
-if ($LASTEXITCODE -ne 0) {
-    Write-Warning "Could not trigger deploy-ui.yml; run 'gh workflow run deploy-ui.yml' manually."
-}
-

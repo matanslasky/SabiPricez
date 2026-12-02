@@ -19,6 +19,7 @@ TODAY_STR = TODAY.strftime("%Y-%m-%d")
 STALE_CUTOFF = (TODAY - timedelta(days=365)).strftime("%Y-%m-%d")
 HISTORY_CUTOFF = (TODAY - timedelta(days=30)).strftime("%Y-%m-%d")
 HISTORY_FILE = "history.json"
+CARREFOUR_CACHE_DIR = "carrefour_cache"
 
 IGNORE_PROMO_TERMS = (
     "קופון", "פיצוי", "הנחת עובד", "תו זהב", "מצטרפים", "במתנה", 'ח"ע', "הטבת",
@@ -337,6 +338,37 @@ def update_history_and_trend(history, item_name, sorted_matches):
     }
 
 
+def newest_cached_files(store_cfg):
+    """Return the newest PriceFull/PromoFull snapshot committed in carrefour_cache.
+
+    Carrefour's host only answers Israeli IPs, so GitHub runners cannot download
+    it. refresh_carrefour.py stores the raw files here so CI can still parse
+    them with the normal pipeline instead of reusing stale match rows.
+    """
+    cache_dir = CARREFOUR_CACHE_DIR
+    if not os.path.isdir(cache_dir):
+        return None, None
+
+    sid_pad = store_cfg["store_id"].zfill(3)
+    price_files, promo_files = [], []
+    for name in os.listdir(cache_dir):
+        path = os.path.join(cache_dir, name)
+        if not os.path.isfile(path):
+            continue
+        if not re.search(rf"-{sid_pad}-\d{{8}}", name):
+            continue
+        lowered = name.lower()
+        if lowered.endswith((".gz", ".xml")):
+            if "pricefull" in lowered:
+                price_files.append(path)
+            elif "promofull" in lowered:
+                promo_files.append(path)
+
+    price = sorted(price_files, reverse=True)[0] if price_files else None
+    promo = sorted(promo_files, reverse=True)[0] if promo_files else None
+    return price, promo
+
+
 def preserve_missing_stores(results, previous_payload, processed_stores):
     """Keep last-known matches for stores that could not be downloaded."""
     if not previous_payload:
@@ -403,20 +435,27 @@ def main():
     for store_cfg in config["stores"]:
         sid_pad = store_cfg["store_id"].zfill(3)
         chain_dir = find_chain_dir(store_cfg["chain"])
-        if not chain_dir:
-            print(f"Missing folder for {store_cfg['chain']}")
-            continue
 
-        all_files = [
-            p for p in glob.glob(os.path.join(chain_dir, "**", "*"), recursive=True)
-            if os.path.isfile(p) and re.search(rf"-{sid_pad}-\d{{8}}", os.path.basename(p))
-        ]
+        all_files = []
+        if chain_dir:
+            all_files = [
+                p for p in glob.glob(os.path.join(chain_dir, "**", "*"), recursive=True)
+                if os.path.isfile(p) and re.search(rf"-{sid_pad}-\d{{8}}", os.path.basename(p))
+            ]
+        else:
+            print(f"Missing folder for {store_cfg['chain']}")
+
         price_files = sorted([p for p in all_files if "pricefull" in os.path.basename(p).lower()], reverse=True)
         promo_files = sorted([p for p in all_files if "promofull" in os.path.basename(p).lower()], reverse=True)
 
         if not price_files:
-            print(f"No PriceFull file found for {store_cfg['label']} (ID {sid_pad})")
-            continue
+            cached_price, cached_promo = newest_cached_files(store_cfg)
+            if not cached_price:
+                print(f"No PriceFull file found for {store_cfg['label']} (ID {sid_pad})")
+                continue
+            print(f"Using committed Carrefour snapshot {os.path.basename(cached_price)}")
+            price_files = [cached_price]
+            promo_files = [cached_promo] if cached_promo else []
 
         promos_by_code = {}
         if promo_files:

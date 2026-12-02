@@ -4,14 +4,17 @@ Carrefour's price host is reachable from Israel but blocked from GitHub's
 runners, so the daily workflow cannot download it. Run this script from a
 machine that can reach https://prices.carrefour.co.il (e.g. locally), then
 commit the updated data.json/history.json.
+
+The raw PriceFull/PromoFull files are also stored in carrefour_cache/, so the
+CI run can keep parsing real files (and re-match new basket items) even while
+it cannot download from Carrefour itself.
 """
 
 import json
 import os
 import re
-import tempfile
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import scraper
 
@@ -25,12 +28,15 @@ def fetch(url):
         return resp.read()
 
 
-def list_files():
-    html = fetch(LISTING_URL).decode("utf-8", "replace")
+def list_files(date_path=None):
+    url = LISTING_URL
+    if date_path:
+        url = f"{LISTING_URL}?date={date_path}"
+    html = fetch(url).decode("utf-8", "replace")
     match = re.search(r"const files = (\[.*?\]);", html, re.S)
     path_match = re.search(r"const path = '([^']+)'", html)
     if not match or not path_match:
-        raise RuntimeError("Could not find the file listing on " + LISTING_URL)
+        raise RuntimeError("Could not find the file listing on " + url)
     return json.loads(match.group(1)), path_match.group(1)
 
 
@@ -42,6 +48,50 @@ def newest(files, prefix, store_id):
     if not candidates:
         return None
     return sorted(candidates, key=lambda f: f["name"], reverse=True)[0]
+
+
+def find_latest_listing(store_id, days=7):
+    """Newest day that already has a PriceFull file for this store.
+
+    Stores' files appear during the night, so the newest folder can be
+    incomplete; walk back until the store shows up.
+    """
+    today = datetime.now(scraper.TZ).date()
+    for offset in range(days + 1):
+        day = today - timedelta(days=offset)
+        date_path = day.strftime("%Y%m%d")
+        try:
+            files, date_path = list_files(date_path)
+        except Exception as e:
+            print(f"Listing {date_path}: {e}")
+            continue
+        price_file = newest(files, "PriceFull", store_id)
+        if price_file:
+            return price_file, newest(files, "PromoFull", store_id), date_path
+        print(f"No PriceFull for store {store_id} in {date_path}")
+    raise SystemExit(f"No PriceFull file found for store {store_id} in the last {days} days")
+
+
+def bump_service_worker(stamp):
+    """Version the service worker so the Pages deploy picks up new data.
+
+    data.json is not in deploy-ui.yml's path trigger (editing that file needs a
+    token with the `workflow` scope), so bumping sw.js triggers the deploy.
+    """
+    path = "sw.js"
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        text = f.read()
+    updated = re.sub(
+        r"const CACHE_NAME = 'sabipricez-[^']*';",
+        f"const CACHE_NAME = 'sabipricez-{stamp}';",
+        text,
+        count=1,
+    )
+    if updated != text:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(updated)
 
 
 def download(file_entry, folder, date_path):
@@ -124,21 +174,34 @@ def main():
         raise SystemExit("No YAYNO_BITAN_AND_CARREFOUR store in config.json")
 
     store_id = store_cfg["store_id"].zfill(3)
-    files, date_path = list_files()
-    price_file = newest(files, "PriceFull", store_id)
-    promo_file = newest(files, "PromoFull", store_id)
-    if not price_file:
-        raise SystemExit(f"No PriceFull file found for store {store_id}")
+    price_file, promo_file, date_path = find_latest_listing(store_id)
 
     print("Price:", price_file["name"])
     print("Promo:", promo_file["name"] if promo_file else "none")
 
-    with tempfile.TemporaryDirectory() as tmp:
-        price_root = scraper.read_xml(download(price_file, tmp, date_path))
-        promos_by_code = {}
-        if promo_file:
-            promo_root = scraper.read_xml(download(promo_file, tmp, date_path))
-            promos_by_code = scraper.parse_promos(promo_root)
+    cache_dir = scraper.CARREFOUR_CACHE_DIR
+    os.makedirs(cache_dir, exist_ok=True)
+    for old in os.listdir(cache_dir):
+        if old.lower().endswith((".gz", ".xml")) or old == "meta.json":
+            os.remove(os.path.join(cache_dir, old))
+
+    price_path = download(price_file, cache_dir, date_path)
+    promo_path = download(promo_file, cache_dir, date_path) if promo_file else None
+
+    with open(os.path.join(cache_dir, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump({
+            "store": store_cfg["label"],
+            "store_id": store_id,
+            "date_path": date_path,
+            "price_file": price_file["name"],
+            "promo_file": promo_file["name"] if promo_file else None,
+            "refreshed_at": datetime.now(scraper.TZ).strftime("%Y-%m-%d %H:%M"),
+        }, f, ensure_ascii=False, indent=2)
+
+    price_root = scraper.read_xml(price_path)
+    promos_by_code = {}
+    if promo_path:
+        promos_by_code = scraper.parse_promos(scraper.read_xml(promo_path))
 
     if price_root is None:
         raise SystemExit("Could not parse the downloaded price file")
@@ -181,14 +244,17 @@ def main():
 
     payload["stores"] = scraper.config["stores"]
     payload["items"] = items_payload
-    payload["updated_at"] = datetime.now(scraper.TZ).strftime("%Y-%m-%d %H:%M")
+    updated_at = datetime.now(scraper.TZ)
+    payload["updated_at"] = updated_at.strftime("%Y-%m-%d %H:%M")
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     with open(scraper.HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, indent=2)
 
-    print("Updated data.json and history.json")
+    bump_service_worker(updated_at.strftime("%Y%m%d%H%M"))
+
+    print("Updated data.json, history.json and cached Carrefour files")
 
 
 if __name__ == "__main__":

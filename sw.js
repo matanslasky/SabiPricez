@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sabipricez-v4';
+const CACHE_NAME = 'sabipricez-202612030007';
 const APP_SHELL = [
   './',
   './index.html',

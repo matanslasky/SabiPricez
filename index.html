@@ -617,8 +617,8 @@
       }
       const diffHrs = Math.max(0, Math.round((Date.now() - parsed.getTime()) / 3600000));
       const suffix = isCached ? "Cached" : "Live";
-      if (diffHrs < 1) {
-        text.textContent = "Updated <1h ago · " + suffix;
+      if (Date.now() - parsed.getTime() < 3600000) {
+        text.textContent = "Updated now · " + suffix;
         pill.classList.remove("stale");
       } else if (diffHrs <= 24) {
         text.textContent = "Updated " + diffHrs + "h ago · " + suffix;

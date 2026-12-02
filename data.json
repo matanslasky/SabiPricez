@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02 23:43",
+  "updated_at": "2026-12-03 00:07",
   "stores": [
     {
       "label": "Rami Levy BaShchuna (Ben Yehuda 23)",
@@ -49,10 +49,10 @@
       "name": "Chicken Breast (חזה עוף)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 29.9,
-        "avg_30d": 34.12,
-        "pct_below_avg": -3,
+        "avg_30d": 34.24,
+        "pct_below_avg": -2,
         "is_low": false
       },
       "matches": [
@@ -224,9 +224,9 @@
       "name": "Chicken Thighs / Legs (כרעיים / שוקיים)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 17.43,
-        "avg_30d": 20.37,
+        "avg_30d": 20.32,
         "pct_below_avg": 2,
         "is_low": false
       },
@@ -495,10 +495,10 @@
       "name": "Chicken Pargiyot (פרגיות)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 26.9,
-        "avg_30d": 38.4,
-        "pct_below_avg": -30,
+        "avg_30d": 40.04,
+        "pct_below_avg": -25,
         "is_low": false
       },
       "matches": [
@@ -700,7 +700,7 @@
       "name": "Ground Beef (בשר טחון)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 37.42,
         "avg_30d": 37.42,
         "pct_below_avg": 0,
@@ -857,7 +857,7 @@
       "name": "Beef Chuck / Shank (בשר לבישול / שריר)",
       "category": "בשר ועוף",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 109.9,
         "avg_30d": 109.9,
         "pct_below_avg": 0,
@@ -906,7 +906,7 @@
       "name": "Tomatoes (עגבניות)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 6.9,
         "avg_30d": 6.9,
         "pct_below_avg": 0,
@@ -1117,7 +1117,7 @@
       "name": "Cucumbers (מלפפונים)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 6.9,
         "avg_30d": 6.9,
         "pct_below_avg": 0,
@@ -1346,10 +1346,10 @@
       "name": "Onions (בצלים)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 3.9,
-        "avg_30d": 4.2,
-        "pct_below_avg": 7,
+        "avg_30d": 4.16,
+        "pct_below_avg": 6,
         "is_low": true
       },
       "matches": [
@@ -1557,7 +1557,7 @@
       "name": "Garlic (שום)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 0.63,
         "avg_30d": 0.63,
         "pct_below_avg": 0,
@@ -1804,7 +1804,7 @@
       "name": "Potatoes (תפוחי אדמה)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 4.9,
         "avg_30d": 4.9,
         "pct_below_avg": 0,
@@ -2015,10 +2015,10 @@
       "name": "Carrots (גזר)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 3.9,
-        "avg_30d": 4.07,
-        "pct_below_avg": -8,
+        "avg_30d": 4.11,
+        "pct_below_avg": -7,
         "is_low": false
       },
       "matches": [
@@ -2226,7 +2226,7 @@
       "name": "Red Bell Pepper (פלפל אדום)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 5.9,
         "avg_30d": 5.9,
         "pct_below_avg": 0,
@@ -2353,10 +2353,10 @@
       "name": "Zucchini (קישואים)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 3.9,
-        "avg_30d": 5.57,
-        "pct_below_avg": 30,
+        "avg_30d": 5.33,
+        "pct_below_avg": 27,
         "is_low": true
       },
       "matches": [
@@ -2570,10 +2570,10 @@
       "name": "Sweet Potato (בטטה)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 3.9,
-        "avg_30d": 4.9,
-        "pct_below_avg": 20,
+        "avg_30d": 4.76,
+        "pct_below_avg": 18,
         "is_low": true
       },
       "matches": [
@@ -2781,10 +2781,10 @@
       "name": "Lemons (לימון)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 0.07,
-        "avg_30d": 0.18,
-        "pct_below_avg": 61,
+        "avg_30d": 0.16,
+        "pct_below_avg": 56,
         "is_low": true
       },
       "matches": [
@@ -2998,10 +2998,10 @@
       "name": "Bananas (בננות)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 5.0,
-        "avg_30d": 5.32,
-        "pct_below_avg": -30,
+        "avg_30d": 5.54,
+        "pct_below_avg": -25,
         "is_low": false
       },
       "matches": [
@@ -3239,10 +3239,10 @@
       "name": "Apples (תפוחי עץ)",
       "category": "ירקות ופירות",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 0.11,
-        "avg_30d": 4.93,
-        "pct_below_avg": 98,
+        "avg_30d": 4.25,
+        "pct_below_avg": 97,
         "is_low": true
       },
       "matches": [
@@ -3456,7 +3456,7 @@
       "name": "Eggs 12-Pack (ביצים)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 1.11,
         "avg_30d": 1.11,
         "pct_below_avg": 0,
@@ -3649,7 +3649,7 @@
       "name": "Milk 3% (חלב 3%)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 6.41,
         "avg_30d": 6.41,
         "pct_below_avg": 0,
@@ -3842,7 +3842,7 @@
       "name": "Cottage Cheese 5% (קוטג' 5%)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 23.6,
         "avg_30d": 23.6,
         "pct_below_avg": 0,
@@ -3999,7 +3999,7 @@
       "name": "White Cheese 5% (גבינה לבנה 5%)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 23.2,
         "avg_30d": 23.2,
         "pct_below_avg": 0,
@@ -4168,7 +4168,7 @@
       "name": "Plain Yogurt (יוגורט טבעי)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 13.25,
         "avg_30d": 13.25,
         "pct_below_avg": 0,
@@ -4367,10 +4367,10 @@
       "name": "Butter (חמאה)",
       "category": "חלב וביצים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 25.25,
-        "avg_30d": 26.9,
-        "pct_below_avg": 6,
+        "avg_30d": 26.66,
+        "pct_below_avg": 5,
         "is_low": true
       },
       "matches": [
@@ -4590,7 +4590,7 @@
       "name": "Extra Virgin Olive Oil (שמן זית)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 14.9,
         "avg_30d": 14.9,
         "pct_below_avg": 0,
@@ -4837,7 +4837,7 @@
       "name": "Neutral Oil (שמן קנולה / חמניות)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 6.67,
         "avg_30d": 6.67,
         "pct_below_avg": 0,
@@ -5072,9 +5072,9 @@
       "name": "White / Bread Flour (קמח לבן / לחם)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 4.45,
-        "avg_30d": 4.54,
+        "avg_30d": 4.53,
         "pct_below_avg": 2,
         "is_low": true
       },
@@ -5319,7 +5319,7 @@
       "name": "Rice (אורז)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 5.9,
         "avg_30d": 5.9,
         "pct_below_avg": 0,
@@ -5566,7 +5566,7 @@
       "name": "Pasta (פסטה)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 5.0,
         "avg_30d": 5.0,
         "pct_below_avg": 0,
@@ -5831,7 +5831,7 @@
       "name": "Raw Tahini (טחינה גולמית)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 15.0,
         "avg_30d": 15.0,
         "pct_below_avg": 0,
@@ -6072,7 +6072,7 @@
       "name": "Crushed Tomatoes / Paste (עגבניות מרוסקות / רסק)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 0.01,
         "avg_30d": 0.01,
         "pct_below_avg": 0,
@@ -6313,7 +6313,7 @@
       "name": "Chickpeas (גרגירי חומוס)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 10.91,
         "avg_30d": 10.91,
         "pct_below_avg": 0,
@@ -6554,7 +6554,7 @@
       "name": "Oats (שיבולת שועל)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 9.2,
         "avg_30d": 9.2,
         "pct_below_avg": 0,
@@ -6771,10 +6771,10 @@
       "name": "Lentils & Bulgur (עדשים / בורגול)",
       "category": "מזווה ושמנים",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 6.0,
-        "avg_30d": 6.75,
-        "pct_below_avg": 11,
+        "avg_30d": 6.64,
+        "pct_below_avg": 10,
         "is_low": true
       },
       "matches": [
@@ -7024,10 +7024,10 @@
       "name": "White Sugar (סוכר לבן)",
       "category": "אפייה וקפה",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 3.33,
-        "avg_30d": 3.59,
-        "pct_below_avg": 7,
+        "avg_30d": 3.55,
+        "pct_below_avg": 6,
         "is_low": true
       },
       "matches": [
@@ -7199,7 +7199,7 @@
       "name": "Dark Chocolate (שוקולד מריר)",
       "category": "אפייה וקפה",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 49.67,
         "avg_30d": 49.67,
         "pct_below_avg": 0,
@@ -7452,7 +7452,7 @@
       "name": "Cocoa Powder & Dry Yeast (קקאו / שמרים)",
       "category": "אפייה וקפה",
       "trend": {
-        "days": 6,
+        "days": 7,
         "min_30d": 25.8,
         "avg_30d": 25.8,
         "pct_below_avg": 0,
