@@ -34,6 +34,13 @@
       "chain": "SHUFERSAL",
       "store_id": "001",
       "tier": "neighborhood"
+    },
+    {
+      "label": "Carrefour City (Dizengoff Square)",
+      "short_name": "קרפור כיכר דיזנגוף",
+      "chain": "YAYNO_BITAN_AND_CARREFOUR",
+      "store_id": "116",
+      "tier": "neighborhood"
     }
   ],
   "items": [

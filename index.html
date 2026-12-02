@@ -225,6 +225,7 @@
     .store-osher { background: #FFF7ED; color: #C2410C; }
     .store-shufersal { background: #FEF2F2; color: #B91C1C; }
     .store-ampm { background: #F0FDF4; color: #15803D; }
+    .store-carrefour { background: #E0F2FE; color: #0369A1; }
     .store-default { background: #F1F5F9; color: #334155; }
 
     .winner-tag { font-size: 10.5px; font-weight: 800; color: var(--emerald-ink); background: rgba(16, 185, 129, 0.16); padding: 2px 7px; border-radius: 6px; }
@@ -597,6 +598,7 @@
       if (s.indexOf("רמי לוי") !== -1) cls = "store-rami";
       else if (s.indexOf("אושר עד") !== -1) cls = "store-osher";
       else if (s.indexOf("שופרסל") !== -1) cls = "store-shufersal";
+      else if (s.indexOf("קרפור") !== -1) cls = "store-carrefour";
       else if (s.indexOf("am:pm") !== -1) cls = "store-ampm";
       return { cls: cls, isWalk: isWalk, tag: isWalk ? "Walk" : "Drive" };
     }
