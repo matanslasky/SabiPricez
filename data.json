@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 00:07",
+  "updated_at": "2026-12-03 00:15",
   "stores": [
     {
       "label": "Rami Levy BaShchuna (Ben Yehuda 23)",
@@ -1928,18 +1928,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290000000300",
-          "product": "תפוח אדמה אדום ארוז",
-          "price": 5.9,
-          "unit_price": 5.9,
-          "effective_unit_price": 5.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290000000306",
           "product": "תפוח אדמה אדום במשקל",
           "price": 5.9,
@@ -2008,6 +1996,24 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290122182323",
+          "product": "תפוח אדמה למיקרו רמי",
+          "price": 6.9,
+          "unit_price": 6.9,
+          "effective_unit_price": 6.0,
+          "unit": "יחידות",
+          "price_updated": "",
+          "promo": {
+            "desc": "תפו א אדמה 700 גרם רמי לוי 2ב12",
+            "min_qty": 2.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.0
+          }
         }
       ]
     },
@@ -3293,8 +3299,8 @@
           "short_store": "רמי לוי איילון",
           "item_code": "7290000000115",
           "product": "תפוח עץ מוזהב",
-          "price": 10.9,
-          "unit_price": 10.9,
+          "price": 8.9,
+          "unit_price": 8.9,
           "effective_unit_price": 8.9,
           "unit": "ק\"ג",
           "price_updated": "",
@@ -3303,7 +3309,7 @@
             "min_qty": 1.0,
             "is_club": false,
             "is_conditional": false,
-            "promo_unit_price": 8.9
+            "promo_unit_price": null
           }
         },
         {
@@ -6799,8 +6805,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290020238283",
-          "product": "בורגול 1 ק\"ג רמי לוי",
+          "item_code": "7290015994064",
+          "product": "בורגול רמי לוי 1 ק\"ג",
           "price": 7.9,
           "unit_price": 7.9,
           "effective_unit_price": 6.9,
@@ -6817,8 +6823,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290015994064",
-          "product": "בורגול רמי לוי 1 ק\"ג",
+          "item_code": "7290020238283",
+          "product": "בורגול 1 ק\"ג רמי לוי",
           "price": 7.9,
           "unit_price": 7.9,
           "effective_unit_price": 6.9,
@@ -7003,8 +7009,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290015994781",
-          "product": "עדשים ירוקות רמי לוי",
+          "item_code": "7290015994132",
+          "product": "עדשים אדומות רמי לוי",
           "price": 12.9,
           "unit_price": 12.9,
           "effective_unit_price": 10.9,
