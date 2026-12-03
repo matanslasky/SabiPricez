@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 00:15",
+  "updated_at": "2026-12-03 08:21",
   "stores": [
     {
       "label": "Rami Levy BaShchuna (Ben Yehuda 23)",
@@ -1432,6 +1432,24 @@
           "promo": null
         },
         {
+          "store": "AM:PM (Ben Yehuda 61)",
+          "short_store": "AM:PM בן יהודה",
+          "item_code": "7290000043166",
+          "product": "בצל יבש",
+          "price": 7.9,
+          "unit_price": 7.9,
+          "effective_unit_price": 7.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "הנחה 10% על ירקות בשקילה מועדון 55פלטינה",
+            "min_qty": 1.0,
+            "is_club": true,
+            "is_conditional": false,
+            "promo_unit_price": null
+          }
+        },
+        {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
           "short_store": "שופרסל שלי",
           "item_code": "7290000001036",
@@ -1448,24 +1466,6 @@
           "short_store": "AM:PM בן יהודה",
           "item_code": "40523",
           "product": "בצל סגול",
-          "price": 8.9,
-          "unit_price": 8.9,
-          "effective_unit_price": 8.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "הנחה 10% על ירקות בשקילה מועדון 55פלטינה",
-            "min_qty": 1.0,
-            "is_club": true,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
-        },
-        {
-          "store": "AM:PM (Ben Yehuda 61)",
-          "short_store": "AM:PM בן יהודה",
-          "item_code": "7290000043166",
-          "product": "בצל יבש",
           "price": 8.9,
           "unit_price": 8.9,
           "effective_unit_price": 8.9,
@@ -1826,24 +1826,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290000000111",
-          "product": "תפוח אדמה לבן ארוז",
-          "price": 5.6,
-          "unit_price": 5.6,
-          "effective_unit_price": 4.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "תפוח אדמה לבן ארוז ב4.9 מוגבל ל5",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 4.9
-          }
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290000000401",
           "product": "תפוח אדמה לאפיה",
           "price": 4.9,
@@ -1888,6 +1870,18 @@
             "is_conditional": false,
             "promo_unit_price": 5.0
           }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290000000111",
+          "product": "תפוח אדמה לבן ארוז",
+          "price": 5.6,
+          "unit_price": 5.6,
+          "effective_unit_price": 5.6,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
         },
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
@@ -2463,6 +2457,24 @@
           "promo": null
         },
         {
+          "store": "AM:PM (Ben Yehuda 61)",
+          "short_store": "AM:PM בן יהודה",
+          "item_code": "7290000040752",
+          "product": "קישוא",
+          "price": 12.9,
+          "unit_price": 12.9,
+          "effective_unit_price": 12.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "הנחה 10% על ירקות בשקילה מועדון 55פלטינה",
+            "min_qty": 1.0,
+            "is_club": true,
+            "is_conditional": false,
+            "promo_unit_price": null
+          }
+        },
+        {
           "store": "Shufersal Sheli (Ben Yehuda 79)",
           "short_store": "שופרסל שלי",
           "item_code": "7290000000053",
@@ -2497,24 +2509,6 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
-        },
-        {
-          "store": "AM:PM (Ben Yehuda 61)",
-          "short_store": "AM:PM בן יהודה",
-          "item_code": "7290000040752",
-          "product": "קישוא",
-          "price": 13.9,
-          "unit_price": 13.9,
-          "effective_unit_price": 13.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "הנחה 10% על ירקות בשקילה מועדון 55פלטינה",
-            "min_qty": 1.0,
-            "is_club": true,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
         },
         {
           "store": "Carrefour City (Dizengoff Square)",
@@ -3012,6 +3006,24 @@
       },
       "matches": [
         {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290000000134",
+          "product": "בננה",
+          "price": 7.9,
+          "unit_price": 7.9,
+          "effective_unit_price": 6.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "בננה ב6.9 מוגבל ל3",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.9
+          }
+        },
+        {
           "store": "Osher Ad (Kremenetski TLV)",
           "short_store": "אושר עד",
           "item_code": "7290009005417",
@@ -3022,24 +3034,6 @@
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290000000134",
-          "product": "בננה",
-          "price": 7.9,
-          "unit_price": 7.9,
-          "effective_unit_price": 7.8,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "בננה ב7.8 מוגבל ל3",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 7.8
-          }
         },
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
@@ -3304,13 +3298,7 @@
           "effective_unit_price": 8.9,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": {
-            "desc": "תפוח עץ מוזהב ב8.9 מוגבל ל3",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
+          "promo": null
         },
         {
           "store": "Osher Ad (Kremenetski TLV)",
