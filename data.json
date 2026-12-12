@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 00:59",
+  "updated_at": "2026-12-12 23:40",
   "stores": [
     {
       "label": "Rami Levy BaShchuna (Ben Yehuda 23)",
@@ -270,6 +270,24 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
+          "item_code": "7290002680147",
+          "product": "כרעיים עוף טרי ארוז",
+          "price": 24.9,
+          "unit_price": 24.9,
+          "effective_unit_price": 24.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "כרעיים עוף טרי ב19.90 מעל 75 מו3",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": true,
+            "promo_unit_price": null
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
           "item_code": "7290002684176",
           "product": "כרעיים עוף טרי כשר",
           "price": 24.9,
@@ -301,24 +319,6 @@
             "is_club": false,
             "is_conditional": false,
             "promo_unit_price": 24.9
-          }
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290002680147",
-          "product": "כרעיים עוף טרי ארוז",
-          "price": 24.9,
-          "unit_price": 24.9,
-          "effective_unit_price": 24.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "כרעיים עוף טרי ב19.90 מעל 75 מו3",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": true,
-            "promo_unit_price": null
           }
         },
         {
@@ -834,6 +834,18 @@
           "promo": null
         },
         {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7290018140543",
+          "product": "כמו בשר טחון 300ג",
+          "price": 31.9,
+          "unit_price": 106.33,
+          "effective_unit_price": 106.33,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
+        },
+        {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
           "item_code": "1230000116466",
@@ -950,18 +962,6 @@
           }
         },
         {
-          "store": "Shufersal Sheli (Ben Yehuda 79)",
-          "short_store": "שופרסל שלי",
-          "item_code": "7290000000022",
-          "product": "עגבניה",
-          "price": 8.9,
-          "unit_price": 8.9,
-          "effective_unit_price": 8.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
           "item_code": "7290122182408",
@@ -994,6 +994,18 @@
           "unit_price": 9.9,
           "effective_unit_price": 9.9,
           "unit": "יחידות",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Shufersal Sheli (Ben Yehuda 79)",
+          "short_store": "שופרסל שלי",
+          "item_code": "7290000000022",
+          "product": "עגבניה",
+          "price": 9.9,
+          "unit_price": 9.9,
+          "effective_unit_price": 9.9,
+          "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
         },
@@ -1084,7 +1096,7 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290011148102",
+          "item_code": "7290122182491",
           "product": "עגבניות שרי לובלו רמ",
           "price": 11.9,
           "unit_price": 11.9,
@@ -1183,9 +1195,9 @@
           "short_store": "שופרסל שלי",
           "item_code": "7290000000046",
           "product": "מלפפון",
-          "price": 7.9,
-          "unit_price": 7.9,
-          "effective_unit_price": 7.9,
+          "price": 8.9,
+          "unit_price": 8.9,
+          "effective_unit_price": 8.9,
           "unit": "ק\"ג",
           "price_updated": "",
           "promo": null
@@ -1380,8 +1392,8 @@
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
           "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290000000108",
-          "product": "בצל יבש",
+          "item_code": "7290000000289",
+          "product": "בצל אדום",
           "price": 5.9,
           "unit_price": 5.9,
           "effective_unit_price": 5.9,
@@ -1392,8 +1404,8 @@
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
           "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290000000289",
-          "product": "בצל אדום",
+          "item_code": "7290000000108",
+          "product": "בצל יבש",
           "price": 5.9,
           "unit_price": 5.9,
           "effective_unit_price": 5.9,
@@ -2291,13 +2303,7 @@
           "effective_unit_price": 9.9,
           "unit": "ק\"ג",
           "price_updated": "",
-          "promo": {
-            "desc": "קטיף 7.90 פלפל אדום",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": null
-          }
+          "promo": null
         },
         {
           "store": "AM:PM (Ben Yehuda 61)",
@@ -3056,24 +3062,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290119771233",
-          "product": "פרוט אנד ווג' בננה כ",
-          "price": 10.9,
-          "unit_price": 10.9,
-          "effective_unit_price": 9.9,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": {
-            "desc": "פרוט אנד ווג 1לי קרטונית ב9.90",
-            "min_qty": 1.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 9.9
-          }
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290018471401",
           "product": "פרוט&ווג אננס בננה כ",
           "price": 10.9,
@@ -3083,6 +3071,24 @@
           "price_updated": "",
           "promo": {
             "desc": "פרוט אנד ווג 1לי ב9.90 כולל",
+            "min_qty": 1.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 9.9
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290119771233",
+          "product": "פרוט אנד ווג' בננה כ",
+          "price": 10.9,
+          "unit_price": 10.9,
+          "effective_unit_price": 9.9,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": {
+            "desc": "פרוט אנד ווג 1לי קרטונית ב9.90",
             "min_qty": 1.0,
             "is_club": false,
             "is_conditional": false,
@@ -3677,42 +3683,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290116936307",
-          "product": "חלב תנובה 3% שומן 2",
-          "price": 14.4,
-          "unit_price": 7.2,
-          "effective_unit_price": 7.2,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290000522319",
-          "product": "רמת הגולן חלב טרי 3%",
-          "price": 7.2,
-          "unit_price": 7.2,
-          "effective_unit_price": 7.2,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290010945306",
-          "product": "חלב 3% טרה 2 ליטר",
-          "price": 14.4,
-          "unit_price": 7.2,
-          "effective_unit_price": 7.2,
-          "unit": "ליטר",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290000056845",
           "product": "חלב תנובה 3% שומן 1.",
           "price": 10.8,
@@ -3727,6 +3697,42 @@
           "short_store": "רמי לוי איילון",
           "item_code": "7290004131074",
           "product": "חלב תנובה 3% שומן 1",
+          "price": 7.2,
+          "unit_price": 7.2,
+          "effective_unit_price": 7.2,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290102398065",
+          "product": "חלב 3% טרה 2 ליטר",
+          "price": 14.4,
+          "unit_price": 7.2,
+          "effective_unit_price": 7.2,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290116936307",
+          "product": "חלב תנובה 3% שומן 2",
+          "price": 14.4,
+          "unit_price": 7.2,
+          "effective_unit_price": 7.2,
+          "unit": "ליטר",
+          "price_updated": "",
+          "promo": null
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290000522319",
+          "product": "רמת הגולן חלב טרי 3%",
           "price": 7.2,
           "unit_price": 7.2,
           "effective_unit_price": 7.2,
@@ -4937,8 +4943,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290003578672",
-          "product": "ויליפוד שמן חמניות 1",
+          "item_code": "7290002374268",
+          "product": "שמן חמניות מילומור 1",
           "price": 9.9,
           "unit_price": 9.9,
           "effective_unit_price": 9.9,
@@ -4949,8 +4955,8 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290002374268",
-          "product": "שמן חמניות מילומור 1",
+          "item_code": "7290003578672",
+          "product": "ויליפוד שמן חמניות 1",
           "price": 9.9,
           "unit_price": 9.9,
           "effective_unit_price": 9.9,
@@ -5118,18 +5124,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290016144093",
-          "product": "נפלאות קמח לחם לבן מ",
-          "price": 6.9,
-          "unit_price": 6.9,
-          "effective_unit_price": 6.9,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290003060535",
           "product": "קמח חיטה לבן בהיר מנ",
           "price": 6.9,
@@ -5144,6 +5138,18 @@
             "is_conditional": true,
             "promo_unit_price": null
           }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290016144093",
+          "product": "נפלאות קמח לחם לבן מ",
+          "price": 6.9,
+          "unit_price": 6.9,
+          "effective_unit_price": 6.9,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
         },
         {
           "store": "Osher Ad (Kremenetski TLV)",
@@ -5612,6 +5618,42 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
+          "item_code": "7290117769676",
+          "product": "ספגטי 500גר רמי לוי",
+          "price": 4.0,
+          "unit_price": 8.0,
+          "effective_unit_price": 6.24,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "פסטה/אטריות 500 גרם רמי לוי 4ב12.50",
+            "min_qty": 4.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.24
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290117769683",
+          "product": "פסטה פנה 500גר רמי ל",
+          "price": 4.0,
+          "unit_price": 8.0,
+          "effective_unit_price": 6.24,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": {
+            "desc": "פסטה/אטריות 500 גרם רמי לוי 4ב12.50",
+            "min_qty": 4.0,
+            "is_club": false,
+            "is_conditional": false,
+            "promo_unit_price": 6.24
+          }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
           "item_code": "7290020661128",
           "product": "פסטה פוסילי 500 גר w",
           "price": 4.0,
@@ -5704,42 +5746,6 @@
           "short_store": "רמי לוי איילון",
           "item_code": "7290119673537",
           "product": "ספגטי 500גר רמילוי",
-          "price": 4.0,
-          "unit_price": 8.0,
-          "effective_unit_price": 6.24,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "פסטה/אטריות 500 גרם רמי לוי 4ב12.50",
-            "min_qty": 4.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 6.24
-          }
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290117769676",
-          "product": "ספגטי 500גר רמי לוי",
-          "price": 4.0,
-          "unit_price": 8.0,
-          "effective_unit_price": 6.24,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": {
-            "desc": "פסטה/אטריות 500 גרם רמי לוי 4ב12.50",
-            "min_qty": 4.0,
-            "is_club": false,
-            "is_conditional": false,
-            "promo_unit_price": 6.24
-          }
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
-          "item_code": "7290117769683",
-          "product": "פסטה פנה 500גר רמי ל",
           "price": 4.0,
           "unit_price": 8.0,
           "effective_unit_price": 6.24,
@@ -6130,18 +6136,6 @@
         {
           "store": "Rami Levy (Ayalon Bnei Brak)",
           "short_store": "רמי לוי איילון",
-          "item_code": "7290119382132",
-          "product": "עגבניות חתוכות פולפה",
-          "price": 14.9,
-          "unit_price": 12.42,
-          "effective_unit_price": 12.42,
-          "unit": "ק\"ג",
-          "price_updated": "",
-          "promo": null
-        },
-        {
-          "store": "Rami Levy (Ayalon Bnei Brak)",
-          "short_store": "רמי לוי איילון",
           "item_code": "7290018989005",
           "product": "שימורי עגבניות פולפה",
           "price": 14.9,
@@ -6174,6 +6168,18 @@
             "is_conditional": false,
             "promo_unit_price": null
           }
+        },
+        {
+          "store": "Rami Levy (Ayalon Bnei Brak)",
+          "short_store": "רמי לוי איילון",
+          "item_code": "7290119382132",
+          "product": "עגבניות חתוכות פולפה",
+          "price": 14.9,
+          "unit_price": 12.42,
+          "effective_unit_price": 12.42,
+          "unit": "ק\"ג",
+          "price_updated": "",
+          "promo": null
         },
         {
           "store": "Osher Ad (Kremenetski TLV)",
@@ -6341,7 +6347,7 @@
         {
           "store": "Rami Levy BaShchuna (Ben Yehuda 23)",
           "short_store": "רמי לוי בן יהודה",
-          "item_code": "7290014072442",
+          "item_code": "7290019308669",
           "product": "גרגירי חומוס 800 גרם",
           "price": 11.4,
           "unit_price": 14.25,
