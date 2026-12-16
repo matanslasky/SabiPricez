@@ -503,6 +503,12 @@ def main():
                         norm_up, norm_unit = calc_normalized_unit_price(
                             name, price, unit_price, unit, qty, unit_qty, is_weighted
                         )
+                        # Carrefour reports some individual herb bunches as meters.
+                        if (
+                            cfg_item.get("correct_meter_unit") and not is_weighted
+                            and qty == 1 and unit == unit_qty == "מטרים"
+                        ):
+                            norm_up, norm_unit = round(price, 2), "יח'"
                         dedup_key = (store_cfg["label"], name, round(price, 2))
                         if dedup_key in seen_entries[cfg_item["name"]]:
                             continue
