@@ -22,21 +22,35 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.price_data.outputs.ready }}
     steps:
       - uses: actions/checkout@v5
+      - name: Check price data compatibility
+        id: price_data
+        run: |
+          if python3 scripts/check-price-data.py data.json; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Live site left unchanged. A validated Update Prices run will publish the compatible UI and prices together.'
+          fi
       - name: Prepare site folder
+        if: steps.price_data.outputs.ready == 'true'
         run: |
           mkdir -p _site
-          cp index.html sw.js manifest.json icon.jpg logo.jpg _site/
-          [ -f data.json ] && cp data.json _site/ || true
+          cp index.html sw.js data.json manifest.json icon.jpg logo.jpg _site/
           [ -f history.json ] && cp history.json _site/ || true
       - uses: actions/configure-pages@v6
+        if: steps.price_data.outputs.ready == 'true'
       - uses: actions/upload-pages-artifact@v5
+        if: steps.price_data.outputs.ready == 'true'
         with:
           path: '_site'
 
   deploy:
     needs: build
+    if: needs.build.outputs.ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -1,6 +1,7 @@
 import glob
 import gzip
 import json
+import math
 import os
 import re
 import xml.etree.ElementTree as ET
@@ -103,6 +104,45 @@ def parse_weight_from_name(name, price):
         if 50 <= val <= 5000:
             return round(price / (val / 1000.0), 2), 'ק"ג'
     return None, None
+
+
+def sale_metadata(item_el):
+    """Use the feed's sell-by-weight flag, not its normalized comparison rate."""
+    flag = get_child_text(item_el, "bIsWeighted")
+    if flag == "1":
+        return {"sale_mode": "weight"}
+    if flag != "0":
+        return {"sale_mode": "unknown"}
+    result = {"sale_mode": "count"}
+    qty = safe_float(get_child_text(item_el, "Quantity"))
+    unit = get_child_text(item_el, "UnitQty")
+    if math.isfinite(qty) and qty > 0 and unit:
+        result.update(package_quantity=qty, package_unit=unit)
+    return result
+
+
+def price_source(file_path, kind="feed"):
+    match = re.search(r"-(\d{8})(?:-|\.gz|\.xml)", os.path.basename(file_path), re.I)
+    if not match:
+        return None
+    try:
+        day = datetime.strptime(match[1], "%Y%m%d").date()
+    except ValueError:
+        return None
+    return {"kind": kind, "day": day.isoformat()}
+
+
+def retain_matches(matches):
+    """Keep catalog ordering and a verified alternative for each store/sale mode."""
+    ranked = sorted(matches, key=lambda match: match["effective_unit_price"])
+    selected = ranked[:15]
+    covered = {(m["store"], m.get("sale_mode", "unknown")) for m in selected}
+    for match in ranked[15:]:
+        key = (match["store"], match.get("sale_mode", "unknown"))
+        if key not in covered:
+            selected.append(match)
+            covered.add(key)
+    return selected
 
 
 def calc_normalized_unit_price(name, price, unit_price, unit, qty, unit_qty, is_weighted):
@@ -431,6 +471,7 @@ def main():
             print(f"Warning: could not read previous data.json: {e}")
 
     processed_stores = set()
+    sources = {}
 
     for store_cfg in config["stores"]:
         sid_pad = store_cfg["store_id"].zfill(3)
@@ -448,12 +489,14 @@ def main():
         price_files = sorted([p for p in all_files if "pricefull" in os.path.basename(p).lower()], reverse=True)
         promo_files = sorted([p for p in all_files if "promofull" in os.path.basename(p).lower()], reverse=True)
 
+        source_kind = "feed"
         if not price_files:
             cached_price, cached_promo = newest_cached_files(store_cfg)
             if not cached_price:
                 print(f"No PriceFull file found for {store_cfg['label']} (ID {sid_pad})")
                 continue
             print(f"Using committed Carrefour snapshot {os.path.basename(cached_price)}")
+            source_kind = "carrefour_cache"
             price_files = [cached_price]
             promo_files = [cached_promo] if cached_promo else []
 
@@ -466,9 +509,9 @@ def main():
         pf = price_files[0]
         print(f"Parsing prices {os.path.basename(pf)} for {store_cfg['label']}")
         root = read_xml(pf)
-        if root is None:
+        source = price_source(pf, source_kind)
+        if root is None or source is None:
             continue
-        processed_stores.add(store_cfg["label"])
 
         matched_count = 0
         promo_hits = 0
@@ -487,7 +530,8 @@ def main():
                 qty = safe_float(get_child_text(item_el, "Quantity"), 0.0)
                 unit = get_child_text(item_el, "UnitOfMeasure")
                 unit_qty = get_child_text(item_el, "UnitQty")
-                is_weighted = get_child_text(item_el, "bIsWeighted") == "1"
+                sale = sale_metadata(item_el)
+                is_weighted = sale["sale_mode"] == "weight"
                 if price <= 0:
                     continue
 
@@ -509,7 +553,7 @@ def main():
                             and qty == 1 and unit == unit_qty == "מטרים"
                         ):
                             norm_up, norm_unit = round(price, 2), "יח'"
-                        dedup_key = (store_cfg["label"], name, round(price, 2))
+                        dedup_key = (store_cfg["label"], name, round(price, 2), sale["sale_mode"])
                         if dedup_key in seen_entries[cfg_item["name"]]:
                             continue
                         seen_entries[cfg_item["name"]].add(dedup_key)
@@ -533,20 +577,28 @@ def main():
                             "unit": norm_unit,
                             "price_updated": price_updated,
                             "promo": promo_obj,
+                            **sale,
                         })
                         matched_count += 1
+        if matched_count:
+            processed_stores.add(store_cfg["label"])
+            sources[store_cfg["label"]] = source
         print(f"  -> {matched_count} matches ({promo_hits} promos, {discounted_hits} lowered price)")
 
     # 2b. If a store could not be downloaded (e.g. geo-blocked Carrefour),
     # keep its last known matches instead of dropping it from the comparison.
     preserve_missing_stores(results, previous_payload, processed_stores)
+    for label, source in (previous_payload or {}).get("price_sources", {}).items():
+        if label not in processed_stores:
+            # Preserve the original date and cache policy; never freshen a failed feed.
+            sources[label] = {**source, "preserved": True}
 
     # 3. Update 30-day history and save history.json + data.json
     history = load_history()
     items_payload = []
 
     for item in config["items"]:
-        sorted_matches = sorted(results[item["name"]], key=lambda x: x["effective_unit_price"])[:15]
+        sorted_matches = retain_matches(results[item["name"]])
         trend = update_history_and_trend(history, item["name"], sorted_matches)
         items_payload.append({
             "name": item["name"],
@@ -561,6 +613,8 @@ def main():
     now = datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
     payload = {
         "updated_at": now,
+        "sale_mode_schema": 1,
+        "price_sources": sources,
         "stores": config["stores"],
         "items": items_payload,
     }

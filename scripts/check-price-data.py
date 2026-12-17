@@ -1,0 +1,100 @@
+"""Read-only GitHub Pages guard for the fixed-weight pricing schema."""
+import argparse
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta
+import json
+import math
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Asia/Jerusalem")
+KNOWN = {"weight", "count"}
+
+
+def issues(payload, config, today, previous=None):
+    if payload.get("sale_mode_schema") != 1:
+        return ["Waiting for the first price refresh with sale-mode metadata."]
+    problems = []
+    configured = {store["label"]: store for store in config["stores"]}
+    if {store["label"] for store in payload["stores"]} != configured.keys():
+        problems.append("Configured store coverage does not match the price snapshot.")
+    age = today - datetime.fromisoformat(payload["updated_at"]).date()
+    if not timedelta(0) <= age <= timedelta(days=2):
+        problems.append("Price snapshot is outside the 2-day publication window.")
+
+    sources = payload.get("price_sources", {})
+    match_counts, verified = Counter(), Counter()
+    item_counts = defaultdict(set)
+    recipe_modes = defaultdict(set)
+    previous_counts = defaultdict(set)
+    for item in (previous or {}).get("items", []):
+        for match in item.get("matches", []):
+            previous_counts[match["store"]].add(item["name"])
+    recipe = {"Tomatoes": "weight", "Onions": "weight", "Eggs 12-Pack": "count", "Garlic": "count"}
+    names = {item["name"] for item in config["items"]}
+    if {item["name"] for item in payload["items"]} != names:
+        problems.append("Price snapshot does not contain the configured catalog.")
+    for item in payload["items"]:
+        name = item["name"]
+        has_known = False
+        for match in item.get("matches", []):
+            label = match["store"]
+            mode = match.get("sale_mode")
+            if label not in configured or mode not in KNOWN | {"unknown"}:
+                problems.append(f"{name}: an offer has no valid store or explicit sale mode.")
+                continue
+            match_counts[label] += 1
+            if mode not in KNOWN:
+                continue
+            price = float(match["price"])
+            if not math.isfinite(price) or price <= 0:
+                problems.append(f"{name}: an offer has an invalid shelf price.")
+                continue
+            has_known = True
+            verified[label] += 1
+            item_counts[label].add(name)
+            for prefix, expected in recipe.items():
+                if name.startswith(prefix + " (") and mode == expected:
+                    recipe_modes[label].add(prefix)
+        previously_listed = any(name in entries for entries in previous_counts.values())
+        if not has_known and (item.get("matches") or previously_listed):
+            problems.append(f"{name}: no offer with a verified sale mode.")
+
+    for label, store in configured.items():
+        source = sources.get(label) or {}
+        kind = source.get("kind")
+        exception = kind == "carrefour_cache" and store["chain"] == "YAYNO_BITAN_AND_CARREFOUR"
+        day = date.fromisoformat(source["day"]) if source.get("day") else None
+        if (kind != "feed" and not exception) or day is None:
+            problems.append(f"{label}: no verified source date.")
+        elif not timedelta(0) <= today - day <= timedelta(days=30 if exception else 2):
+            problems.append(f"{label}: supplier snapshot is too old or future-dated.")
+        if not match_counts[label] or verified[label] * 100 < match_counts[label] * 95:
+            problems.append(f"{label}: fewer than 95% of offers have verified sale modes.")
+        old = len(previous_counts[label])
+        if old and len(item_counts[label]) < math.ceil(old * .9):
+            problems.append(f"{label}: more than 10% of catalog coverage would be lost.")
+    if not any(modes == recipe.keys() for modes in recipe_modes.values()):
+        problems.append("No single store can price the default shakshuka draft in the intended units.")
+    return problems
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("data", type=Path)
+    parser.add_argument("--previous", type=Path)
+    args = parser.parse_args()
+    try:
+        read = lambda path: json.loads(path.read_text(encoding="utf-8"))
+        problems = issues(read(args.data), read(Path("config.json")), datetime.now(TZ).date(), read(args.previous) if args.previous else None)
+    except (OSError, KeyError, TypeError, ValueError) as err:
+        problems = [f"Cannot verify price data: {err}"]
+    for problem in problems:
+        print(problem)
+    if not problems:
+        print("Price data can be deployed with fixed-weight controls.")
+    return bool(problems)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

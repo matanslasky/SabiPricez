@@ -533,6 +533,14 @@
     .budget-meter.partial { background: #F1F5F9; color: var(--ink-secondary); border: 1px solid var(--border); }
     .budget-meter .budget-hint { font-size: 12px; font-weight: 600; }
 
+    .quantity-controls { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+    .quantity-presets, .quantity-modes { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .quantity-pill { font: inherit; font-size: 11px; font-weight: 700; min-height: 32px; padding: 3px 7px; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 8px; white-space: nowrap; cursor: pointer; }
+    .quantity-pill[aria-pressed="true"] { background: var(--emerald-bg); border-color: var(--brand); color: var(--emerald-ink); }
+    .quantity-label { font-size: 11px; color: var(--ink-secondary); }
+    .basket-row-main > .quantity-controls, .gtb-row-main > .quantity-controls { flex-shrink: 0; }
+    .basket-row-main > .basket-item-meta, .gtb-row-main > .basket-item-meta { min-width: 0; overflow-wrap: anywhere; }
+    .card-badges:has(.quantity-presets), .card-badges:has(.quantity-modes) { flex-direction: column; align-items: flex-end; }
     .gtb-row { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .gtb-row.excluded { opacity: 0.55; }
     .gtb-row-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -655,6 +663,9 @@
 
   <script>
     const CACHE_KEY = "sabipricez_cache_v9";
+    const BASKET_KEY = "sabipricez_basket_v3";
+    const WEIGHT_STEP = 250;
+    const WEIGHT_PRESETS = [250, 500, 1000];
     let appData = { updated_at: "", stores: [], items: [] };
     let state = {
       category: "All",
@@ -664,7 +675,7 @@
       onlyLows: false,
       walkOnly: false,
       expanded: {},
-      basket: JSON.parse(localStorage.getItem("sabipricez_basket_v2") || "{}"),
+      basket: loadBasket(),
       customItems: JSON.parse(localStorage.getItem("sabipricez_custom_v1") || "[]"),
       checkedIds: JSON.parse(localStorage.getItem("sabipricez_checked_v1") || "{}"),
       selectedStore: null,
@@ -672,7 +683,7 @@
     };
 
     function saveState() {
-      localStorage.setItem("sabipricez_basket_v2", JSON.stringify(state.basket));
+      localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket));
       localStorage.setItem("sabipricez_custom_v1", JSON.stringify(state.customItems));
       localStorage.setItem("sabipricez_checked_v1", JSON.stringify(state.checkedIds));
     }
@@ -769,27 +780,140 @@
       document.getElementById("catStrip").innerHTML = html;
     }
 
-    function updateBasketBadge() {
-      let count = 0;
-      const bKeys = Object.keys(state.basket);
-      for (let i = 0; i < bKeys.length; i++) count += Number(state.basket[bKeys[i]] || 0);
-      for (let i = 0; i < state.customItems.length; i++) count += Number(state.customItems[i].qty || 1);
-      document.getElementById("basketCountBadge").textContent = String(count);
+    function loadBasket() {
+      const current = localStorage.getItem(BASKET_KEY);
+      const old = current === null;
+      let entries;
+      try { entries = JSON.parse(current ?? localStorage.getItem("sabipricez_basket_v2") ?? "{}"); }
+      catch (e) { entries = null; }
+      const basket = Object.create(null);
+      for (const [name, raw] of Object.entries(entries || {})) {
+        const src = old ? { legacy: raw } : raw;
+        const clean = Object.create(null);
+        for (const mode of ["weight", "count", "legacy"]) {
+          const qty = Number(src?.[mode]);
+          if (Number.isSafeInteger(qty) && qty > 0) clean[mode] = qty;
+        }
+        if (Object.keys(clean).length) basket[name] = clean;
+      }
+      return basket;
     }
 
-    function changeQty(itemName, delta) {
-      const curr = Number(state.basket[itemName] || 0);
-      const next = Math.max(0, curr + delta);
-      if (next === 0) {
-        delete state.basket[itemName];
-        delete state.checkedIds["staple:" + itemName];
-      } else {
-        state.basket[itemName] = next;
+    function catalogItem(name) { return (appData.items || []).find(it => it.name === name); }
+    function modeOf(match) {
+      return match?.sale_mode === "weight" || match?.sale_mode === "count" ? match.sale_mode : "legacy";
+    }
+    function modesFor(item) { return new Set((item?.matches || []).map(modeOf)); }
+    function preferredMode(item, preferWeight = false) {
+      const modes = modesFor(item);
+      if (preferWeight && modes.has("weight")) return "weight";
+      if (modes.has("count")) return "count";
+      return modes.has("weight") ? "weight" : "legacy";
+    }
+    function weightLabel(grams) { return grams >= 1000 ? (grams / 1000) + " kg" : grams + " g"; }
+    function qtyLabel(mode, qty) {
+      return mode === "weight" ? weightLabel(qty) : mode === "count" ? qty + "×" : qty + " (unit unconfirmed)";
+    }
+    function stepFor(mode) { return mode === "weight" ? WEIGHT_STEP : 1; }
+    function draftQty(mode, amount) {
+      return mode === "weight" ? Math.ceil(amount * 1000 / WEIGHT_STEP - 1e-8) * WEIGHT_STEP : Math.ceil(amount);
+    }
+    function basketLines() {
+      return Object.entries(state.basket).flatMap(([itemName, quantities]) =>
+        Object.entries(quantities).map(([mode, qty]) => ({ itemName, mode, qty })));
+    }
+    function checkedKey(name, mode) { return "staple:" + mode + ":" + name; }
+    function setBasketQty(name, mode, qty, resetChecked = true) {
+      if (!["weight", "count", "legacy"].includes(mode) || !Number.isSafeInteger(qty) || qty < 0) return;
+      const quantities = state.basket[name] || (state.basket[name] = Object.create(null));
+      if (qty) quantities[mode] = qty;
+      else delete quantities[mode];
+      if (!Object.keys(quantities).length) delete state.basket[name];
+      if (resetChecked) delete state.checkedIds[checkedKey(name, mode)];
+    }
+    function resolveBasketMode(name, mode, automatic = false) {
+      const old = state.basket[name]?.legacy;
+      if (!old || !["weight", "count"].includes(mode)) return false;
+      const qty = mode === "weight" ? old * 1000 : old;
+      const prior = state.basket[name]?.[mode] || 0;
+      if (!Number.isSafeInteger(prior + qty)) return false;
+      const wasChecked = state.checkedIds[checkedKey(name, "legacy")] || state.checkedIds["staple:" + name];
+      setBasketQty(name, "legacy", 0);
+      setBasketQty(name, mode, prior + qty);
+      if (automatic && wasChecked && !prior) state.checkedIds[checkedKey(name, mode)] = true;
+      delete state.checkedIds["staple:" + name];
+      return true;
+    }
+    function migrateBasketModes() {
+      let dirty = false;
+      for (const line of basketLines()) {
+        if (line.mode !== "legacy") continue;
+        const modes = modesFor(catalogItem(line.itemName));
+        const mode = modes.values().next().value;
+        if (modes.size === 1 && mode !== "legacy") dirty = resolveBasketMode(line.itemName, mode, true) || dirty;
       }
+      if (dirty) saveState();
+      updateBasketBadge();
+    }
+    function updateBasketBadge() {
+      const count = basketLines().reduce((n, line) => n + (line.mode === "weight" ? 1 : line.qty), 0) +
+        state.customItems.reduce((n, item) => n + Number(item.qty || 1), 0);
+      document.getElementById("basketCountBadge").textContent = String(count);
+    }
+    function syncBasket() {
       saveState();
       updateBasketBadge();
       renderCards();
       if (document.getElementById("drawerBackdrop").classList.contains("open")) renderBasketDrawer();
+    }
+    function quantityControls(mode, qty, attr, canRemove) {
+      const weight = mode === "weight";
+      const step = stepFor(mode);
+      const btn = (label, title, action, className, pressed = "") =>
+        '<button type="button" class="' + className + '" aria-label="' + title + '" ' + attr +
+        ' data-quantity-action="' + action + '"' + pressed + '>' + label + '</button>';
+      const title = weight ? "250 g" : "one";
+      const stepper = qty > 0
+        ? '<div class="stepper">' + ((canRemove || qty > step) ? btn("−", "Decrease by " + title, "minus", "stepper-btn") : '') +
+          '<span class="stepper-qty num">' + (weight ? weightLabel(qty) : qty) + '</span>' +
+          btn("+", "Increase by " + title, "plus", "stepper-btn add-primary") + '</div>'
+        : (weight ? '' : btn("+", "Add one", "plus", "stepper-btn add-primary"));
+      const presets = weight ? '<div class="quantity-presets">' + WEIGHT_PRESETS.map(grams =>
+        btn(weightLabel(grams), "Set " + weightLabel(grams), grams, "quantity-pill", ' aria-pressed="' + (qty === grams) + '"')).join("") + '</div>' : '';
+      return '<div class="quantity-controls">' + stepper + presets + '</div>';
+    }
+    function adjustQty(mode, qty, action, minimum) {
+      if (action === "minus" || action === "plus") return Math.max(minimum, qty + (action === "plus" ? 1 : -1) * stepFor(mode));
+      const grams = Number(action);
+      return mode === "weight" && WEIGHT_PRESETS.includes(grams) ? grams : qty;
+    }
+    function basketModeChoices(name, qty) {
+      const attrs = ' data-legacy-item="' + esc(name) + '"';
+      return '<div class="quantity-controls"><span class="quantity-label">Saved: ' + qty + ' · choose unit to edit</span>' +
+        '<div class="quantity-modes"><button type="button" class="quantity-pill"' + attrs + ' data-resolve="weight">' + weightLabel(qty * 1000) + '</button>' +
+        '<button type="button" class="quantity-pill"' + attrs + ' data-resolve="count">' + qty + ' packs/units</button>' +
+        '<button type="button" class="quantity-pill"' + attrs + ' data-resolve="remove">Remove</button></div></div>';
+    }
+    function handleBasketQuantity(e) {
+      const legacy = e.target.closest("[data-legacy-item]");
+      if (legacy) {
+        const name = legacy.dataset.legacyItem;
+        if (legacy.dataset.resolve === "remove") {
+          setBasketQty(name, "legacy", 0);
+          delete state.checkedIds["staple:" + name];
+        } else resolveBasketMode(name, legacy.dataset.resolve);
+        syncBasket();
+        return true;
+      }
+      const btn = e.target.closest("[data-basket-mode]");
+      if (!btn) return false;
+      const { item, basketMode: mode, quantityAction: action } = btn.dataset;
+      setBasketQty(item, mode, adjustQty(mode, state.basket[item]?.[mode] || 0, action, 0));
+      syncBasket();
+      return true;
+    }
+    function basketQuantityControls(name, mode, qty) {
+      return quantityControls(mode, qty, 'data-item="' + esc(name) + '" data-basket-mode="' + mode + '"', true);
     }
 
     function getFilteredMatches(item) {
@@ -803,21 +927,21 @@
         matches = matches.filter(function (m) { return getStoreMeta(m.short_store, m.store).isWalk; });
       }
       if (state.onlyDeals) {
-        matches = matches.filter(function (m) { return m.promo && m.promo.promo_unit_price; });
+        matches = matches.filter(function (m) { return m.promo && m.promo.promo_unit_price && modeOf(m) === "count"; });
       }
-      return matches;
+      return matches.slice().sort((a, b) => displayRate(a) - displayRate(b));
     }
 
+    function displayRate(match) {
+      return Number((modeOf(match) === "count" ? match.effective_unit_price : null) ?? match.unit_price ?? match.price) || 0;
+    }
     function renderMatchRow(m, isWinner, isWalkHighlight) {
       const meta = getStoreMeta(m.short_store, m.store);
-      const rawEff = m.effective_unit_price !== undefined && m.effective_unit_price !== null
-        ? m.effective_unit_price
-        : (m.unit_price !== undefined && m.unit_price !== null ? m.unit_price : m.price);
-      const effUp = Number(rawEff || 0) || 0;
+      const effUp = displayRate(m);
       const baseUp = Number((m.unit_price !== undefined && m.unit_price !== null ? m.unit_price : effUp) || effUp) || effUp;
       const shelf = Number((m.price !== undefined && m.price !== null ? m.price : effUp) || effUp) || effUp;
       const hasDiscount = effUp < baseUp - 0.01;
-      const isOpenPromo = !!(m.promo && m.promo.promo_unit_price);
+      const isOpenPromo = !!(m.promo && m.promo.promo_unit_price && modeOf(m) === "count");
       const promoHtml = m.promo
         ? '<div class="promo-pill ' + (isOpenPromo ? "active-deal" : "info-deal") + '">' + (isOpenPromo ? "PROMO: " : "INFO: ") + esc(m.promo.desc) + '</div>'
         : "";
@@ -888,7 +1012,7 @@
       for (let i = 0; i < filtered.length; i++) {
         const item = filtered[i];
         const matches = getFilteredMatches(item);
-        const qty = Number(state.basket[item.name] || 0);
+        const quantities = state.basket[item.name] || {};
         const isExpanded = !!state.expanded[item.name];
         const isLow = !!(item.trend && item.trend.is_low);
 
@@ -920,12 +1044,13 @@
           if (!storeNames[sn]) { storeNames[sn] = true; uniqueStores++; }
         }
 
-        const stepperHtml = qty > 0
-          ? '<button type="button" class="stepper-btn" data-qty-delta="-1" data-item="' + esc(item.name) + '" aria-label="Decrease">-</button>' +
-            '<span class="stepper-qty num">' + qty + '</span>' +
-            '<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="' + esc(item.name) + '" aria-label="Increase">+</button>'
-          : '<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="' + esc(item.name) + '" aria-label="Add">+</button>';
-
+        const modes = modesFor(item);
+        const choices = ["weight", "count"].filter(mode => modes.has(mode) || quantities[mode]);
+        const stepperHtml = choices.map(mode =>
+          (choices.length > 1 ? '<span class="quantity-label">' + (mode === "weight" ? "By weight" : "Packs/units") + '</span>' : '') +
+          basketQuantityControls(item.name, mode, quantities[mode] || 0)).join("") +
+          (quantities.legacy ? basketModeChoices(item.name, quantities.legacy) :
+            choices.length ? '' : '<span class="quantity-label">Sale unit unverified</span>' + basketQuantityControls(item.name, "legacy", 0));
         const expandLabel = isExpanded
           ? "Show top picks"
           : (uniqueStores > 1
@@ -946,7 +1071,7 @@
               '</div>' +
               '<div class="card-badges">' +
                 (isLow ? '<span class="low-badge num">-' + Number(item.trend.pct_below_avg || 0) + '% · 30d Low</span>' : '') +
-                '<div class="stepper">' + stepperHtml + '</div>' +
+                '<div class="quantity-controls">' + stepperHtml + '</div>' +
               '</div>' +
             '</div>' +
             '<div class="matches-list">' + rowsHtml + '</div>' +
@@ -972,77 +1097,49 @@
       return { open, applied, minQty, total };
     }
 
+    function bestPurchase(item, mode, qty, storeLabel) {
+      if (mode === "legacy") return null;
+      let best = null;
+      for (const match of item?.matches || []) {
+        if ((storeLabel && match.store !== storeLabel) || modeOf(match) !== mode || !(Number(match.price) > 0)) continue;
+        if (!storeLabel && state.storeFilters.length && !state.storeFilters.includes(match.store)) continue;
+        const cost = mode === "weight"
+          ? { total: Number(match.price) * qty / 1000, open: false, applied: false, minQty: 0 }
+          : estimatePurchase(match, qty);
+        if (!best || cost.total < best.cost.total) best = { match, cost };
+      }
+      return best;
+    }
+    function lineAvailability(mode) {
+      return mode === "legacy" ? "Choose a unit to estimate" : mode === "weight" ? "No verified by-weight offer here" : "No verified pack or unit offer here";
+    }
     function computeStoreSummaries() {
-      const basketEntries = Object.entries(state.basket);
-      let customTotal = 0;
-      let customUnpriced = 0;
-      for (let i = 0; i < state.customItems.length; i++) {
-        if (!(Number(state.customItems[i].price) > 0)) customUnpriced++;
-        customTotal += (Number(state.customItems[i].price) || 0) * (Number(state.customItems[i].qty) || 1);
-      }
-
-      const activeStores = (appData.stores || []).filter(function (s) {
-        if (state.storeFilters.length > 0 && state.storeFilters.indexOf(s.label) === -1) return false;
-        return (appData.items || []).some(function (it) {
-          return (it.matches || []).some(function (m) { return m.store === s.label; });
-        });
-      });
-
+      const lines = basketLines();
+      const customTotal = state.customItems.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
+      const customUnpriced = state.customItems.filter(item => !(Number(item.price) > 0)).length;
+      const activeStores = gtbActiveStores().filter(store => !state.storeFilters.length || state.storeFilters.includes(store.label));
       let splitTotal = customTotal;
-      for (let i = 0; i < basketEntries.length; i++) {
-        const itemName = basketEntries[i][0];
-        const qty = Number(basketEntries[i][1] || 0);
-        const item = (appData.items || []).find(function (it) { return it.name === itemName; });
-        if (!item || !item.matches || !item.matches.length) continue;
-        let itemMatches = item.matches;
-        if (state.storeFilters.length > 0) {
-          itemMatches = itemMatches.filter(function (m) {
-            return state.storeFilters.indexOf(m.store) !== -1;
-          });
-        }
-        if (!itemMatches.length) continue;
-        const best = itemMatches[0];
-        splitTotal += estimatePurchase(best, qty).total;
+      let splitMissing = customUnpriced;
+      for (const line of lines) {
+        const best = bestPurchase(catalogItem(line.itemName), line.mode, line.qty);
+        if (best) splitTotal += best.cost.total;
+        else splitMissing++;
       }
-
-      const summaries = activeStores.map(function (store) {
+      const summaries = activeStores.map(store => {
         let total = customTotal;
         let missing = customUnpriced;
-        const lineItems = [];
-
-        for (let i = 0; i < basketEntries.length; i++) {
-          const itemName = basketEntries[i][0];
-          const qty = Number(basketEntries[i][1] || 0);
-          const item = (appData.items || []).find(function (it) { return it.name === itemName; });
-          if (!item) continue;
-          const storeMatches = (item.matches || []).filter(function (m) { return m.store === store.label; });
-          if (!storeMatches.length) {
+        const lineItems = lines.map(line => {
+          const best = bestPurchase(catalogItem(line.itemName), line.mode, line.qty, store.label);
+          if (!best) {
             missing++;
-            lineItems.push({ itemName: itemName, qty: qty, match: null, lineCost: 0, promoApplied: false, hasOpenPromo: false, minQty: 1 });
-            continue;
+            return { ...line, match: null, lineCost: 0, promoApplied: false, hasOpenPromo: false, minQty: 0 };
           }
-          const best = storeMatches[0];
-          const cost = estimatePurchase(best, qty);
-          const { minQty, open: hasOpenPromo, applied: promoApplied, total: lineCost } = cost;
-          total += lineCost;
-
-          lineItems.push({
-            itemName: itemName,
-            qty: qty,
-            match: best,
-            lineCost: lineCost,
-            promoApplied: promoApplied,
-            hasOpenPromo: hasOpenPromo,
-            minQty: minQty
-          });
-        }
-
-        return { store: store, total: total, missing: missing, lineItems: lineItems };
-      }).sort(function (a, b) {
-        return (a.missing - b.missing) || (a.total - b.total);
-      });
-
-      return { summaries: summaries, splitTotal: splitTotal };
+          total += best.cost.total;
+          return { ...line, match: best.match, lineCost: best.cost.total, promoApplied: best.cost.applied, hasOpenPromo: best.cost.open, minQty: best.cost.minQty };
+        });
+        return { store, total, missing, lineItems };
+      }).sort((a, b) => (a.missing - b.missing) || (a.total - b.total));
+      return { summaries, splitTotal, splitMissing };
     }
 
     function renderBasketDrawer() {
@@ -1088,10 +1185,11 @@
         for (let i = 0; i < activeSummary.lineItems.length; i++) {
           const li = activeSummary.lineItems[i];
           allRows.push({
-            key: "staple:" + li.itemName,
+            key: checkedKey(li.itemName, li.mode),
+            legacyKey: li.mode === "legacy" ? "staple:" + li.itemName : null,
             title: li.itemName,
-            hebrew: li.match ? li.match.product : "Not stocked at this branch",
-            qty: li.qty,
+            hebrew: li.match ? li.match.product : lineAvailability(li.mode),
+            quantity: qtyLabel(li.mode, li.qty),
             cost: li.lineCost,
             promo: li.promoApplied ? li.match.promo.desc : ""
           });
@@ -1102,14 +1200,20 @@
             key: c.id,
             title: c.name,
             hebrew: "Custom item",
-            qty: Number(c.qty || 1),
+            quantity: qtyLabel("count", Number(c.qty || 1)),
             cost: (Number(c.price) || 0) * (Number(c.qty) || 1),
             promo: ""
           });
         }
 
-        const unchecked = allRows.filter(function (r) { return !state.checkedIds[r.key]; });
-        const checked = allRows.filter(function (r) { return !!state.checkedIds[r.key]; });
+        for (const row of allRows) {
+          if (row.legacyKey && state.checkedIds[row.legacyKey]) {
+            state.checkedIds[row.key] = true;
+            delete state.checkedIds[row.legacyKey];
+          }
+        }
+        const unchecked = allRows.filter(r => !state.checkedIds[r.key]);
+        const checked = allRows.filter(r => !!state.checkedIds[r.key]);
         const sortedRows = unchecked.concat(checked);
         let remainingCost = 0;
         for (let i = 0; i < unchecked.length; i++) remainingCost += unchecked[i].cost;
@@ -1123,7 +1227,7 @@
             '<div class="aisle-row ' + (isChecked ? "checked" : "") + '" data-check-key="' + esc(r.key) + '">' +
               '<div class="aisle-check">' + (isChecked ? "v" : "") + '</div>' +
               '<div class="basket-item-meta">' +
-                '<div class="aisle-name basket-item-title">' + r.qty + 'x ' + esc(r.title) + '</div>' +
+                '<div class="aisle-name basket-item-title">' + esc(r.quantity) + ' ' + esc(r.title) + '</div>' +
                 '<div class="basket-item-he">' + esc(r.hebrew) + '</div>' +
                 (r.promo ? '<div class="promo-pill active-deal" style="margin-top:4px;">PROMO: ' + esc(r.promo) + '</div>' : '') +
               '</div>' +
@@ -1153,7 +1257,7 @@
       }
 
       const splitSavings = activeSummary.total - splitTotal;
-      const splitHtml = !activeSummary.missing && splitSavings > 3
+      const splitHtml = !activeSummary.missing && !computed.splitMissing && splitSavings > 3
         ? '<div>Splitting across stores drops total to <span class="callout-highlight num">₪' + splitTotal.toFixed(2) + '</span> (saves ₪' + splitSavings.toFixed(2) + ').</div>'
         : "";
 
@@ -1175,6 +1279,8 @@
             '</button>';
         } else if (li.promoApplied) {
           promoNotice = '<div class="promo-pill active-deal">Deal active: ' + esc(li.match.promo.desc) + '</div>';
+        } else if (li.mode === "weight" && li.match?.promo) {
+          promoNotice = '<div class="promo-pill info-deal">Offer info (not included): ' + esc(li.match.promo.desc) + '</div>';
         }
 
         itemsHtml +=
@@ -1182,16 +1288,13 @@
             '<div class="basket-row-main">' +
               '<div class="basket-item-meta">' +
                 '<div class="basket-item-title">' + esc(li.itemName) + '</div>' +
-                '<div class="basket-item-he">' + (li.match ? esc(li.match.product) : "Not available at this store") + '</div>' +
+                '<div class="basket-item-he">' + (li.match ? esc(li.match.product) : lineAvailability(li.mode)) + '</div>' +
+                (li.match && gtbStaleInfo(li.match).stale ? '<div class="quantity-label">Price may be out of date</div>' : '') +
               '</div>' +
-              '<div class="stepper">' +
-                '<button type="button" class="stepper-btn" data-qty-delta="-1" data-item="' + esc(li.itemName) + '">-</button>' +
-                '<span class="stepper-qty num">' + li.qty + '</span>' +
-                '<button type="button" class="stepper-btn add-primary" data-qty-delta="1" data-item="' + esc(li.itemName) + '">+</button>' +
-              '</div>' +
+              (li.mode === "legacy" ? '' : basketQuantityControls(li.itemName, li.mode, li.qty)) +
               '<div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">' + (li.match ? "₪" + li.lineCost.toFixed(2) : "-") + '</div>' +
             '</div>' +
-            promoNotice +
+            (li.mode === "legacy" ? basketModeChoices(li.itemName, li.qty) : '') + promoNotice +
           '</div>';
       }
 
@@ -1250,9 +1353,9 @@
       for (let i = 0; i < active.lineItems.length; i++) {
         const li = active.lineItems[i];
         if (li.match) {
-          lines.push("- " + li.qty + "x " + li.itemName + " (" + li.match.product + ") - ₪" + li.lineCost.toFixed(2));
+          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + li.itemName + " (" + li.match.product + ") - ₪" + li.lineCost.toFixed(2));
         } else {
-          lines.push("- " + li.qty + "x " + li.itemName);
+          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + li.itemName + " (unpriced)");
         }
       }
       for (let i = 0; i < state.customItems.length; i++) {
@@ -1260,7 +1363,7 @@
         const p = Number(c.price) || 0;
         lines.push("- " + (c.qty || 1) + "x " + c.name + (p > 0 ? " - ₪" + p.toFixed(2) : ""));
       }
-      lines.push("", "*Estimated Total: ₪" + active.total.toFixed(2) + "*");
+      lines.push("", "*Estimated Total: ₪" + active.total.toFixed(2) + (active.missing ? " + unpriced items" : "") + "*");
 
       const sep = String.fromCharCode(10);
       window.open("https://wa.me/?text=" + encodeURIComponent(lines.join(sep)), "_blank");
@@ -1291,6 +1394,7 @@
           const fresh = await res.json();
           if (fresh && Array.isArray(fresh.items)) {
             appData = fresh;
+            migrateBasketModes();
             try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch (e) {}
             updateFreshness(appData.updated_at, false);
             renderStoreFilters();
@@ -1366,11 +1470,7 @@
     });
 
     document.getElementById("cardsGrid").addEventListener("click", function (e) {
-      const qtyBtn = e.target.closest("[data-qty-delta]");
-      if (qtyBtn) {
-        changeQty(qtyBtn.getAttribute("data-item"), Number(qtyBtn.getAttribute("data-qty-delta")));
-        return;
-      }
+      if (handleBasketQuantity(e)) return;
       const expBtn = e.target.closest("[data-expand-item]");
       if (expBtn) {
         const name = expBtn.getAttribute("data-expand-item");
@@ -1409,20 +1509,13 @@
         renderBasketDrawer();
         return;
       }
-      const qtyBtn = e.target.closest("[data-qty-delta]");
-      if (qtyBtn) {
-        changeQty(qtyBtn.getAttribute("data-item"), Number(qtyBtn.getAttribute("data-qty-delta")));
-        return;
-      }
+      if (handleBasketQuantity(e)) return;
       const nudgeBtn = e.target.closest("[data-nudge-item]");
       if (nudgeBtn) {
         const itemName = nudgeBtn.getAttribute("data-nudge-item");
         const minQty = Number(nudgeBtn.getAttribute("data-nudge-qty"));
-        state.basket[itemName] = minQty;
-        saveState();
-        updateBasketBadge();
-        renderCards();
-        renderBasketDrawer();
+        setBasketQty(itemName, "count", minQty);
+        syncBasket();
         return;
       }
       const remBtn = e.target.closest("[data-remove-custom]");
@@ -1445,7 +1538,7 @@
     });
 
     document.getElementById("clearBasketBtn").addEventListener("click", function () {
-      state.basket = {};
+      state.basket = Object.create(null);
       state.customItems = [];
       state.checkedIds = {};
       saveState();
@@ -1717,8 +1810,10 @@
       const rows = [];
       if (parsed.intent === "unclear") return { parsed, rows };
       const byRef = Object.create(null);
-      function addRow(ref, qty, optional) {
-        qty = Math.max(0, Math.ceil(qty));
+      function addRow(ref, amount, optional, preferWeight = false) {
+        const item = gtbFindItem(ref);
+        const mode = item ? preferredMode(item, preferWeight) : "count";
+        const qty = draftQty(mode, amount);
         if (qty <= 0) return;
         if (byRef[ref]) {
           byRef[ref].qty += qty;
@@ -1726,7 +1821,6 @@
           if (!optional) byRef[ref].include = true;
           return;
         }
-        const item = gtbFindItem(ref);
         const row = {
           id: "g" + rows.length,
           kind: item ? "catalog" : "custom",
@@ -1735,9 +1829,9 @@
           rawLabel: item ? null : ref,
           customName: item ? null : ref,
           customPrice: null,
-          qty: qty,
-          suggestedQty: qty,
-          existingBasketQty: item ? Number(state.basket[item.name] || 0) : 0,
+          qty,
+          mode,
+          recipeWeight: preferWeight ? draftQty("weight", amount) : null,
           include: !!item && !optional,
           optional: !!optional,
           pickerOpen: false
@@ -1752,7 +1846,7 @@
         const factor = servings / r.baseServings;
         for (let i = 0; i < r.ingredients.length; i++) {
           const ing = r.ingredients[i];
-          addRow(ing.ref, ing.scale ? ing.qtyAt2 * factor : ing.qtyAt2, ing.optional);
+          addRow(ing.ref, ing.scale ? ing.qtyAt2 * factor : ing.qtyAt2, ing.optional, !ing.need || ing.need[1] === "g");
           if (ing.need && byRef[ing.ref]) byRef[ing.ref].need = Math.ceil(ing.need[0] * factor) + " " + ing.need[1];
         }
         for (let i = 0; i < (r.extras || []).length; i++) {
@@ -1768,7 +1862,7 @@
         const n = Math.min(parsed.dinners, GTB_DINNER_TEMPLATES.length);
         for (let d = 0; d < n; d++) {
           for (let i = 0; i < GTB_DINNER_TEMPLATES[d].length; i++) {
-            addRow(GTB_DINNER_TEMPLATES[d][i].ref, GTB_DINNER_TEMPLATES[d][i].qty, false);
+            addRow(GTB_DINNER_TEMPLATES[d][i].ref, GTB_DINNER_TEMPLATES[d][i].qty, false, true);
           }
         }
       }
@@ -1819,20 +1913,17 @@
         }
         return row;
       }
-      const item = (appData.items || []).find(function (it) { return it.name === row.itemName; });
-      if (!item) return row;
-      const storeMatches = (item.matches || []).filter(function (mm) { return mm.store === storeLabel; });
-      if (!storeMatches.length || !(Number(storeMatches[0].price) > 0)) return row;
-      const best = storeMatches[0];
-      row.match = best;
-      const stale = gtbStaleInfo(best);
+      const best = bestPurchase(catalogItem(row.itemName), row.mode, row.qty, storeLabel);
+      if (!best) return row;
+      row.match = best.match;
+      const stale = gtbStaleInfo(best.match);
       row.isStale = stale.stale;
       row.staleDate = stale.date;
       row.priceStatus = stale.stale ? "stale" : "ok";
-      const cost = estimatePurchase(best, row.qty);
+      const cost = best.cost;
       row.promoApplied = cost.applied;
       row.lineCost = cost.total;
-      if (cost.open && row.qty < cost.minQty) row.nudge = { minQty: cost.minQty, desc: best.promo.desc };
+      if (cost.open && row.qty < cost.minQty) row.nudge = { minQty: cost.minQty, desc: best.match.promo.desc };
       return row;
     }
 
@@ -2081,13 +2172,23 @@
     }
 
     function gtbPurchaseUnit(match, itemName) {
+      if (modeOf(match) === "weight") return "kg";
       if (itemName.startsWith("Eggs 12-Pack")) {
-        const count = match.product.match(/(?:^|[^0-9])(12|18|30|10)(?![0-9])/);
-        return count ? "pack of " + count[1] : "catalog unit";
+        const count = match.package_unit?.includes("יחיד") && match.package_quantity > 1 ? match.package_quantity :
+          match.product.match(/(?:^|[^0-9])(12|18|30|10)(?![0-9])/)?.[1];
+        if (count) return "pack of " + count;
       }
-      if (Number(match.price) === Number(match.unit_price) && match.unit === 'ק"ג') return "kg";
-      if (Number(match.price) === Number(match.unit_price) && match.unit === "ליטר") return "liter";
-      return "catalog unit";
+      return "pack/unit";
+    }
+    function gtbControls(row) {
+      return quantityControls(row.mode, row.qty, 'data-gtb-qty="' + row.id + '"', false);
+    }
+    function gtbMergeLikeRows(draft, row) {
+      const duplicate = draft.rows.find(other => other !== row && other.itemName === row.itemName && other.mode === row.mode);
+      if (!duplicate) return;
+      if (row.include) duplicate.qty = (duplicate.include ? duplicate.qty : 0) + row.qty;
+      duplicate.include ||= row.include;
+      draft.rows = draft.rows.filter(other => other !== row);
     }
 
     function gtbRenderRow(row) {
@@ -2097,9 +2198,11 @@
       let actions = "";
 
       if (row.kind === "catalog") {
-        const inBasket = Number(state.basket[row.itemName] || 0);
-        badges += '<span class="gtb-badge matched">Matched</span>';
-        if (inBasket > 0) badges += '<span class="gtb-badge inbasket">In Basket: ' + inBasket + (excluded ? "" : " · Add " + row.qty) + "</span>";
+        const amounts = state.basket[row.itemName];
+        const inBasket = amounts?.[row.mode];
+        badges += '<span class="gtb-badge matched">' + (row.mode === "weight" ? "By weight" : row.mode === "count" ? "Packs/units" : "Sale unit unverified") + '</span>';
+        if (inBasket > 0) badges += '<span class="gtb-badge inbasket">In Basket: ' + qtyLabel(row.mode, inBasket) + (excluded ? "" : " · Add " + qtyLabel(row.mode, row.qty)) + "</span>";
+        if (row.mode !== "legacy" && amounts?.legacy) badges += '<span class="gtb-badge inbasket">Saved amount with unconfirmed unit stays separate</span>';
         if (row.priceStatus === "unknown") {
           badges += '<span class="gtb-badge unknown">Price unknown here</span>';
         } else if (row.isStale) {
@@ -2109,7 +2212,7 @@
         }
         const productLine = row.match
           ? '<div class="basket-item-he" dir="rtl">' + esc(row.match.product) + '</div><div class="price-unit">₪' + Number(row.match.price).toFixed(2) + ' per ' + gtbPurchaseUnit(row.match, row.itemName) + '</div>'
-          : excluded ? "" : '<div>Not priced at this store - pick another store or edit</div>';
+          : excluded ? "" : '<div class="price-unit">' + (row.mode === "legacy" ? "Sale unit not confirmed" : lineAvailability(row.mode)) + '</div>';
         if (row.promoApplied && row.match && row.match.promo) {
           badges += '<span class="gtb-badge matched">Deal applied: ' + '<bdi dir="auto">' + esc(row.match.promo.desc) + '</bdi></span>';
         }
@@ -2121,12 +2224,20 @@
         if (row.pickerOpen) {
           actions += '<select class="gtb-picker" aria-label="Choose catalog item" data-gtb-pickselect="' + row.id + '">' + gtbCatalogOptions(row.itemName) + "</select>";
         }
+        const modes = modesFor(catalogItem(row.itemName));
+        if (modes.has("weight") && modes.has("count")) {
+          actions += '<div class="quantity-modes" role="group" aria-label="Purchase unit">' + ["weight", "count"].map(mode =>
+            '<button type="button" class="quantity-pill" data-gtb-mode="' + mode + '" data-row="' + row.id + '" aria-pressed="' + (mode === row.mode) + '">' +
+              (mode === "weight" ? "By weight" : "Packs/units") + '</button>').join("") + '</div>';
+        }
         let promoNotice = "";
         if (row.nudge) {
           promoNotice =
             '<button type="button" class="nudge-pill" data-gtb-nudge="' + row.id + '">' +
               "<span>Add " + Math.ceil(row.nudge.minQty - row.qty) + " more for: " + esc(row.nudge.desc) + "</span>" +
             "</button>";
+        } else if (row.mode === "weight" && row.match?.promo) {
+          promoNotice = '<div class="promo-pill info-deal">Offer info (not included): ' + esc(row.match.promo.desc) + '</div>';
         }
         inner =
           '<div class="gtb-row-main">' +
@@ -2136,11 +2247,7 @@
               productLine +
               '<div class="gtb-badges">' + badges + "</div>" +
             "</div>" +
-            '<div class="stepper">' +
-              '<button type="button" class="stepper-btn" aria-label="Decrease quantity" data-gtb-qty="-1" data-row="' + row.id + '">-</button>' +
-              '<span class="stepper-qty num">' + row.qty + "</span>" +
-              '<button type="button" class="stepper-btn add-primary" aria-label="Increase quantity" data-gtb-qty="1" data-row="' + row.id + '">+</button>' +
-            "</div>" +
+            gtbControls(row) +
             '<div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">' +
               (row.lineCost !== null ? "\u20AA" + row.lineCost.toFixed(2) : "-") +
             "</div>" +
@@ -2169,11 +2276,7 @@
               '<div class="basket-item-title">' + esc(row.customName || row.rawLabel || "Item") + "</div>" +
               '<div class="gtb-badges">' + badges + "</div>" +
             "</div>" +
-            '<div class="stepper">' +
-              '<button type="button" class="stepper-btn" aria-label="Decrease quantity" data-gtb-qty="-1" data-row="' + row.id + '">-</button>' +
-              '<span class="stepper-qty num">' + row.qty + "</span>" +
-              '<button type="button" class="stepper-btn add-primary" aria-label="Increase quantity" data-gtb-qty="1" data-row="' + row.id + '">+</button>' +
-            "</div>" +
+            gtbControls(row) +
             '<div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">' +
               (row.lineCost !== null ? "\u20AA" + row.lineCost.toFixed(2) : "-") +
             "</div>" +
@@ -2200,8 +2303,8 @@
         const row = draft.rows[i];
         if (!row.include) continue;
         if (row.kind === "catalog" && row.itemName && row.qty > 0) {
-          state.basket[row.itemName] = Number(state.basket[row.itemName] || 0) + row.qty;
-          delete state.checkedIds["staple:" + row.itemName];
+          setBasketQty(row.itemName, row.mode, (state.basket[row.itemName]?.[row.mode] || 0) + row.qty);
+          if (row.mode === "legacy") delete state.checkedIds["staple:" + row.itemName];
         } else if (row.kind === "custom") {
           const name = String(row.customName || row.rawLabel || "").trim();
           if (!name) continue;
@@ -2279,9 +2382,21 @@
         if (!draft) return;
         const qtyBtn = e.target.closest("[data-gtb-qty]");
         if (qtyBtn) {
-          const row = draft.rows.find(function (r) { return r.id === qtyBtn.getAttribute("data-row"); });
+          const row = draft.rows.find(r => r.id === qtyBtn.dataset.gtbQty);
           if (row) {
-            row.qty = Math.max(1, row.qty + Number(qtyBtn.getAttribute("data-gtb-qty")));
+            row.qty = adjustQty(row.mode, row.qty, qtyBtn.dataset.quantityAction, stepFor(row.mode));
+            gtbRenderBody();
+          }
+          return;
+        }
+        const modeBtn = e.target.closest("[data-gtb-mode]");
+        if (modeBtn) {
+          const row = draft.rows.find(r => r.id === modeBtn.dataset.row);
+          const mode = modeBtn.dataset.gtbMode;
+          if (row && row.mode !== mode && modesFor(catalogItem(row.itemName)).has(mode)) {
+            row.mode = mode;
+            row.qty = mode === "weight" ? (row.recipeWeight || 500) : 1;
+            gtbMergeLikeRows(draft, row);
             gtbRenderBody();
           }
           return;
@@ -2323,15 +2438,15 @@
           const sel = document.getElementById("gtbAddSelect");
           const name = sel ? sel.value : "";
           if (!name) return;
-          const existing = draft.rows.find(function (r) { return r.itemName === name; });
+          const mode = preferredMode(catalogItem(name));
+          const existing = draft.rows.find(r => r.itemName === name && r.mode === mode);
           if (existing) {
-            existing.qty += 1;
+            existing.qty += stepFor(mode);
             existing.include = true;
           } else {
             draft.rows.push({
               id: "added" + (++gtbNextId), kind: "catalog", ref: name, itemName: name, rawLabel: null,
-              customName: null, customPrice: null, qty: 1, suggestedQty: 1,
-              existingBasketQty: Number(state.basket[name] || 0), include: true, optional: false, pickerOpen: false
+              customName: null, customPrice: null, qty: stepFor(mode), mode, include: true, optional: false, pickerOpen: false
             });
           }
           gtbRenderBody();
@@ -2345,8 +2460,8 @@
           const price = priceEl ? parseFloat(priceEl.value) || 0 : 0;
           draft.rows.push({
             id: "added" + (++gtbNextId), kind: "custom", ref: name, itemName: null, rawLabel: name,
-            customName: name, customPrice: price > 0 ? price : null, qty: 1, suggestedQty: 1,
-            existingBasketQty: 0, include: true, optional: false, pickerOpen: false
+            customName: name, customPrice: price > 0 ? price : null, qty: 1, mode: "count",
+            include: true, optional: false, pickerOpen: false
           });
           gtbRenderBody();
         }
@@ -2367,23 +2482,19 @@
           if (row && name) {
             const item = (appData.items || []).find(function (it) { return it.name === name; });
             if (item) {
-              const duplicate = draft.rows.find(function (other) { return other !== row && other.itemName === name; });
-              if (duplicate) {
-                if (row.include) duplicate.qty = (duplicate.include ? duplicate.qty : 0) + row.qty;
-                duplicate.include = duplicate.include || row.include;
-                draft.rows = draft.rows.filter(function (other) { return other !== row; });
-                gtbRenderBody();
-                return;
-              }
+              const mode = preferredMode(item, row.mode === "weight");
+              if (row.mode !== mode) row.qty = mode === "weight" ? 500 : 1;
               row.need = null;
+              row.recipeWeight = null;
+              row.mode = mode;
               row.kind = "catalog";
               row.ref = name;
               row.itemName = name;
               row.rawLabel = null;
               row.customName = null;
               row.customPrice = null;
-              row.existingBasketQty = Number(state.basket[name] || 0);
               row.pickerOpen = false;
+              gtbMergeLikeRows(draft, row);
             }
           }
           gtbRenderBody();
