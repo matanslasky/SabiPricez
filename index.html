@@ -487,6 +487,77 @@
 
     .empty-state { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); text-align: center; padding: 32px 20px; color: var(--ink-muted); font-size: 14px; }
     .retry-btn { margin-top: 12px; border: none; background: var(--brand); color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 10px; cursor: pointer; }
+
+    /* Goal to Basket */
+    .goal-entry-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .goal-entry-btn {
+      border: 1px solid var(--brand);
+      background: var(--surface);
+      color: var(--brand);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .goal-entry-hint { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    #goalBackdrop .drawer { max-height: 92dvh; }
+    #goalConfirmBtn:disabled { opacity: 0.45; cursor: default; }
+    .gtb-row .basket-item-title, .gtb-badge { overflow-wrap: anywhere; }
+    .gtb-row .gtb-badge { white-space: normal; }
+    .goal-form { display: flex; gap: 6px; }
+    #goalBody { overflow-x: hidden; }
+    .goal-input {
+      flex: 1; min-width: 0; height: 40px;
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 0 12px; font-family: inherit; font-size: 13.5px; color: var(--ink); outline: none;
+    }
+    .goal-go-btn { border: none; background: var(--brand); color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; padding: 0 16px; border-radius: 10px; cursor: pointer; }
+
+    .goal-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .goal-chips::-webkit-scrollbar { display: none; }
+
+    .goal-summary { font-size: 12.5px; font-weight: 700; color: var(--ink-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+    .goal-guidance { font-size: 13px; color: var(--ink-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; line-height: 1.5; }
+
+    .goal-store-tabs { display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px; }
+    .goal-store-tabs::-webkit-scrollbar { display: none; }
+
+    .budget-meter { border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+    .budget-meter.under { background: var(--emerald-bg); color: var(--emerald-ink); border: 1px solid var(--emerald-border); }
+    .budget-meter.over { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid var(--amber-border); }
+    .budget-meter.partial { background: #F1F5F9; color: var(--ink-secondary); border: 1px solid var(--border); }
+    .budget-meter .budget-hint { font-size: 12px; font-weight: 600; }
+
+    .gtb-row { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .gtb-row.excluded { opacity: 0.55; }
+    .gtb-row-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .gtb-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .gtb-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    .gtb-badge.matched { background: var(--emerald-bg); color: var(--emerald-ink); border: 1px solid var(--emerald-border); }
+    .gtb-badge.inbasket { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .gtb-badge.stale { background: var(--amber-bg); color: var(--amber-ink); border: 1px solid var(--amber-border); }
+    .gtb-badge.nodate { background: #F1F5F9; color: var(--ink-muted); border: 1px solid var(--border); }
+    .gtb-badge.unknown { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+    .gtb-badge.untracked { background: #F1F5F9; color: var(--ink-secondary); border: 1px solid var(--border-strong); }
+
+    .gtb-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gtb-link-btn { border: none; background: transparent; color: var(--brand); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+    .gtb-remove-btn { width: 28px; height: 28px; font-size: 12px; }
+    .gtb-include-btn { border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-secondary); font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: var(--radius-pill); cursor: pointer; }
+    .gtb-include-btn.on { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .gtb-price-input { width: 84px; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-family: inherit; font-size: 12.5px; }
+    .gtb-picker { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; font-family: inherit; font-size: 12.5px; background: var(--surface); color: var(--ink); }
+
+    .goal-add-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .goal-add-row { display: flex; gap: 6px; }
+    .goal-add-row .gtb-picker { flex: 1; width: 0; min-width: 0; }
+    .goal-add-btn { border: none; background: var(--ink); color: #FFFFFF; font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 0 14px; border-radius: 8px; cursor: pointer; }
+    .goal-add-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
   </style>
 </head>
 <body>
@@ -515,6 +586,10 @@
       <button class="chip" id="toggleLows" data-filter="lows">30-Day Lows</button>
       <button class="chip" id="toggleWalkOnly" data-filter="walk">Walkable Only</button>
     </div>
+    <div class="goal-entry-bar">
+      <button id="goalEntryBtn" class="goal-entry-btn" type="button">Goal to Basket</button>
+      <span class="goal-entry-hint">Draft a grocery list</span>
+    </div>
     <div id="cardsGrid" class="cards-grid">
       <div class="empty-state">Loading prices...</div>
     </div>
@@ -532,6 +607,28 @@
           <span>Basket</span>
           <span id="basketCountBadge" class="basket-count num">0</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="goalBackdrop" class="drawer-backdrop">
+    <div class="drawer" role="dialog" aria-modal="true" aria-label="Goal to Basket">
+      <div class="drawer-header">
+        <div class="drawer-top-row">
+          <div class="drawer-title">Goal to Basket</div>
+          <button id="closeGoalBtn" class="icon-close" type="button" aria-label="Close">x</button>
+        </div>
+        <form id="goalForm" class="goal-form">
+          <input id="goalInput" class="goal-input" type="text" dir="auto" maxlength="180" aria-label="Shopping goal" placeholder="shakshuka for four &middot; שקשוקה ל-4 &middot; 3 dinners under ₪150" />
+          <button type="submit" class="goal-go-btn">Build</button>
+        </form>
+        <div id="goalChips" class="goal-chips"></div>
+      </div>
+      <div id="goalBody" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <button id="goalCancelBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="goalConfirmBtn" class="btn-whatsapp" type="button">Add to Basket</button>
       </div>
     </div>
   </div>
@@ -859,10 +956,28 @@
       grid.innerHTML = html;
     }
 
+    // Use shelf prices, not the normalized display rate, for purchased units.
+    // The feed does not give a reliable repeat/redemption limit for bundles.
+    function estimatePurchase(match, qty) {
+      const shelf = Number(match.price);
+      const promo = match.promo;
+      const minQty = Number(promo?.min_qty ?? 1);
+      const promoShelf = shelf * (Number(promo?.promo_unit_price) / Number(match.unit_price));
+      const open = !!promo && !promo.is_club && !promo.is_conditional &&
+        !/מוגבל|מעל|בקניית|בקניה|לחברי|מועדון|בקנייה|בקנית|minimum spend|with purchase|members only|limit/i.test(promo.desc || "") &&
+        Number.isSafeInteger(minQty) && minQty > 0 && promoShelf > 0 && promoShelf < shelf;
+      const applied = open && qty >= minQty;
+      const discountedQty = minQty > 1 ? minQty : qty;
+      const total = applied ? promoShelf * discountedQty + shelf * (qty - discountedQty) : shelf * qty;
+      return { open, applied, minQty, total };
+    }
+
     function computeStoreSummaries() {
       const basketEntries = Object.entries(state.basket);
       let customTotal = 0;
+      let customUnpriced = 0;
       for (let i = 0; i < state.customItems.length; i++) {
+        if (!(Number(state.customItems[i].price) > 0)) customUnpriced++;
         customTotal += (Number(state.customItems[i].price) || 0) * (Number(state.customItems[i].qty) || 1);
       }
 
@@ -887,15 +1002,12 @@
         }
         if (!itemMatches.length) continue;
         const best = itemMatches[0];
-        const unitShelf = (best.promo && best.promo.promo_unit_price && qty >= Number(best.promo.min_qty || 1))
-          ? best.price * (best.promo.promo_unit_price / best.unit_price)
-          : best.price;
-        splitTotal += unitShelf * qty;
+        splitTotal += estimatePurchase(best, qty).total;
       }
 
       const summaries = activeStores.map(function (store) {
         let total = customTotal;
-        let missing = 0;
+        let missing = customUnpriced;
         const lineItems = [];
 
         for (let i = 0; i < basketEntries.length; i++) {
@@ -910,13 +1022,8 @@
             continue;
           }
           const best = storeMatches[0];
-          const minQty = (best.promo && best.promo.min_qty) ? Number(best.promo.min_qty) : 1;
-          const hasOpenPromo = !!(best.promo && best.promo.promo_unit_price);
-          const promoApplied = hasOpenPromo && qty >= minQty;
-          const effectiveShelf = promoApplied
-            ? best.price * (best.promo.promo_unit_price / best.unit_price)
-            : best.price;
-          const lineCost = effectiveShelf * qty;
+          const cost = estimatePurchase(best, qty);
+          const { minQty, open: hasOpenPromo, applied: promoApplied, total: lineCost } = cost;
           total += lineCost;
 
           lineItems.push({
@@ -971,7 +1078,7 @@
         tabsHtml +=
           '<button type="button" class="store-tab ' + active + '" data-select-store="' + esc(s.store.label) + '">' +
             '<div class="store-tab-name">' + tag + ': ' + esc(s.store.short_name) + '</div>' +
-            '<div class="store-tab-total num">₪' + s.total.toFixed(2) + '</div>' +
+            '<div class="store-tab-total num">₪' + s.total.toFixed(2) + (s.missing ? " + unpriced" : "") + '</div>' +
           '</button>';
       }
       tabsHtml += '</div>';
@@ -1038,15 +1145,15 @@
       }
 
       let walkVsDriveHtml = "";
-      if (cheapestWalk && cheapestOverall.store.tier === "big_box" && cheapestWalk.total > cheapestOverall.total + 1) {
+      if (cheapestWalk && !cheapestWalk.missing && !cheapestOverall.missing && cheapestOverall.store.tier === "big_box" && cheapestWalk.total > cheapestOverall.total + 1) {
         const diff = cheapestWalk.total - cheapestOverall.total;
         walkVsDriveHtml = '<div><strong>' + esc(cheapestOverall.store.short_name) + '</strong> saves <span class="callout-highlight num">₪' + diff.toFixed(2) + '</span> vs <strong>' + esc(cheapestWalk.store.short_name) + '</strong>.</div>';
-      } else if (cheapestWalk && cheapestWalk.store.label === cheapestOverall.store.label) {
+      } else if (cheapestWalk && !cheapestWalk.missing && cheapestWalk.store.label === cheapestOverall.store.label) {
         walkVsDriveHtml = '<div><strong>' + esc(cheapestWalk.store.short_name) + '</strong> is walkable and the cheapest single store.</div>';
       }
 
       const splitSavings = activeSummary.total - splitTotal;
-      const splitHtml = splitSavings > 3
+      const splitHtml = !activeSummary.missing && splitSavings > 3
         ? '<div>Splitting across stores drops total to <span class="callout-highlight num">₪' + splitTotal.toFixed(2) + '</span> (saves ₪' + splitSavings.toFixed(2) + ').</div>'
         : "";
 
@@ -1055,7 +1162,7 @@
         const li = activeSummary.lineItems[i];
         const needMore = li.hasOpenPromo && li.qty < li.minQty;
         const addCount = Math.ceil(li.minQty - li.qty);
-        const bundleCost = li.match
+        const bundleCost = needMore
           ? (li.match.price * (li.match.promo.promo_unit_price / li.match.unit_price) * li.minQty)
           : 0;
 
@@ -1099,7 +1206,7 @@
                 '<div class="basket-item-title">' + esc(c.name) + '</div>' +
                 '<div style="font-size:11.5px;color:var(--ink-muted);">Custom item</div>' +
               '</div>' +
-              '<div class="num" style="font-weight:800;font-size:14px;">' + (p > 0 ? "₪" + (p * q).toFixed(2) : "Est. ₪0") + '</div>' +
+              '<div class="num" style="font-weight:800;font-size:14px;">' + (p > 0 ? "₪" + (p * q).toFixed(2) : "Price unknown") + '</div>' +
               '<button type="button" class="icon-close" style="width:28px;height:28px;font-size:12px;" data-remove-custom="' + esc(c.id) + '">x</button>' +
             '</div>' +
           '</div>';
@@ -1349,6 +1456,947 @@
 
     document.getElementById("shareWhatsappBtn").addEventListener("click", shareWhatsApp);
 
+
+    /* ================= Goal to Basket (v1, client-side only) ================= */
+    const GTB_STALE_DAYS = 7;
+    const GTB_NIQQUD = /[\u0591-\u05C7]/g;
+    const GTB_NUM_WORDS = {
+      one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+      "\u05D0\u05D7\u05D3": 1, "\u05D0\u05D7\u05EA": 1, "\u05E9\u05E0\u05D9\u05D9\u05DD": 2, "\u05E9\u05EA\u05D9\u05D9\u05DD": 2,
+      "\u05E9\u05DC\u05D5\u05E9": 3, "\u05E9\u05DC\u05D5\u05E9\u05D4": 3, "\u05D0\u05E8\u05D1\u05E2": 4, "\u05D0\u05E8\u05D1\u05E2\u05D4": 4,
+      "\u05D7\u05DE\u05E9": 5, "\u05D7\u05DE\u05D9\u05E9\u05D4": 5, "\u05E9\u05E9": 6, "\u05E9\u05D9\u05E9\u05D4": 6,
+      "\u05E9\u05D1\u05E2": 7, "\u05E9\u05D1\u05E2\u05D4": 7, "\u05E9\u05DE\u05D5\u05E0\u05D4": 8, "\u05EA\u05E9\u05E2": 9,
+      "\u05EA\u05E9\u05E2\u05D4": 9, "\u05E2\u05E9\u05E8": 10, "\u05E2\u05E9\u05E8\u05D4": 10
+    };
+
+    function gtbNorm(s) {
+      return String(s || "").toLowerCase().replace(GTB_NIQQUD, "").replace(/[\u20AA$]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function gtbNum(tok) {
+      if (!tok) return null;
+      tok = String(tok).trim();
+      if (/^\d+$/.test(tok)) return parseInt(tok, 10);
+      return GTB_NUM_WORDS[tok] || null;
+    }
+
+    /* Catalog aliases for free-text item detection. ref = English prefix of the catalog item name. */
+    const GTB_ITEM_ALIASES = [
+      { ref: "Crushed Tomatoes / Paste", aliases: ["crushed tomatoes", "tomato paste", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D5\u05EA \u05DE\u05E8\u05D5\u05E1\u05E7\u05D5\u05EA", "\u05E8\u05E1\u05E7 \u05E2\u05D2\u05D1\u05E0\u05D9\u05D5\u05EA", "\u05E8\u05E1\u05E7", "\u05DE\u05DE\u05E8\u05D7 \u05E2\u05D2\u05D1\u05E0\u05D9\u05D5\u05EA"] },
+      { ref: "Tomatoes", aliases: ["tomatoes", "tomato", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D5\u05EA", "\u05E2\u05D2\u05D1\u05E0\u05D9\u05D4"] },
+      { ref: "Eggs 12-Pack", aliases: ["eggs", "egg", "\u05D1\u05D9\u05E6\u05D9\u05DD", "\u05D1\u05D9\u05E6\u05D4"] },
+      { ref: "Milk 3%", aliases: ["milk", "\u05D7\u05DC\u05D1"] },
+      { ref: "Chicken Breast", aliases: ["chicken breast", "\u05D7\u05D6\u05D4 \u05E2\u05D5\u05E3"] },
+      { ref: "Chicken Thighs / Legs", aliases: ["chicken thighs", "chicken legs", "\u05DB\u05E8\u05E2\u05D9\u05D9\u05DD", "\u05E9\u05D5\u05E7\u05D9\u05D9\u05DD", "\u05DB\u05E8\u05E2\u05D9 \u05E2\u05D5\u05E3"] },
+      { ref: "Chicken Pargiyot", aliases: ["pargiyot", "pargit", "\u05E4\u05E8\u05D2\u05D9\u05D5\u05EA", "\u05E4\u05E8\u05D2\u05D9\u05EA"] },
+      { ref: "Ground Beef", aliases: ["ground beef", "minced beef", "beef mince", "\u05D1\u05E9\u05E8 \u05D8\u05D7\u05D5\u05DF"] },
+      { ref: "Beef Chuck / Shank", aliases: ["beef chuck", "beef shank", "stewing beef", "\u05D1\u05E9\u05E8 \u05DC\u05D1\u05D9\u05E9\u05D5\u05DC", "\u05E9\u05E8\u05D9\u05E8"] },
+      { ref: "Cucumbers", aliases: ["cucumbers", "cucumber", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05E0\u05D9\u05DD", "\u05DE\u05DC\u05E4\u05E4\u05D5\u05DF"] },
+      { ref: "Onions", aliases: ["onions", "onion", "\u05D1\u05E6\u05DC\u05D9\u05DD", "\u05D1\u05E6\u05DC"] },
+      { ref: "Garlic", aliases: ["garlic", "\u05E9\u05D5\u05DD"] },
+      { ref: "Potatoes", aliases: ["potatoes", "potato", "\u05EA\u05E4\u05D5\u05D7\u05D9 \u05D0\u05D3\u05DE\u05D4"] },
+      { ref: "Carrots", aliases: ["carrots", "carrot", "\u05D2\u05D6\u05E8"] },
+      { ref: "Red Bell Pepper", aliases: ["bell pepper", "red pepper", "\u05E4\u05DC\u05E4\u05DC \u05D0\u05D3\u05D5\u05DD"] },
+      { ref: "Zucchini", aliases: ["zucchini", "courgette", "\u05E7\u05D9\u05E9\u05D5\u05D0\u05D9\u05DD", "\u05E7\u05D9\u05E9\u05D5\u05D0"] },
+      { ref: "Sweet Potato", aliases: ["sweet potato", "\u05D1\u05D8\u05D8\u05D4"] },
+      { ref: "Lemons", aliases: ["lemons", "lemon", "\u05DC\u05D9\u05DE\u05D5\u05E0\u05D9\u05DD", "\u05DC\u05D9\u05DE\u05D5\u05DF"] },
+      { ref: "Bananas", aliases: ["bananas", "banana", "\u05D1\u05E0\u05E0\u05D5\u05EA", "\u05D1\u05E0\u05E0\u05D4"] },
+      { ref: "Apples", aliases: ["apples", "apple", "\u05EA\u05E4\u05D5\u05D7\u05D9\u05DD", "\u05EA\u05E4\u05D5\u05D7\u05D9 \u05E2\u05E5", "\u05EA\u05E4\u05D5\u05D7"] },
+      { ref: "Parsley", aliases: ["parsley", "\u05E4\u05D8\u05E8\u05D5\u05D6\u05D9\u05DC\u05D9\u05D4"] },
+      { ref: "Cilantro", aliases: ["cilantro", "coriander", "\u05DB\u05D5\u05E1\u05D1\u05E8\u05D4"] },
+      { ref: "Dill", aliases: ["dill", "\u05E9\u05DE\u05D9\u05E8"] },
+      { ref: "Mint", aliases: ["mint", "\u05E0\u05E2\u05E0\u05E2"] },
+      { ref: "Basil", aliases: ["basil", "\u05D1\u05D6\u05D9\u05DC\u05D9\u05E7\u05D5\u05DD"] },
+      { ref: "Cottage Cheese 5%", aliases: ["cottage cheese", "cottage", "\u05E7\u05D5\u05D8\u05D2"] },
+      { ref: "White Cheese 5%", aliases: ["white cheese", "\u05D2\u05D1\u05D9\u05E0\u05D4 \u05DC\u05D1\u05E0\u05D4"] },
+      { ref: "Plain Yogurt", aliases: ["yogurt", "yoghurt", "\u05D9\u05D5\u05D2\u05D5\u05E8\u05D8"] },
+      { ref: "Butter", aliases: ["butter", "\u05D7\u05DE\u05D0\u05D4"] },
+      { ref: "Extra Virgin Olive Oil", aliases: ["olive oil", "\u05E9\u05DE\u05DF \u05D6\u05D9\u05EA"] },
+      { ref: "Neutral Oil", aliases: ["canola oil", "sunflower oil", "vegetable oil", "oil", "\u05E9\u05DE\u05DF \u05E7\u05E0\u05D5\u05DC\u05D4", "\u05E9\u05DE\u05DF \u05D7\u05DE\u05E0\u05D9\u05D5\u05EA", "\u05E9\u05DE\u05DF"] },
+      { ref: "White / Bread Flour", aliases: ["flour", "\u05E7\u05DE\u05D7"] },
+      { ref: "Rice", aliases: ["rice", "\u05D0\u05D5\u05E8\u05D6"] },
+      { ref: "Pasta", aliases: ["pasta", "\u05E4\u05E1\u05D8\u05D4"] },
+      { ref: "Raw Tahini", aliases: ["tahini", "\u05D8\u05D7\u05D9\u05E0\u05D4"] },
+      { ref: "Chickpeas", aliases: ["chickpeas", "chickpea", "\u05D2\u05E8\u05D2\u05D9\u05E8\u05D9 \u05D7\u05D5\u05DE\u05D5\u05E1"] },
+      { ref: "Oats", aliases: ["oats", "oatmeal", "\u05E9\u05D9\u05D1\u05D5\u05DC\u05EA \u05E9\u05D5\u05E2\u05DC", "\u05E7\u05D5\u05D5\u05D0\u05E7\u05E8"] },
+      { ref: "Lentils & Bulgur", aliases: ["lentils", "bulgur", "\u05E2\u05D3\u05E9\u05D9\u05DD", "\u05D1\u05D5\u05E8\u05D2\u05D5\u05DC"] },
+      { ref: "White Sugar", aliases: ["sugar", "\u05E1\u05D5\u05DB\u05E8"] },
+      { ref: "Dark Chocolate", aliases: ["dark chocolate", "\u05E9\u05D5\u05E7\u05D5\u05DC\u05D3 \u05DE\u05E8\u05D9\u05E8"] },
+      { ref: "Cocoa Powder & Dry Yeast", aliases: ["cocoa", "yeast", "\u05E7\u05E7\u05D0\u05D5", "\u05E9\u05DE\u05E8\u05D9\u05DD"] }
+    ];
+
+    /* Recipes: quantities are in catalog units (kg / liter / unit / pack) for baseServings. */
+    const GTB_RECIPES = [
+      {
+        id: "shakshuka", label: "Shakshuka", match: ["shakshuka", "\u05E9\u05E7\u05E9\u05D5\u05E7\u05D4"], baseServings: 2,
+        ingredients: [
+          { ref: "Tomatoes", qtyAt2: 0.35, scale: true, need: [350, "g"] },
+          { ref: "Eggs 12-Pack", qtyAt2: 4 / 12, scale: true, need: [4, "eggs"] },
+          { ref: "Onions", qtyAt2: 0.12, scale: true, need: [120, "g"] },
+          { ref: "Garlic", qtyAt2: 1 / 4, scale: true, need: [2, "cloves"] },
+          { ref: "Neutral Oil", qtyAt2: 1, scale: false, optional: true, need: [15, "ml"] }
+        ],
+        extras: [{ label: "Paprika / cumin (spices)", optional: true }]
+      },
+      {
+        id: "pasta", label: "Pasta dinner", match: ["pasta dinner", "pasta", "\u05E4\u05E1\u05D8\u05D4"], baseServings: 2,
+        ingredients: [
+          { ref: "Pasta", qtyAt2: 1, scale: true },
+          { ref: "Crushed Tomatoes / Paste", qtyAt2: 1, scale: true },
+          { ref: "Onions", qtyAt2: 0.5, scale: true },
+          { ref: "Garlic", qtyAt2: 0.5, scale: true },
+          { ref: "Neutral Oil", qtyAt2: 1, scale: false, optional: true }
+        ],
+        extras: []
+      },
+      {
+        id: "omelette", label: "Omelette", match: ["omelette", "omelet", "\u05D7\u05D1\u05D9\u05EA\u05D4"], baseServings: 2,
+        ingredients: [
+          { ref: "Eggs 12-Pack", qtyAt2: 0.5, scale: true },
+          { ref: "Onions", qtyAt2: 0.25, scale: true },
+          { ref: "Tomatoes", qtyAt2: 0.5, scale: true }
+        ],
+        extras: []
+      },
+      {
+        id: "chicken_rice", label: "Chicken and rice", match: ["chicken and rice", "chicken with rice", "chicken rice", "\u05E2\u05D5\u05E3 \u05D5\u05D0\u05D5\u05E8\u05D6", "\u05E2\u05D5\u05E3 \u05E2\u05DD \u05D0\u05D5\u05E8\u05D6"], baseServings: 2,
+        ingredients: [
+          { ref: "Chicken Breast", qtyAt2: 0.5, scale: true },
+          { ref: "Rice", qtyAt2: 1, scale: false },
+          { ref: "Tomatoes", qtyAt2: 0.5, scale: true },
+          { ref: "Cucumbers", qtyAt2: 0.5, scale: true }
+        ],
+        extras: []
+      },
+      {
+        id: "hummus", label: "Hummus plate", match: ["hummus", "\u05D7\u05D5\u05DE\u05D5\u05E1"], baseServings: 2,
+        ingredients: [
+          { ref: "Chickpeas", qtyAt2: 1, scale: false },
+          { ref: "Raw Tahini", qtyAt2: 1, scale: false },
+          { ref: "Lemons", qtyAt2: 0.5, scale: true },
+          { ref: "Garlic", qtyAt2: 0.5, scale: true }
+        ],
+        extras: [{ label: "Cumin (spice)", optional: true }]
+      },
+      {
+        id: "oatmeal", label: "Oatmeal breakfast", match: ["oatmeal", "porridge", "\u05E9\u05D9\u05D1\u05D5\u05DC\u05EA \u05E9\u05D5\u05E2\u05DC"], baseServings: 2,
+        ingredients: [
+          { ref: "Oats", qtyAt2: 1, scale: false },
+          { ref: "Bananas", qtyAt2: 0.5, scale: true },
+          { ref: "Milk 3%", qtyAt2: 1, scale: false }
+        ],
+        extras: []
+      },
+      {
+        id: "salad", label: "Israeli salad", match: ["salad", "\u05E1\u05DC\u05D8"], baseServings: 2,
+        ingredients: [
+          { ref: "Tomatoes", qtyAt2: 0.5, scale: true },
+          { ref: "Cucumbers", qtyAt2: 0.5, scale: true },
+          { ref: "Onions", qtyAt2: 0.25, scale: true },
+          { ref: "Lemons", qtyAt2: 0.25, scale: true },
+          { ref: "Extra Virgin Olive Oil", qtyAt2: 1, scale: false, optional: true }
+        ],
+        extras: []
+      }
+    ];
+
+    const GTB_BASICS = [
+      { ref: "Eggs 12-Pack", qty: 1 }, { ref: "Milk 3%", qty: 1 }, { ref: "Cottage Cheese 5%", qty: 1 },
+      { ref: "White / Bread Flour", qty: 1 }, { ref: "Rice", qty: 1 }, { ref: "Pasta", qty: 1 },
+      { ref: "Neutral Oil", qty: 1 }, { ref: "White Sugar", qty: 1 }, { ref: "Onions", qty: 1 },
+      { ref: "Potatoes", qty: 1 }, { ref: "Tomatoes", qty: 1 }
+    ];
+
+    const GTB_DINNER_TEMPLATES = [
+      [{ ref: "Chicken Breast", qty: 1 }, { ref: "Rice", qty: 1 }, { ref: "Tomatoes", qty: 1 }, { ref: "Onions", qty: 1 }],
+      [{ ref: "Ground Beef", qty: 1 }, { ref: "Pasta", qty: 1 }, { ref: "Crushed Tomatoes / Paste", qty: 1 }, { ref: "Onions", qty: 1 }],
+      [{ ref: "Chicken Thighs / Legs", qty: 1 }, { ref: "Potatoes", qty: 1 }, { ref: "Carrots", qty: 1 }],
+      [{ ref: "Lentils & Bulgur", qty: 1 }, { ref: "Carrots", qty: 1 }, { ref: "Onions", qty: 1 }, { ref: "Crushed Tomatoes / Paste", qty: 1 }],
+      [{ ref: "Chicken Pargiyot", qty: 1 }, { ref: "Sweet Potato", qty: 1 }, { ref: "Zucchini", qty: 1 }]
+    ];
+
+    const GTB_CHIPS = [
+      { label: "Shakshuka \u00B7 \u05E9\u05E7\u05E9\u05D5\u05E7\u05D4", text: "shakshuka for four" },
+      { label: "Pasta dinner \u00B7 \u05E4\u05E1\u05D8\u05D4", text: "pasta dinner for two" },
+      { label: "Basics restock \u00B7 \u05DE\u05DC\u05D0\u05D9 \u05D1\u05E1\u05D9\u05E1\u05D9", text: "restock the basics" },
+      { label: "3 dinners under \u20AA150", text: "3 dinners under 150" },
+      { label: "Blank draft", text: "" }
+    ];
+
+    function gtbFindItem(ref) {
+      const needle = String(ref || "").toLowerCase();
+      if (!needle) return null;
+      const items = appData.items || [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].name && items[i].name.toLowerCase().indexOf(needle) === 0) return items[i];
+      }
+      return null;
+    }
+
+    function gtbHebrewMatch(text, alias) {
+      return new RegExp("(?:^|[^\\p{L}\\p{N}])[והלבכמש]?" + alias + "(?![\\p{L}\\p{N}])", "u").test(text);
+    }
+
+    function gtbParseGoal(raw) {
+      const text = gtbNorm(raw);
+      const parsed = { raw: String(raw || ""), text: text, intent: "unclear", servings: null, budgetIls: null, dinners: null, recipe: null, basics: false };
+      if (!text || /[$€£]/.test(raw) || /\b(?:without|no|allergy|allergic|vegan|vegetarian|gluten.free)\b|בלי|ללא|אלרגי|טבעוני|צמחוני/u.test(text.replace(/no more than/g, ""))) return parsed;
+
+      let m = text.match(/(?:under|max(?:imum)?|up to|no more than)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/);
+      if (!m) m = text.match(/\u05E2\u05D3\s*-?\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/);
+      if (!m) m = text.match(/\u05DE\u05EA\u05D7\u05EA\s+\u05DC-?\s*(\d+)/);
+      if (m) parsed.budgetIls = Number(m[1].replace(/,/g, ""));
+
+      m = text.match(/\bfor\s+([a-z]+|\d+)\b/);
+      if (m) { const n = gtbNum(m[1]); if (n) parsed.servings = n; }
+      if (parsed.servings === null) {
+        m = text.match(/(?:^|\s)\u05DC-?(\d+)\b/);
+        if (m) parsed.servings = parseInt(m[1], 10);
+      }
+      if (parsed.servings === null) {
+        m = text.match(/\u05DC(\u05D0\u05D7\u05D3|\u05D0\u05D7\u05EA|\u05E9\u05E0\u05D9\u05D9\u05DD|\u05E9\u05EA\u05D9\u05D9\u05DD|\u05E9\u05DC\u05D5\u05E9\u05D4?|\u05D0\u05E8\u05D1\u05E2\u05D4?|\u05D7\u05DE\u05D9\u05E9\u05D4?|\u05E9\u05D9\u05E9\u05D4?|\u05E9\u05D1\u05E2\u05D4?|\u05E9\u05DE\u05D5\u05E0\u05D4|\u05EA\u05E9\u05E2\u05D4?|\u05E2\u05E9\u05E8\u05D4?)/);
+        if (m) parsed.servings = gtbNum(m[1]);
+      }
+
+      m = text.match(/\b([a-z]+|\d+)\s+dinners?\b/);
+      if (m) { const n = gtbNum(m[1]); if (n) parsed.dinners = n; }
+      if (parsed.dinners === null) {
+        m = text.match(/(\d+)\s*\u05D0\u05E8\u05D5\u05D7\u05D5\u05EA/);
+        if (m) parsed.dinners = parseInt(m[1], 10);
+      }
+      if (parsed.dinners === null) {
+        m = text.match(/(\u05D0\u05D7\u05EA|\u05D0\u05D7\u05D3|\u05E9\u05EA\u05D9\u05D9\u05DD|\u05E9\u05E0\u05D9\u05D9\u05DD|\u05E9\u05DC\u05D5\u05E9\u05D4?|\u05D0\u05E8\u05D1\u05E2\u05D4?|\u05D7\u05DE\u05D9\u05E9\u05D4?|\u05E9\u05D9\u05E9\u05D4?|\u05E9\u05D1\u05E2\u05D4?)\s+\u05D0\u05E8\u05D5\u05D7\u05D5\u05EA/);
+        if (m) parsed.dinners = gtbNum(m[1]);
+      }
+
+      if (parsed.dinners > GTB_DINNER_TEMPLATES.length || parsed.servings > 24) return parsed;
+      for (let i = 0; i < GTB_RECIPES.length; i++) {
+        const r = GTB_RECIPES[i];
+        if (r.id === "pasta" && !/pasta dinner|ארוחת פסטה|\bfor\b|\sל[-0-9]/u.test(text) && !parsed.servings) continue;
+        for (let k = 0; k < r.match.length; k++) {
+          const kw = r.match[k];
+          const isHe = /[\u05D0-\u05EA]/.test(kw);
+          if (isHe ? gtbHebrewMatch(text, kw) : new RegExp("\\b" + kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(text)) {
+            parsed.recipe = r;
+            break;
+          }
+        }
+        if (parsed.recipe) break;
+      }
+
+      if (/(basics|staples|restock)/.test(text) || gtbHebrewMatch(text, "בסיסי(?:ים)?") || gtbHebrewMatch(text, "\u05DE\u05DC\u05D0\u05D9")) {
+        parsed.basics = true;
+      }
+
+      if (parsed.dinners) parsed.intent = "budget";
+      else if (parsed.recipe) parsed.intent = "meal";
+      else if (parsed.basics) parsed.intent = "basics";
+      else parsed.intent = "custom";
+      return parsed;
+    }
+
+    function gtbDetectItems(raw) {
+      const segments = String(raw).split(/,(?!\d)|;|\+|\s+and\s+|(?<=[א-ת])\s+(?=ו[א-ת])/iu);
+      return segments.map(function (segment) {
+        const text = gtbNorm(segment).replace(/\s+(?:under|up to|max(?:imum)?|עד)\s+[\d,.]+.*$/u, "");
+        const m = text.match(/^(?:(\S+)\s+)?(.+)$/);
+        const n = m && gtbNum(m[1]);
+        const label = n ? m[2] : text;
+        if (!label || !Number.isFinite(n ?? 1) || n > 99) return null;
+        const options = [label, label.replace(/^[וה](?=[א-ת])/u, "")];
+        const alias = GTB_ITEM_ALIASES.find(function (entry) { return entry.aliases.some(function (a) { return options.includes(a); }); });
+        const items = appData.items || [];
+        const exact = items.find(function (item) { return options.includes(gtbNorm(item.name)); });
+        const offers = items.filter(function (item) { return (item.matches || []).some(function (offer) { return options.includes(gtbNorm(offer.product)); }); });
+        const ref = exact?.name || alias?.ref || (offers.length === 1 ? offers[0].name : null);
+        return { ref, label: ref ? label : segment.trim(), qty: n || 1 };
+      }).filter(Boolean);
+    }
+
+    function gtbBuildDraft(parsed) {
+      const rows = [];
+      if (parsed.intent === "unclear") return { parsed, rows };
+      const byRef = Object.create(null);
+      function addRow(ref, qty, optional) {
+        qty = Math.max(0, Math.ceil(qty));
+        if (qty <= 0) return;
+        if (byRef[ref]) {
+          byRef[ref].qty += qty;
+          if (byRef[ref].optional && !optional) byRef[ref].optional = false;
+          if (!optional) byRef[ref].include = true;
+          return;
+        }
+        const item = gtbFindItem(ref);
+        const row = {
+          id: "g" + rows.length,
+          kind: item ? "catalog" : "custom",
+          ref: ref,
+          itemName: item ? item.name : null,
+          rawLabel: item ? null : ref,
+          customName: item ? null : ref,
+          customPrice: null,
+          qty: qty,
+          suggestedQty: qty,
+          existingBasketQty: item ? Number(state.basket[item.name] || 0) : 0,
+          include: !!item && !optional,
+          optional: !!optional,
+          pickerOpen: false
+        };
+        byRef[ref] = row;
+        rows.push(row);
+      }
+
+      if (parsed.recipe) {
+        const r = parsed.recipe;
+        const servings = parsed.servings || r.baseServings;
+        const factor = servings / r.baseServings;
+        for (let i = 0; i < r.ingredients.length; i++) {
+          const ing = r.ingredients[i];
+          addRow(ing.ref, ing.scale ? ing.qtyAt2 * factor : ing.qtyAt2, ing.optional);
+          if (ing.need && byRef[ing.ref]) byRef[ing.ref].need = Math.ceil(ing.need[0] * factor) + " " + ing.need[1];
+        }
+        for (let i = 0; i < (r.extras || []).length; i++) {
+          addRow(r.extras[i].label, 1, r.extras[i].optional);
+        }
+      }
+
+      if (parsed.basics) {
+        for (let i = 0; i < GTB_BASICS.length; i++) addRow(GTB_BASICS[i].ref, GTB_BASICS[i].qty, false);
+      }
+
+      if (parsed.dinners) {
+        const n = Math.min(parsed.dinners, GTB_DINNER_TEMPLATES.length);
+        for (let d = 0; d < n; d++) {
+          for (let i = 0; i < GTB_DINNER_TEMPLATES[d].length; i++) {
+            addRow(GTB_DINNER_TEMPLATES[d][i].ref, GTB_DINNER_TEMPLATES[d][i].qty, false);
+          }
+        }
+      }
+
+      if (parsed.intent === "custom") {
+        const direct = gtbDetectItems(parsed.raw);
+        if (direct.some(function (row) { return row.ref; }) || direct.length > 1) {
+          for (const entry of direct) addRow(entry.ref || entry.label, entry.qty, false);
+        }
+      }
+
+      if (!rows.length && parsed.intent === "custom" && parsed.budgetIls === null) parsed.intent = "unclear";
+      return { parsed: parsed, rows: rows };
+    }
+
+    function gtbSnapshotDate() {
+      const raw = String(appData.updated_at || "");
+      const m = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return new Date();
+    }
+
+    function gtbStaleInfo(match) {
+      const pu = match.price_updated;
+      if (!pu) return { stale: true, date: null };
+      const d = new Date(String(pu).slice(0, 10) + "T00:00:00");
+      if (isNaN(d.getTime())) return { stale: true, date: null };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const cutoff = new Date(Math.max(today.getTime(), gtbSnapshotDate().getTime()));
+      cutoff.setDate(cutoff.getDate() - GTB_STALE_DAYS);
+      return { stale: d < cutoff, date: String(pu).slice(0, 10) };
+    }
+
+    function gtbPriceRow(row, storeLabel) {
+      row.match = null;
+      row.priceStatus = "unknown";
+      row.isStale = false;
+      row.staleDate = null;
+      row.lineCost = null;
+      row.promoApplied = false;
+      row.nudge = null;
+      if (row.kind === "custom") {
+        const p = Number(row.customPrice);
+        if (p > 0) {
+          row.priceStatus = "manual";
+          row.lineCost = p * row.qty;
+        }
+        return row;
+      }
+      const item = (appData.items || []).find(function (it) { return it.name === row.itemName; });
+      if (!item) return row;
+      const storeMatches = (item.matches || []).filter(function (mm) { return mm.store === storeLabel; });
+      if (!storeMatches.length || !(Number(storeMatches[0].price) > 0)) return row;
+      const best = storeMatches[0];
+      row.match = best;
+      const stale = gtbStaleInfo(best);
+      row.isStale = stale.stale;
+      row.staleDate = stale.date;
+      row.priceStatus = stale.stale ? "stale" : "ok";
+      const cost = estimatePurchase(best, row.qty);
+      row.promoApplied = cost.applied;
+      row.lineCost = cost.total;
+      if (cost.open && row.qty < cost.minQty) row.nudge = { minQty: cost.minQty, desc: best.promo.desc };
+      return row;
+    }
+
+    function gtbActiveStores() {
+      return (appData.stores || []).filter(function (s) {
+        return (appData.items || []).some(function (it) {
+          return (it.matches || []).some(function (m) { return m.store === s.label; });
+        });
+      });
+    }
+
+    function gtbPriceDraft(draft, storeLabel) {
+      let total = 0, unknown = 0, stale = 0, included = 0;
+      for (let i = 0; i < draft.rows.length; i++) {
+        const row = draft.rows[i];
+        if (!row.include) {
+          row.match = null; row.lineCost = null; row.priceStatus = "excluded"; row.nudge = null; row.promoApplied = false;
+          continue;
+        }
+        included++;
+        gtbPriceRow(row, storeLabel);
+        if (row.lineCost === null) unknown++;
+        else total += row.lineCost;
+        if (row.isStale) stale++;
+      }
+      return { total: total, unknown: unknown, stale: stale, included: included };
+    }
+
+    function gtbDraftStoreSummaries(draft) {
+      return gtbActiveStores().map(function (store) {
+        const copy = { rows: draft.rows.map(function (row) { return { ...row }; }) };
+        return { store, ...gtbPriceDraft(copy, store.label) };
+      }).sort(function (a, b) { return (a.unknown - b.unknown) || (a.total - b.total); });
+    }
+
+    function gtbBudgetStatus(summary, budgetIls) {
+      if (!summary.included || budgetIls === null) return null;
+      if (summary.unknown > 0) {
+        return { kind: "partial", known: summary.total, unknown: summary.unknown, budget: budgetIls };
+      }
+      if (summary.total > budgetIls + 0.005) {
+        return { kind: "over", total: summary.total, over: summary.total - budgetIls, budget: budgetIls };
+      }
+      return { kind: "under", total: summary.total, headroom: Math.max(0, budgetIls - summary.total), budget: budgetIls };
+    }
+
+    /* ---------- Goal sheet UI state ---------- */
+    let gtbNextId = 0;
+    let goalState = { draft: null, selectedStore: null, guidance: null };
+
+    function gtbRenderChips() {
+      const wrap = document.getElementById("goalChips");
+      let html = "";
+      for (let i = 0; i < GTB_CHIPS.length; i++) {
+        html += '<button type="button" class="chip" data-gtb-chip="' + i + '">' + esc(GTB_CHIPS[i].label) + "</button>";
+      }
+      wrap.innerHTML = html;
+    }
+
+    function gtbOpenSheet() {
+      document.getElementById("goalBackdrop").classList.add("open");
+      gtbRenderChips();
+      gtbRenderBody();
+      document.getElementById("closeGoalBtn").focus();
+    }
+
+    function gtbCloseSheet() {
+      document.getElementById("goalBackdrop").classList.remove("open");
+      document.getElementById("goalInput").value = "";
+      goalState = { draft: null, selectedStore: null, guidance: null };
+      document.getElementById("goalEntryBtn").focus();
+    }
+
+    function gtbBuildFromInput(text) {
+      const parsed = gtbParseGoal(text);
+      if (parsed.intent === "unclear") {
+        goalState.draft = null;
+        goalState.guidance = "unclear";
+        gtbRenderBody();
+        return;
+      }
+      goalState.guidance = null;
+      const draft = gtbBuildDraft(parsed);
+      if (!draft.rows.length && parsed.budgetIls === null) {
+        goalState.draft = null;
+        goalState.guidance = "unclear";
+        gtbRenderBody();
+        return;
+      }
+      goalState.draft = draft;
+      const validLabels = gtbActiveStores().map(function (s) { return s.label; });
+      if (validLabels.includes(goalState.selectedStore)) {
+        // Keep the shopper's draft store when they rebuild.
+      } else if (state.selectedStore && validLabels.indexOf(state.selectedStore) !== -1) {
+        goalState.selectedStore = state.selectedStore;
+      } else {
+        const sums = gtbDraftStoreSummaries(draft);
+        goalState.selectedStore = sums.length ? sums[0].store.label : (validLabels[0] || null);
+      }
+      gtbRenderBody();
+    }
+
+    function gtbSummaryLine(draft) {
+      const p = draft.parsed;
+      const parts = [];
+      if (p.recipe) parts.push("Meal: " + p.recipe.label);
+      if (p.dinners) parts.push("Dinner starter · " + p.dinners + " meal ideas: " + ["chicken and rice", "beef pasta", "roast chicken and vegetables", "lentil stew", "chicken and sweet potato"].slice(0, p.dinners).join(", "));
+      if (p.dinners && p.servings) parts.push("Adjust starter quantities for your group");
+      if (p.basics) parts.push("Basics restock");
+      if (p.servings && !p.dinners) parts.push(p.servings + " servings");
+      if (p.budgetIls !== null) parts.push("Budget: \u20AA" + p.budgetIls);
+      if (!parts.length) parts.push("Custom draft");
+      return parts.join(" \u00B7 ");
+    }
+
+    function gtbRenderBody() {
+      const body = document.getElementById("goalBody");
+      const confirmBtn = document.getElementById("goalConfirmBtn");
+      confirmBtn.disabled = true;
+
+      if (goalState.guidance === "unclear") {
+        body.innerHTML =
+          '<div class="goal-guidance">' +
+            "I couldn't match that goal to the catalog yet. Try a dish name (like <strong>shakshuka</strong> or <strong>\u05E9\u05E7\u05E9\u05D5\u05E7\u05D4</strong>), " +
+            "a budget (like <strong>3 dinners under \u20AA150</strong> or <strong>\u05E2\u05D3 150</strong>), " +
+            "or <strong>restock the basics</strong>. You can also start a blank draft and add items yourself." +
+          "</div>";
+        confirmBtn.textContent = "Add to Basket";
+        return;
+      }
+
+      const draft = goalState.draft;
+      if (!draft) {
+        body.innerHTML =
+          '<div class="goal-guidance">' +
+            "Type a goal above or tap a starter. Nothing is added to your Basket until you review the draft and tap <strong>Add to Basket</strong>." +
+          "</div>";
+        confirmBtn.textContent = "Add to Basket";
+        return;
+      }
+
+      const storeLabel = goalState.selectedStore;
+      const summary = gtbPriceDraft(draft, storeLabel);
+      const budget = gtbBudgetStatus(summary, draft.parsed.budgetIls);
+
+      let html = '<div class="goal-summary">' + esc(gtbSummaryLine(draft)) + "</div>";
+
+      const storeSums = gtbDraftStoreSummaries(draft);
+      html += '<div class="goal-store-tabs" role="group" aria-label="Store for draft estimate">';
+      for (let i = 0; i < storeSums.length; i++) {
+        const s = storeSums[i];
+        const tag = s.store.tier === "neighborhood" ? "Walk" : "Drive";
+        const active = s.store.label === storeLabel ? "active" : "";
+        const totalTxt = s.unknown > 0 ? "\u20AA" + s.total.toFixed(2) + "+" : "\u20AA" + s.total.toFixed(2);
+        html +=
+          '<button type="button" class="store-tab ' + active + '" aria-pressed="' + Boolean(active) + '" data-gtb-store="' + esc(s.store.label) + '">' +
+            '<div class="store-tab-name">' + tag + ": " + esc(s.store.short_name) + "</div>" +
+            '<div class="store-tab-total num">' + totalTxt + "</div>" +
+          "</button>";
+      }
+      html += "</div>";
+
+      if (summary.stale) {
+        html += '<div class="price-unit">Shelf prices may have changed. Store totals cover this draft only.</div>';
+      }
+      if (budget) {
+        if (budget.kind === "under") {
+          html +=
+            '<div class="budget-meter under"><div>' + (summary.stale ? 'Snapshot estimate within budget: ' : 'Within budget: ') + '<span class="num">₪' + budget.total.toFixed(2) + '</span> of ₪' + budget.budget + ' (' + budget.headroom.toFixed(2) + ' left)</div></div>';
+        } else if (budget.kind === "over") {
+          let hint = "";
+          const fits = storeSums.filter(function (s) {
+            return s.unknown === 0 && s.store.label !== storeLabel && s.total <= budget.budget + 0.005;
+          });
+          if (fits.length) {
+            hint = '<div class="budget-hint">Snapshot estimate fits at ' + esc(fits[0].store.short_name) + ': <span class="num">\u20AA' + fits[0].total.toFixed(2) + "</span></div>";
+          }
+          html +=
+            '<div class="budget-meter over"><div>Over budget by <span class="num">\u20AA' + budget.over.toFixed(2) + "</span> " +
+            '(<span class="num">\u20AA' + budget.total.toFixed(2) + "</span> vs \u20AA" + budget.budget + "). Trim quantities or remove lines below.</div>" + hint + "</div>";
+        } else {
+          html +=
+            '<div class="budget-meter partial"><div>Partial estimate - <span class="num">\u20AA' + budget.known.toFixed(2) + "</span> known " +
+            "(+" + budget.unknown + " unpriced). " + (budget.known > budget.budget
+              ? "Priced items alone exceed your cap by ₪" + (budget.known - budget.budget).toFixed(2) + "."
+              : "Final cost may exceed your ₪" + budget.budget + " cap.") + "</div></div>";
+        }
+      } else if (summary.unknown > 0) {
+        html +=
+          '<div class="budget-meter partial"><div>Partial estimate - <span class="num">\u20AA' + summary.total.toFixed(2) + "</span> known " +
+          "(+" + summary.unknown + " unpriced).</div></div>";
+      }
+
+      html += '<div class="basket-list">';
+      for (let i = 0; i < draft.rows.length; i++) {
+        html += gtbRenderRow(draft.rows[i]);
+      }
+      html += "</div>";
+
+      html +=
+        '<div class="goal-add-box">' +
+          '<div class="goal-add-title">Add another item</div>' +
+          '<div class="goal-add-row">' +
+            '<select id="gtbAddSelect" class="gtb-picker" aria-label="Catalog item to add">' + gtbCatalogOptions("") + "</select>" +
+            '<button type="button" class="goal-add-btn" data-gtb-addcat>Add</button>' +
+          "</div>" +
+          '<div class="goal-add-row">' +
+            '<input id="gtbAddCustomName" class="custom-name-input" type="text" dir="auto" maxlength="100" aria-label="Custom item name" placeholder="Other item (not tracked)..." />' +
+            '<input id="gtbAddCustomPrice" class="custom-price-input num" type="number" step="0.01" min="0.01" aria-label="Estimated custom item price" placeholder="\u20AA Est." />' +
+            '<button type="button" class="goal-add-btn" data-gtb-addcustom>Add</button>' +
+          "</div>" +
+        "</div>";
+
+      const storeScroll = body.querySelector?.(".goal-store-tabs")?.scrollLeft;
+      const active = document.activeElement;
+      const focusAttributes = active && [...active.attributes].filter(function (attr) { return attr.name.startsWith("data-"); });
+      body.innerHTML = html;
+      const strip = body.querySelector?.(".goal-store-tabs");
+      if (strip) {
+        if (storeScroll !== undefined) strip.scrollLeft = storeScroll;
+        const selected = strip.querySelector(".store-tab.active");
+        if (selected) strip.scrollLeft = Math.max(selected.offsetLeft - strip.offsetLeft - strip.clientWidth + selected.offsetWidth, Math.min(strip.scrollLeft, selected.offsetLeft - strip.offsetLeft));
+      }
+      if (focusAttributes?.length) {
+        const replacement = [...body.querySelectorAll("button,select,input")].find(function (el) {
+          return focusAttributes.every(function (attr) { return el.getAttribute(attr.name) === attr.value; });
+        });
+        replacement?.focus({ preventScroll: true });
+      }
+
+      const includedCount = draft.rows.filter(function (r) { return r.include; }).length;
+      confirmBtn.disabled = includedCount === 0;
+      confirmBtn.textContent = includedCount > 0
+        ? "Add " + includedCount + " item" + (includedCount > 1 ? "s" : "") + " to Basket"
+        : "Add to Basket";
+    }
+
+    function gtbCatalogOptions(selectedName) {
+      let html = '<option value="">Pick a catalog item...</option>';
+      const items = appData.items || [];
+      for (let i = 0; i < items.length; i++) {
+        const sel = items[i].name === selectedName ? " selected" : "";
+        html += '<option value="' + esc(items[i].name) + '"' + sel + ">" + esc(items[i].name) + "</option>";
+      }
+      return html;
+    }
+
+    function gtbPurchaseUnit(match, itemName) {
+      if (itemName.startsWith("Eggs 12-Pack")) {
+        const count = match.product.match(/(?:^|[^0-9])(12|18|30|10)(?![0-9])/);
+        return count ? "pack of " + count[1] : "catalog unit";
+      }
+      if (Number(match.price) === Number(match.unit_price) && match.unit === 'ק"ג') return "kg";
+      if (Number(match.price) === Number(match.unit_price) && match.unit === "ליטר") return "liter";
+      return "catalog unit";
+    }
+
+    function gtbRenderRow(row) {
+      const excluded = !row.include;
+      let inner = "";
+      let badges = "";
+      let actions = "";
+
+      if (row.kind === "catalog") {
+        const inBasket = Number(state.basket[row.itemName] || 0);
+        badges += '<span class="gtb-badge matched">Matched</span>';
+        if (inBasket > 0) badges += '<span class="gtb-badge inbasket">In Basket: ' + inBasket + (excluded ? "" : " · Add " + row.qty) + "</span>";
+        if (row.priceStatus === "unknown") {
+          badges += '<span class="gtb-badge unknown">Price unknown here</span>';
+        } else if (row.isStale) {
+          badges += row.staleDate
+            ? '<span class="gtb-badge stale">Price may be outdated \u00B7 ' + esc(row.staleDate) + "</span>"
+            : '<span class="gtb-badge nodate">Price date unavailable</span>';
+        }
+        const productLine = row.match
+          ? '<div class="basket-item-he" dir="rtl">' + esc(row.match.product) + '</div><div class="price-unit">₪' + Number(row.match.price).toFixed(2) + ' per ' + gtbPurchaseUnit(row.match, row.itemName) + '</div>'
+          : excluded ? "" : '<div>Not priced at this store - pick another store or edit</div>';
+        if (row.promoApplied && row.match && row.match.promo) {
+          badges += '<span class="gtb-badge matched">Deal applied: ' + '<bdi dir="auto">' + esc(row.match.promo.desc) + '</bdi></span>';
+        }
+        actions =
+          '<div class="gtb-row-actions">' +
+            '<button type="button" class="gtb-link-btn" data-gtb-pick="' + row.id + '">' + (row.pickerOpen ? "Close picker" : "Change item") + "</button>" +
+            '<button type="button" class="gtb-link-btn" data-gtb-remove="' + row.id + '">Remove</button>' +
+          "</div>";
+        if (row.pickerOpen) {
+          actions += '<select class="gtb-picker" aria-label="Choose catalog item" data-gtb-pickselect="' + row.id + '">' + gtbCatalogOptions(row.itemName) + "</select>";
+        }
+        let promoNotice = "";
+        if (row.nudge) {
+          promoNotice =
+            '<button type="button" class="nudge-pill" data-gtb-nudge="' + row.id + '">' +
+              "<span>Add " + Math.ceil(row.nudge.minQty - row.qty) + " more for: " + esc(row.nudge.desc) + "</span>" +
+            "</button>";
+        }
+        inner =
+          '<div class="gtb-row-main">' +
+            '<div class="basket-item-meta">' +
+              '<div class="basket-item-title">' + esc(row.itemName.replace(/^Eggs 12-Pack /, 'Eggs ')) + "</div>" +
+              (row.need ? '<div class="price-unit">Recipe needs about ' + esc(row.need) + "</div>" : "") +
+              productLine +
+              '<div class="gtb-badges">' + badges + "</div>" +
+            "</div>" +
+            '<div class="stepper">' +
+              '<button type="button" class="stepper-btn" aria-label="Decrease quantity" data-gtb-qty="-1" data-row="' + row.id + '">-</button>' +
+              '<span class="stepper-qty num">' + row.qty + "</span>" +
+              '<button type="button" class="stepper-btn add-primary" aria-label="Increase quantity" data-gtb-qty="1" data-row="' + row.id + '">+</button>' +
+            "</div>" +
+            '<div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">' +
+              (row.lineCost !== null ? "\u20AA" + row.lineCost.toFixed(2) : "-") +
+            "</div>" +
+          "</div>" +
+          promoNotice + actions;
+      } else {
+        badges += '<span class="gtb-badge untracked">Not in catalog</span>';
+        if (row.priceStatus === "manual") {
+          badges += '<span class="gtb-badge matched">Manual price</span>';
+        } else {
+          badges += '<span class="gtb-badge unknown">Price unknown</span>';
+        }
+        actions =
+          '<div class="gtb-row-actions">' +
+            '<input type="number" class="gtb-price-input num" step="0.01" min="0.01" aria-label="Estimated price per purchase unit" placeholder="\u20AA Est." value="' +
+              (row.customPrice ? esc(String(row.customPrice)) : "") + '" data-gtb-customprice="' + row.id + '" />' +
+            '<button type="button" class="gtb-link-btn" data-gtb-pick="' + row.id + '">' + (row.pickerOpen ? "Close picker" : "Choose catalog match") + "</button>" +
+            '<button type="button" class="gtb-link-btn" data-gtb-remove="' + row.id + '">Remove</button>' +
+          "</div>";
+        if (row.pickerOpen) {
+          actions += '<select class="gtb-picker" aria-label="Choose catalog item" data-gtb-pickselect="' + row.id + '">' + gtbCatalogOptions("") + "</select>";
+        }
+        inner =
+          '<div class="gtb-row-main">' +
+            '<div class="basket-item-meta">' +
+              '<div class="basket-item-title">' + esc(row.customName || row.rawLabel || "Item") + "</div>" +
+              '<div class="gtb-badges">' + badges + "</div>" +
+            "</div>" +
+            '<div class="stepper">' +
+              '<button type="button" class="stepper-btn" aria-label="Decrease quantity" data-gtb-qty="-1" data-row="' + row.id + '">-</button>' +
+              '<span class="stepper-qty num">' + row.qty + "</span>" +
+              '<button type="button" class="stepper-btn add-primary" aria-label="Increase quantity" data-gtb-qty="1" data-row="' + row.id + '">+</button>' +
+            "</div>" +
+            '<div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">' +
+              (row.lineCost !== null ? "\u20AA" + row.lineCost.toFixed(2) : "-") +
+            "</div>" +
+          "</div>" +
+          actions;
+      }
+
+      const includeLabel = excluded ? (row.kind === "custom" ? "Include as custom item" : "Include") : "Included";
+      return (
+        '<div class="gtb-row' + (excluded ? " excluded" : "") + '">' +
+          inner +
+          '<div class="gtb-row-actions">' +
+            '<button type="button" class="gtb-include-btn' + (excluded ? "" : " on") + '" aria-pressed="' + row.include + '" data-gtb-include="' + row.id + '">' + includeLabel + "</button>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    function gtbConfirmDraft() {
+      const draft = goalState.draft;
+      if (!draft || !draft.rows.some(function (row) { return row.include; })) return;
+      const selectedStore = goalState.selectedStore;
+      for (let i = 0; i < draft.rows.length; i++) {
+        const row = draft.rows[i];
+        if (!row.include) continue;
+        if (row.kind === "catalog" && row.itemName && row.qty > 0) {
+          state.basket[row.itemName] = Number(state.basket[row.itemName] || 0) + row.qty;
+          delete state.checkedIds["staple:" + row.itemName];
+        } else if (row.kind === "custom") {
+          const name = String(row.customName || row.rawLabel || "").trim();
+          if (!name) continue;
+          state.customItems.push({
+            id: "c_" + Date.now() + "_" + i,
+            name: name,
+            price: row.customPrice,
+            qty: Math.max(1, Math.round(row.qty))
+          });
+        }
+      }
+      saveState();
+      updateBasketBadge();
+      renderCards();
+      goalState.draft = null;
+      goalState.guidance = null;
+      document.getElementById("goalInput").value = "";
+      gtbCloseSheet();
+      state.selectedStore = selectedStore;
+      state.basketMode = "plan";
+      document.getElementById("modePlanBtn").classList.add("active");
+      document.getElementById("modeAisleBtn").classList.remove("active");
+      document.getElementById("drawerBackdrop").classList.add("open");
+      renderBasketDrawer();
+      document.getElementById("closeDrawerBtn").focus();
+    }
+
+    function gtbInit() {
+      document.getElementById("goalEntryBtn").addEventListener("click", gtbOpenSheet);
+      document.getElementById("closeGoalBtn").addEventListener("click", gtbCloseSheet);
+      document.getElementById("goalCancelBtn").addEventListener("click", gtbCloseSheet);
+      document.getElementById("goalBackdrop").addEventListener("click", function (e) {
+        if (e.target.id === "goalBackdrop") gtbCloseSheet();
+      });
+      document.getElementById("goalBackdrop").addEventListener("keydown", function (e) {
+        if (e.key === "Escape") gtbCloseSheet();
+        if (e.key !== "Tab") return;
+        const controls = [...this.querySelectorAll("button:not(:disabled), input, select")];
+        if (e.shiftKey && document.activeElement === controls[0]) {
+          e.preventDefault(); controls.at(-1).focus();
+        } else if (!e.shiftKey && document.activeElement === controls.at(-1)) {
+          e.preventDefault(); controls[0].focus();
+        }
+      });
+      document.getElementById("goalForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        gtbBuildFromInput(document.getElementById("goalInput").value);
+      });
+      document.getElementById("goalChips").addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-gtb-chip]");
+        if (!btn) return;
+        const chip = GTB_CHIPS[Number(btn.getAttribute("data-gtb-chip"))];
+        document.getElementById("goalInput").value = chip.text;
+        if (!chip.text) {
+          goalState.draft = { parsed: { raw: "", text: "", intent: "custom", servings: null, budgetIls: null, dinners: null, recipe: null, basics: false }, rows: [] };
+          goalState.guidance = null;
+          const validLabels = gtbActiveStores().map(function (s) { return s.label; });
+          goalState.selectedStore = state.selectedStore && validLabels.indexOf(state.selectedStore) !== -1 ? state.selectedStore : (validLabels[0] || null);
+          gtbRenderBody();
+          return;
+        }
+        gtbBuildFromInput(chip.text);
+      });
+      document.getElementById("goalConfirmBtn").addEventListener("click", gtbConfirmDraft);
+
+      const goalBody = document.getElementById("goalBody");
+      goalBody.addEventListener("click", function (e) {
+        const draft = goalState.draft;
+        const storeBtn = e.target.closest("[data-gtb-store]");
+        if (storeBtn) {
+          goalState.selectedStore = storeBtn.getAttribute("data-gtb-store");
+          gtbRenderBody();
+          return;
+        }
+        if (!draft) return;
+        const qtyBtn = e.target.closest("[data-gtb-qty]");
+        if (qtyBtn) {
+          const row = draft.rows.find(function (r) { return r.id === qtyBtn.getAttribute("data-row"); });
+          if (row) {
+            row.qty = Math.max(1, row.qty + Number(qtyBtn.getAttribute("data-gtb-qty")));
+            gtbRenderBody();
+          }
+          return;
+        }
+        const nudgeBtn = e.target.closest("[data-gtb-nudge]");
+        if (nudgeBtn) {
+          const row = draft.rows.find(function (r) { return r.id === nudgeBtn.getAttribute("data-gtb-nudge"); });
+          if (row && row.nudge) {
+            row.qty = Math.ceil(row.nudge.minQty);
+            gtbRenderBody();
+          }
+          return;
+        }
+        const remBtn = e.target.closest("[data-gtb-remove]");
+        if (remBtn) {
+          draft.rows = draft.rows.filter(function (r) { return r.id !== remBtn.getAttribute("data-gtb-remove"); });
+          gtbRenderBody();
+          return;
+        }
+        const incBtn = e.target.closest("[data-gtb-include]");
+        if (incBtn) {
+          const row = draft.rows.find(function (r) { return r.id === incBtn.getAttribute("data-gtb-include"); });
+          if (row) {
+            row.include = !row.include;
+            gtbRenderBody();
+          }
+          return;
+        }
+        const pickBtn = e.target.closest("[data-gtb-pick]");
+        if (pickBtn) {
+          const row = draft.rows.find(function (r) { return r.id === pickBtn.getAttribute("data-gtb-pick"); });
+          if (row) {
+            row.pickerOpen = !row.pickerOpen;
+            gtbRenderBody();
+          }
+          return;
+        }
+        if (e.target.closest("[data-gtb-addcat]")) {
+          const sel = document.getElementById("gtbAddSelect");
+          const name = sel ? sel.value : "";
+          if (!name) return;
+          const existing = draft.rows.find(function (r) { return r.itemName === name; });
+          if (existing) {
+            existing.qty += 1;
+            existing.include = true;
+          } else {
+            draft.rows.push({
+              id: "added" + (++gtbNextId), kind: "catalog", ref: name, itemName: name, rawLabel: null,
+              customName: null, customPrice: null, qty: 1, suggestedQty: 1,
+              existingBasketQty: Number(state.basket[name] || 0), include: true, optional: false, pickerOpen: false
+            });
+          }
+          gtbRenderBody();
+          return;
+        }
+        if (e.target.closest("[data-gtb-addcustom]")) {
+          const nameEl = document.getElementById("gtbAddCustomName");
+          const priceEl = document.getElementById("gtbAddCustomPrice");
+          const name = nameEl ? nameEl.value.trim() : "";
+          if (!name) return;
+          const price = priceEl ? parseFloat(priceEl.value) || 0 : 0;
+          draft.rows.push({
+            id: "added" + (++gtbNextId), kind: "custom", ref: name, itemName: null, rawLabel: name,
+            customName: name, customPrice: price > 0 ? price : null, qty: 1, suggestedQty: 1,
+            existingBasketQty: 0, include: true, optional: false, pickerOpen: false
+          });
+          gtbRenderBody();
+        }
+      });
+      goalBody.addEventListener("input", function (e) {
+        const row = goalState.draft?.rows.find(function (row) { return row.id === e.target.dataset.gtbCustomprice; });
+        if (!row) return;
+        const price = Number(e.target.value);
+        row.customPrice = Number.isFinite(price) && price > 0 ? price : null;
+      });
+      goalBody.addEventListener("change", function (e) {
+        const draft = goalState.draft;
+        if (!draft) return;
+        const pickSel = e.target.closest("[data-gtb-pickselect]");
+        if (pickSel) {
+          const row = draft.rows.find(function (r) { return r.id === pickSel.getAttribute("data-gtb-pickselect"); });
+          const name = pickSel.value;
+          if (row && name) {
+            const item = (appData.items || []).find(function (it) { return it.name === name; });
+            if (item) {
+              const duplicate = draft.rows.find(function (other) { return other !== row && other.itemName === name; });
+              if (duplicate) {
+                if (row.include) duplicate.qty = (duplicate.include ? duplicate.qty : 0) + row.qty;
+                duplicate.include = duplicate.include || row.include;
+                draft.rows = draft.rows.filter(function (other) { return other !== row; });
+                gtbRenderBody();
+                return;
+              }
+              row.need = null;
+              row.kind = "catalog";
+              row.ref = name;
+              row.itemName = name;
+              row.rawLabel = null;
+              row.customName = null;
+              row.customPrice = null;
+              row.existingBasketQty = Number(state.basket[name] || 0);
+              row.pickerOpen = false;
+            }
+          }
+          gtbRenderBody();
+          return;
+        }
+        if (e.target.matches("[data-gtb-customprice]")) {
+          const input = e.target;
+          setTimeout(function () { if (input.isConnected && document.getElementById("goalBackdrop").classList.contains("open")) gtbRenderBody(); }, 175);
+        }
+      });
+    }
+
+    gtbInit();
     updateBasketBadge();
     loadPrices(false);
   </script>
