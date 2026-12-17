@@ -4,7 +4,26 @@ const path = require("node:path");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
-const appData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data.json"), "utf8"));
+const catalogSource = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data.json"), "utf8"));
+const dNow = new Date().toISOString();
+const makeOffer = (store, product, sale_mode, price) => ({
+  store, product, sale_mode, price, unit_price: price, effective_unit_price: price,
+  unit: 'ק"ג', price_updated: dNow.slice(0, 10), promo: null
+});
+const appData = {
+  updated_at: dNow,
+  stores: [{label: "Loose and packs", short_name: "Both", tier: "neighborhood"}, {label: "Packs only", short_name: "Packs", tier: "big_box"}],
+  items: catalogSource.items.map(({name, category}) => {
+    const weight = /^(Tomatoes|Onions|Chicken|Ground Beef|Potatoes|Carrots|Cucumbers|Bananas|Lemons|Sweet Potato|Zucchini)/.test(name);
+    const primary = makeOffer("Loose and packs", name, weight ? "weight" : "count", 10);
+    const packed = makeOffer("Packs only", name + " fixed pack", "count", 6);
+    const matches = [primary, packed];
+    if (/^Onions/.test(name)) matches.pop();
+    if (/^White \/ Bread Flour/.test(name)) primary.promo = { promo_unit_price: 8, min_qty: 2, desc: "2 bags for 16" };
+    if (/^Tomatoes/.test(name)) primary.promo = { promo_unit_price: 4, min_qty: 1, desc: "Unverified loose offer" };
+    return { name, category, matches };
+  })
+};
 
 function makeEl() {
   return {
@@ -57,7 +76,7 @@ function findRow(draft, refPrefix) {
 let d = vm.runInContext(`gtbBuildDraft(gtbParseGoal("shakshuka for four"))`, sandbox);
 check("shakshuka: recipe matched", d.parsed.recipe && d.parsed.recipe.id === "shakshuka");
 check("shakshuka: servings 4", d.parsed.servings === 4, d.parsed.servings);
-check("shakshuka: tomatoes qty 1", findRow(d, "Tomatoes").qty === 1, findRow(d, "Tomatoes").qty);
+check("shakshuka: 750 g tomatoes", findRow(d, "Tomatoes").mode === "weight" && findRow(d, "Tomatoes").qty === 750, findRow(d, "Tomatoes").qty);
 check("shakshuka: eggs qty 1", findRow(d, "Eggs").qty === 1, findRow(d, "Eggs").qty);
 check("shakshuka: eggs matched to catalog", findRow(d, "Eggs").kind === "catalog");
 check("shakshuka: spices untracked + excluded by default", (() => {
@@ -73,13 +92,13 @@ check("shakshuka: oil optional excluded", (() => {
 d = vm.runInContext(`gtbBuildDraft(gtbParseGoal("\\u05E9\\u05E7\\u05E9\\u05D5\\u05E7\\u05D4 \\u05DC\\u05D0\\u05E8\\u05D1\\u05E2\\u05D4"))`, sandbox);
 check("hebrew shakshuka: recipe matched", d.parsed.recipe && d.parsed.recipe.id === "shakshuka");
 check("hebrew shakshuka: servings 4", d.parsed.servings === 4, d.parsed.servings);
-check("hebrew shakshuka: tomatoes qty 1", findRow(d, "Tomatoes").qty === 1);
+check("hebrew shakshuka: 750 g tomatoes", findRow(d, "Tomatoes").mode === "weight" && findRow(d, "Tomatoes").qty === 750);
 
 // ---------- 3. Budget dinner goal (EN) ----------
 d = vm.runInContext(`gtbBuildDraft(gtbParseGoal("three dinners under 150"))`, sandbox);
 check("dinners: count 3", d.parsed.dinners === 3, d.parsed.dinners);
 check("dinners: budget 150", d.parsed.budgetIls === 150);
-check("dinners: onions merged to 2", findRow(d, "Onions").qty === 2, findRow(d, "Onions").qty);
+check("dinners: onions merged to 2 kg", findRow(d, "Onions").mode === "weight" && findRow(d, "Onions").qty === 2000, findRow(d, "Onions").qty);
 check("dinners: has chicken + beef + thighs", !!(findRow(d, "Chicken Breast") && findRow(d, "Ground Beef") && findRow(d, "Chicken Thighs")));
 
 // ---------- 4. Budget dinner goal (HE) ----------
@@ -89,7 +108,7 @@ check("hebrew dinners: budget 150", d.parsed.budgetIls === 150);
 
 // ---------- 5. Direct items with quantities ----------
 d = vm.runInContext(`gtbBuildDraft(gtbParseGoal("2 tomatoes and eggs"))`, sandbox);
-check("direct: tomatoes qty 2", findRow(d, "Tomatoes").qty === 2, findRow(d, "Tomatoes").qty);
+check("direct: tomatoes qty 2", findRow(d, "Tomatoes").mode === "count" && findRow(d, "Tomatoes").qty === 2, findRow(d, "Tomatoes").qty);
 check("direct: eggs qty 1", findRow(d, "Eggs").qty === 1);
 
 // ---------- 6. Unclear goal ----------
@@ -117,27 +136,27 @@ vm.runInContext(`appData = __fresh`, Object.assign(sandbox, { __fresh: JSON.pars
 // ---------- 8. Stale prices ----------
 vm.runInContext(`(() => {
   const item = appData.items.find(it => it.name.indexOf("Eggs") === 0);
-  item.matches[0].price_updated = "2026-11-01";
+  item.matches[0].price_updated = "2000-01-01";
 })()`, sandbox);
 let st = vm.runInContext(`(() => {
   const item = appData.items.find(it => it.name.indexOf("Eggs") === 0);
   return gtbStaleInfo(item.matches[0]);
 })()`, sandbox);
-check("stale: old date flagged with date", st.stale === true && st.date === "2026-11-01", st);
+check("stale: old date flagged with date", st.stale === true && st.date === "2000-01-01", st);
 st = vm.runInContext(`(() => {
   const item = appData.items.find(it => it.name.indexOf("Eggs") === 0);
-  return gtbStaleInfo(item.matches[1]);
+  return gtbStaleInfo({...item.matches[1], price_updated: ""});
 })()`, sandbox);
 check("stale: empty date flagged, no date", st.stale === true && st.date === null, st);
-st = vm.runInContext(`gtbStaleInfo({price_updated: "2026-12-15"})`, sandbox);
+st = vm.runInContext(`gtbStaleInfo({price_updated: new Date().toISOString().slice(0, 10)})`, sandbox);
 check("stale: fresh date not flagged", st.stale === false, st);
 
 // ---------- 9. Promo rules ----------
 let promoRes = vm.runInContext(`(() => {
-  const item = appData.items.find(it => it.name.indexOf("Chicken Thighs") === 0);
+  const item = appData.items.find(it => it.name.indexOf("White / Bread Flour") === 0);
   const m = item.matches.find(m => m.promo && m.promo.promo_unit_price != null && m.promo.min_qty >= 2 && !m.promo.is_club && !m.promo.is_conditional);
   if (!m) return { skip: true };
-  const row = { kind: "catalog", itemName: item.name, qty: 1, customPrice: null, include: true };
+  const row = { kind: "catalog", itemName: item.name, mode: "count", qty: 1, customPrice: null, include: true };
   gtbPriceRow(row, m.store);
   const r1 = { applied: row.promoApplied, nudge: !!row.nudge, cost: row.lineCost, shelf: m.price };
   row.qty = Math.ceil(m.promo.min_qty);
@@ -159,24 +178,24 @@ if (promoRes.skip) {
 
 // ---------- 10. Cancel leaves basket untouched ----------
 let cancelOk = vm.runInContext(`(() => {
-  state.basket = { "Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)": 2 };
+  state.basket = { "Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)": {count: 2} };
   state.customItems = [{ id: "c_x", name: "Dish soap", price: 10, qty: 1 }];
   saveState();
-  const before = localStorage.getItem("sabipricez_basket_v2") + "|" + localStorage.getItem("sabipricez_custom_v1");
+  const before = localStorage.getItem("sabipricez_basket_v3") + "|" + localStorage.getItem("sabipricez_custom_v1");
   goalState.draft = gtbBuildDraft(gtbParseGoal("shakshuka for four"));
   goalState.selectedStore = gtbActiveStores()[0].label;
   goalState.draft.rows[0].qty = 5;           // edit draft
   gtbCloseSheet();                            // cancel
-  const after = localStorage.getItem("sabipricez_basket_v2") + "|" + localStorage.getItem("sabipricez_custom_v1");
-  return before === after && state.basket["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"] === 2;
+  const after = localStorage.getItem("sabipricez_basket_v3") + "|" + localStorage.getItem("sabipricez_custom_v1");
+  return before === after && state.basket["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"].count === 2;
 })()`, sandbox);
 check("cancel: localStorage basket/custom untouched", cancelOk === true);
 
 // ---------- 11. Confirm merges additively ----------
 let mergeRes = vm.runInContext(`(() => {
-  state.basket = { "Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)": 2 };
+  state.basket = { "Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)": {count: 2} };
   state.customItems = [{ id: "c_x", name: "Dish soap", price: 10, qty: 1 }];
-  state.checkedIds = { "staple:Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)": true };
+  state.checkedIds = { "staple:count:Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)": true };
   goalState.draft = gtbBuildDraft(gtbParseGoal("shakshuka for four"));
   goalState.selectedStore = gtbActiveStores()[0].label;
   // include the optional untracked spice row with a manual price
@@ -184,21 +203,21 @@ let mergeRes = vm.runInContext(`(() => {
   spice.include = true;
   spice.customPrice = 5;
   gtbConfirmDraft();
-  const eggs = state.basket["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"];
-  const tomatoes = state.basket["Tomatoes (\\u05E2\\u05D2\\u05D1\\u05E0\\u05D9\\u05D5\\u05EA)"];
+  const eggs = state.basket["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"].count;
+  const tomatoes = state.basket["Tomatoes (\\u05E2\\u05D2\\u05D1\\u05E0\\u05D9\\u05D5\\u05EA)"].weight;
   const oil = state.basket["Neutral Oil (\\u05E9\\u05DE\\u05DF \\u05E7\\u05E0\\u05D5\\u05DC\\u05D4 / \\u05D7\\u05DE\\u05E0\\u05D9\\u05D5\\u05EA)"];
   const customs = state.customItems;
-  const stored = JSON.parse(localStorage.getItem("sabipricez_basket_v2"));
+  const stored = JSON.parse(localStorage.getItem("sabipricez_basket_v3"));
   return {
     eggs, tomatoes, oilExcluded: oil === undefined,
     spiceAdded: customs.some(c => c.name.indexOf("Paprika") === 0 && c.price === 5),
     dishSoapKept: customs.some(c => c.name === "Dish soap"),
-    checkedCleared: !state.checkedIds["staple:Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"],
-    persisted: stored["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"] === 3
+    checkedCleared: !state.checkedIds["staple:count:Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"],
+    persisted: stored["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"].count === 3
   };
 })()`, sandbox);
 check("merge: eggs 2+1=3", mergeRes.eggs === 3, mergeRes.eggs);
-check("merge: tomatoes added qty 1", mergeRes.tomatoes === 1, mergeRes.tomatoes);
+check("merge: 750 g tomatoes added", mergeRes.tomatoes === 750, mergeRes.tomatoes);
 check("merge: excluded optional oil not added", mergeRes.oilExcluded === true);
 check("merge: approved custom spice appended with price", mergeRes.spiceAdded === true);
 check("merge: pre-existing custom item preserved", mergeRes.dishSoapKept === true);
@@ -235,6 +254,46 @@ const extraCases = [
   ["zero-price promo is not a discount", `!estimatePurchase({price:10,unit_price:10,promo:{promo_unit_price:0,min_qty:1}},1).applied`]
 ];
 for (const [name, expr] of extraCases) check(name, R(expr));
+
+const weightCases = [
+  ["recipe: 240 g onions round up to 250 g", `gtbBuildDraft(gtbParseGoal("shakshuka for four")).rows.find(r => r.itemName?.startsWith("Onions")).qty === 250`],
+  ["weighted controls set presets then step in quarters", `adjustQty("weight", adjustQty("weight", 1000, "500", 0), "plus", 0) === 750`],
+  ["quarter increments go beyond a kilo", `adjustQty("weight", 1000, "plus", 0) === 1250 && weightLabel(1250) === "1.25 kg"`],
+  ["packs ignore weight presets", `adjustQty("count", 1, "250", 1) === 1`],
+  ["pack only: kilogram label does not make a partial bag purchasable", `bestPurchase(gtbFindItem("White / Bread Flour"), "weight", 500, "Loose and packs") === null`],
+  ["weighted: 500 g uses shelf rate, not unverified promo", `(() => { const best=bestPurchase(gtbFindItem("Tomatoes"), "weight", 500, "Loose and packs"); return best.cost.total===5 && !best.cost.applied && !best.cost.open; })()`],
+  ["typed comparison: pack store can't price a gram row", `bestPurchase(gtbFindItem("Tomatoes"), "weight", 750, "Packs only") === null`],
+  ["typed comparison: weighed tomatoes can't price a pack", `bestPurchase(gtbFindItem("Tomatoes"), "count", 2, "Loose and packs") === null`],
+  ["mixed modes remain separate in basket store estimates", `(() => {
+    state.basket = Object.create(null); state.customItems = []; const name=gtbFindItem("Tomatoes").name;
+    setBasketQty(name,"weight",500); setBasketQty(name,"count",2);
+    const {summaries,splitTotal}=computeStoreSummaries();
+    return summaries.length===2 && summaries.every(s=>s.lineItems.length===2 && s.missing===1) && splitTotal===17;
+  })()`],
+  ["old cached rate without a feed flag is unknown", `modeOf({unit:'ק"ג', price:10, unit_price:10}) === "legacy"`],
+  ["legacy migration preserves numbers and mixed amounts; old storage untouched", `(() => {
+    const t=gtbFindItem("Tomatoes").name, o=gtbFindItem("Onions").name, f=gtbFindItem("White / Bread Flour").name;
+    localStorage.removeItem(BASKET_KEY);
+    const v2=JSON.stringify({[t]:2,[o]:1,[f]:3}); localStorage.setItem("sabipricez_basket_v2",v2);
+    state.basket=loadBasket(); migrateBasketModes();
+    if (state.basket[t].legacy!==2 || state.basket[o].weight!==1000 || state.basket[f].count!==3) return false;
+    setBasketQty(t,"count",1); resolveBasketMode(t,"weight"); saveState(); state.basket=loadBasket();
+    return !state.basket[t].legacy && state.basket[t].weight===2000 && state.basket[t].count===1 && localStorage.getItem("sabipricez_basket_v2")===v2;
+  })()`],
+  ["goal merge adds grams, not packs, and leaves ambiguous legacy amount unchanged", `(() => {
+    state.basket=Object.create(null); state.customItems=[];
+    const t=gtbFindItem("Tomatoes").name; setBasketQty(t,"weight",250); setBasketQty(t,"count",1); setBasketQty(t,"legacy",3);
+    goalState.draft=gtbBuildDraft(gtbParseGoal("shakshuka for four")); goalState.selectedStore="Loose and packs"; gtbConfirmDraft();
+    return state.basket[t].weight===1000 && state.basket[t].count===1 && state.basket[t].legacy===3;
+  })()`],
+  ["compare actual eligible line costs, not best normalized promo rate", `(() => {
+    const cheap = {store:"S",sale_mode:"count",price:5,unit_price:5};
+    const bundle = {store:"S",sale_mode:"count",price:9,unit_price:9,promo:{min_qty:2,promo_unit_price:4}};
+    const item = {matches:[bundle,cheap]};
+    return bestPurchase(item,"count",1,"S").match===cheap && bestPurchase(item,"count",2,"S").match===bundle;
+  })()`]
+];
+for (const [name, expr] of weightCases) check(name, R(expr));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
