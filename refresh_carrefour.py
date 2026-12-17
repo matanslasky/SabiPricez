@@ -122,7 +122,8 @@ def build_matches(store_cfg, price_root, promos_by_code):
         qty = scraper.safe_float(scraper.get_child_text(item_el, "Quantity"), 0.0)
         unit = scraper.get_child_text(item_el, "UnitOfMeasure")
         unit_qty = scraper.get_child_text(item_el, "UnitQty")
-        is_weighted = scraper.get_child_text(item_el, "bIsWeighted") == "1"
+        sale = scraper.sale_metadata(item_el)
+        is_weighted = sale["sale_mode"] == "weight"
         if price <= 0:
             continue
 
@@ -140,7 +141,7 @@ def build_matches(store_cfg, price_root, promos_by_code):
             norm_up, norm_unit = scraper.calc_normalized_unit_price(
                 name, price, unit_price, unit, qty, unit_qty, is_weighted
             )
-            dedup_key = (store_cfg["label"], name, round(price, 2))
+            dedup_key = (store_cfg["label"], name, round(price, 2), sale["sale_mode"])
             if dedup_key in seen[cfg_item["name"]]:
                 continue
             seen[cfg_item["name"]].add(dedup_key)
@@ -159,6 +160,7 @@ def build_matches(store_cfg, price_root, promos_by_code):
                 "unit": norm_unit,
                 "price_updated": price_updated,
                 "promo": promo_obj,
+                **sale,
             })
             matched += 1
 
@@ -207,6 +209,8 @@ def main():
         raise SystemExit("Could not parse the downloaded price file")
 
     results, matched = build_matches(store_cfg, price_root, promos_by_code)
+    if not matched or not scraper.price_source(price_path):
+        raise SystemExit("No dated Carrefour offer matches; data.json was not changed")
     covered = sum(1 for item in results if results[item])
     print(f"Carrefour matches: {matched} across {covered}/{len(results)} items")
 
@@ -230,10 +234,7 @@ def main():
             m for m in existing.get("matches", [])
             if m.get("store") != label
         ]
-        combined = sorted(
-            kept + results[item_name],
-            key=lambda m: m["effective_unit_price"],
-        )[:15]
+        combined = scraper.retain_matches(kept + results[item_name])
         trend = scraper.update_history_and_trend(history, item_name, combined)
         items_payload.append({
             "name": item_name,
@@ -244,6 +245,8 @@ def main():
 
     payload["stores"] = scraper.config["stores"]
     payload["items"] = items_payload
+    payload.setdefault("price_sources", {})[label] = scraper.price_source(price_path)
+    payload["sale_mode_schema"] = 1
     updated_at = datetime.now(scraper.TZ)
     payload["updated_at"] = updated_at.strftime("%Y-%m-%d %H:%M")
 
