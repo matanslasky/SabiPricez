@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -25,7 +26,11 @@ jobs:
       - name: Install dependencies
         run: pip install il-supermarket-scraper
       - name: Run price scraper
-        run: python scraper.py
+        run: |
+          cp data.json "$RUNNER_TEMP/sabipricez-previous.json"
+          python scraper.py
+      - name: Validate refreshed prices before push or deploy
+        run: python scripts/check-price-data.py data.json --previous "$RUNNER_TEMP/sabipricez-previous.json"
       - name: Save data.json & history.json to repo
         run: |
           git config user.name "github-actions[bot]"
