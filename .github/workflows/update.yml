@@ -60,16 +60,22 @@ jobs:
             cp -R "$PREVIOUS" "$SNAPSHOT"
             echo '::notice::Kept the previous branch catalogs and their original prices and dates.'
           else
-            echo '::warning::No verified branch catalogs to publish. The Prices pilot link stays hidden.'
+            echo '::warning::No verified branch catalogs to publish. The current site will stay unchanged.'
           fi
       - name: Prepare site folder
         run: |
           mkdir -p _site/catalog
           cp catalog/entry.js _site/catalog/
-          if [ -f "$RUNNER_TEMP/sabi-branch-catalog/branches.json" ]; then
-            cp catalog/index.html catalog/catalog.js catalog/catalog.css _site/catalog/
-            cp "$RUNNER_TEMP/sabi-branch-catalog/"*.json _site/catalog/
+          if [ -f catalog/store-directory.js ] && [ -f catalog/store-directory.json ]; then
+            cp catalog/store-directory.js catalog/store-directory.json _site/catalog/
           fi
+          SNAPSHOT="$RUNNER_TEMP/sabi-branch-catalog"
+          if [ ! -s "$SNAPSHOT/branches.json" ]; then
+            echo '::error::No verified catalog to publish. The live storefront was left unchanged.'
+            exit 1
+          fi
+          cp catalog/index.html catalog/catalog.js catalog/catalog.css _site/catalog/
+          cp "$SNAPSHOT/"*.json _site/catalog/
           cp index.html sw.js data.json history.json manifest.json icon.jpg logo.jpg _site/
           for asset in sabi-ui.css sabi-ui.js; do if [ -f "$asset" ]; then cp "$asset" _site/; fi; done
       - uses: actions/configure-pages@v6
