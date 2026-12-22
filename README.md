@@ -60,13 +60,13 @@ gh workflow run update.yml
 
 ## Optional branch catalog pilot
 
-The Prices tab can link to `/catalog/` when a healthy branch directory is
-published. This separate list compares the same products at a single branch;
+The older standalone comparison at `/catalog/` is kept for bookmarks. The
+main Prices screen uses the same verified branch files without a page switch.
+The standalone list compares the same products at a single branch;
 no promotions, membership prices, stock promises, travel estimates or routing.
 The original 41-item Prices and Goal to Basket flows still use their existing
 source and Basket. Users decide which branches work for walking and driving;
-no coordinates or login are needed. Selection and the catalog list are local
-browser settings, not pantry or household records.
+no coordinates or login are needed. Selection and lists are local browser settings, not pantry or household records.
 
 The Jerusalem + Efrat pilot replaces the earlier five-city prototype. Jerusalem
 covers seven full Rami Levy branches, four Beit HaPerot storefronts with their
@@ -105,8 +105,8 @@ links retailer feeds. Missing or unverified catalogs should never get guessed pr
 - JSON catalogs are fetched only for selected branches; current publication
   files are generated outside Git history. On retrieval failure, deployment
   may carry forward the last published files without changing their original
-  times. If the required feeds fail and no prior artifact exists, the link stays
-  hidden. Mahsanei HaShuk's optional feed loaded in the Israeli-facing portal but
+  times. If the required feeds fail and no prior artifact exists, the original
+  staples remain usable and Prices reports that full files are unavailable. Mahsanei HaShuk's optional feed loaded in the Israeli-facing portal but
   timed out from the build network during local validation. A verified prior
   snapshot retains its original timestamp or the branch is listed without prices.
   When the official portal cannot be reached, the builder first tries [OVER’s
@@ -117,6 +117,22 @@ links retailer feeds. Missing or unverified catalogs should never get guessed pr
   list, run the builder with `--mahsanei-pricefile /path/to/original-file.gz`.
   It verifies header IDs and refuses stale or mismatched files.
 
+### Main Prices
+
+The default Prices screen keeps the original Tel Aviv-area stores and the
+curated staples, promotions and price history. Use **Choose stores** to save a
+separate Walk/Drive selection in this browser. Verified full files currently
+cover branches in Jerusalem, Efrat, Tel Aviv and Bnei Brak. Coverage is not
+nationwide. The chooser lists unverified stores without allowing them to enter
+comparisons. An unavailable full file does not remove a Tel Aviv default from
+the original staples view.
+
+The search field on Prices matches staples and exact listings from the selected
+full files. Full files show shelf prices only. The same Basket can accept these
+listings if their purchase unit is verified and the file is current. Stale and
+missing offers are never counted toward a full-file estimate. Goal to Basket
+is in the bottom menu. The earlier standalone catalog URL is kept for old links.
+
 Build and test with Python 3.10+ and Node 20+:
 
 ```sh
@@ -126,9 +142,9 @@ python3 -m venv .venv
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/catalog/`. Run `python3 -m unittest discover -s tests`
+Open `http://localhost:8000/` for Prices or `/catalog/` for the older standalone view. Run `python3 -m unittest discover -s tests`
 and `node tests/goal-to-basket.test.cjs` for the existing core suite. The
-browser smoke test `tests/branch-catalog-browser.cjs` requires Playwright Core,
+browser smoke tests `tests/main-prices-browser.cjs` and `tests/branch-catalog-browser.cjs` require Playwright Core,
 Chromium and the December 22 two-town pilot snapshots. Set `PLAYWRIGHT_CORE`
 if the module is outside the usual node_modules location, `CHROMIUM` for a
 specific binary, and `QA_URL` for the site under test.

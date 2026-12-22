@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sabipricez-202612220001';
+const CACHE_NAME = 'sabipricez-202612220002';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,7 +27,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  // The pilot is outside the offline shell. Do not cache its HTML as the main Prices page.
+  // The full retailer catalogs are outside the offline shell. Do not cache standalone catalog HTML as Prices.
   const catalogScope = new URL('./catalog/', self.registration.scope).pathname;
   if (url.pathname.startsWith(catalogScope)) return;
 
