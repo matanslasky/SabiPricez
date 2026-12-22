@@ -1,8 +1,9 @@
-"""Supported public OVER API fallback for the single Mahsanei HaShuk Efrat branch.
+"""Supported public OVER API fallback for two verified branches only.
 
 Privacy: queries contain only public branch codes and public product identifiers.
 Source documentation: https://www.over.org.il/api (the Prices section).
 """
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 import json
@@ -15,17 +16,29 @@ from urllib.request import Request, urlopen
 from israeli_prices import PriceFile, PriceItem
 
 BASE = 'https://www.over.org.il/api/prices/table/'
-KEY = 'laib:mshuk'
-STORE = '242'
-SUB = '3'
-DATASET = '8377b1b0-aa62-488a-bb41-0e99de206251'
 SOURCE = 'https://www.over.org.il/projects/prices'
-FILENAME = re.compile(r'PriceFull7290661400001-003-242-(\d{8}-\d{6})\.gz\Z', re.I)
 CODE = re.compile(r'[0-9]{1,24}\Z')
 
 
-def api(table, **params):
-    url = BASE + table + '?' + urlencode(dict(chain=KEY, **params))
+@dataclass(frozen=True)
+class Branch:
+    chain: str
+    retailer_id: str
+    store: str
+    sub: str
+    dataset: str
+
+    @property
+    def filename(self):
+        return re.compile(rf'PriceFull{self.retailer_id}-{int(self.sub):03d}-{int(self.store):03d}-(\d{{8}}-\d{{6}})\.gz\Z', re.I)
+
+
+MAHSANEI = Branch('laib:mshuk', '7290661400001', '242', '3', '8377b1b0-aa62-488a-bb41-0e99de206251')
+CARREFOUR = Branch('carrefour:carrefour', '7290055700007', '116', '1', '2e0a7e7b-2bbb-4bbe-8e13-d87c90bca124')
+
+
+def api(scope, table, **params):
+    url = BASE + table + '?' + urlencode(dict(chain=scope.chain, **params))
     req = Request(url, headers={'User-Agent':'SabiPricez catalog refresh', 'Accept':'application/json'})
     # This is a per-page timeout, not permission to accept partial data.
     # A transient read failure gets a bounded retry of the same request.
@@ -56,13 +69,13 @@ def api(table, **params):
     return d
 
 
-def coverage():
-    rows = api('prices_coverage', store_id=STORE, order='-snapshot_date', limit=2)['rows']
+def coverage(scope):
+    rows = api(scope, 'prices_coverage', store_id=scope.store, order='-snapshot_date', limit=2)['rows']
     if not rows:
-        raise ValueError('No Efrat branch coverage')
+        raise ValueError('No matching branch coverage in OVER')
     r = rows[0]
-    check_provenance(r, True)
-    m = FILENAME.fullmatch(r['price_file'])
+    check_provenance(scope, r, True)
+    m = scope.filename.fullmatch(r['price_file'])
     if not m:
         raise ValueError('No recognized PriceFull name in coverage')
     pub = datetime.strptime(m[1], '%Y%m%d-%H%M%S')
@@ -72,10 +85,10 @@ def coverage():
     return r['price_file'], pub, n
 
 
-def check_provenance(r, branch):
-    if r.get('chain') != KEY or r.get('dataset_id') != DATASET:
+def check_provenance(scope, r, branch):
+    if r.get('chain') != scope.chain or r.get('dataset_id') != scope.dataset:
         raise ValueError('Wrong chain or dataset')
-    if branch and (r.get('store_id') != STORE or r.get('sub_chain_id') != SUB):
+    if branch and (r.get('store_id') != scope.store or r.get('sub_chain_id') != scope.sub):
         raise ValueError('Wrong store or sub-chain')
 
 
@@ -83,15 +96,15 @@ def decimal(value):
     return Decimal(str(value)) if value not in ('', None) else None
 
 
-def fetch_data(stamp, expected):
+def fetch_data(scope, stamp, expected):
     by_code = {}
     today = stamp.date().isoformat()
     for offset in range(0,expected,1000):
-        r = api('prices_market',store_id=STORE,current='true',limit=1000,order='item_code',offset=offset)
+        r = api(scope, 'prices_market',store_id=scope.store,current='true',limit=1000,order='item_code',offset=offset)
         if len(r['rows']) != min(1000,expected-offset) or r.get('has_more') != (offset+1000<expected):
             raise ValueError('Market rows do not match coverage count')
         for x in r['rows']:
-            check_provenance(x, True)
+            check_provenance(scope, x, True)
             code=x['item_code']
             if x['as_of'] != today or x.get('is_current') is not True or not CODE.fullmatch(code) or code in by_code:
                 raise ValueError('Market page contained wrong date, invalid or duplicate product')
@@ -105,11 +118,11 @@ def fetch_data(stamp, expected):
     out, codes = [], sorted(by_code)
     for offset in range(0,len(codes),250):
         batch=set(codes[offset:offset+250]); found={}
-        p = api('prices_products',current='true',item_code=','.join(sorted(batch)),limit=700)
+        p = api(scope, 'prices_products',current='true',item_code=','.join(sorted(batch)),limit=700)
         if p.get('has_more'):
             raise ValueError('Product metadata was paginated unexpectedly')
         for meta in p['rows']:
-            check_provenance(meta,False)
+            check_provenance(scope, meta, False)
             code=meta['item_code']
             if code not in batch:  # endpoint tolerates leading zeros; match exact published code
                 continue
@@ -127,14 +140,14 @@ def fetch_data(stamp, expected):
                                  is_weighted=x['is_weighted']=='1', qty_in_package=decimal(m['qty_in_package']),
                                  price=decimal(x['item_price']), unit_price=decimal(x['unit_of_measure_price'])))
         time.sleep(.4)
-    return PriceFile(chain_id='7290661400001', sub_chain_id=SUB, store_id=STORE, items=out)
+    return PriceFile(chain_id=scope.retailer_id, sub_chain_id=scope.sub, store_id=scope.store, items=out)
 
 
-def read_latest(is_fresh):
-    name, stamp, expected = coverage()
+def read_latest(is_fresh, scope=MAHSANEI):
+    name, stamp, expected = coverage(scope)
     if not is_fresh(stamp):
         raise ValueError('PriceFull too old to refresh')
-    blob = fetch_data(stamp, expected)
-    if coverage() != (name, stamp, expected):
+    blob = fetch_data(scope, stamp, expected)
+    if coverage(scope) != (name, stamp, expected):
         raise ValueError('PriceFull metadata changed during download')
     return name, stamp, blob
