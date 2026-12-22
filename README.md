@@ -7,7 +7,7 @@ Price comparison for a fixed basket of groceries across nearby Tel Aviv supermar
 Configured in `config.json`:
 
 - Rami Levy BaShchuna (Ben Yehuda 23)
-- Rami Levy (Ayalon, Bnei Brak)
+- Rami Levy (Ayalon, 68 Mivtza Kadesh, Bnei Brak): retailer store 016, not store 017 (Rosh HaAyin).
 - Osher Ad (Kremenetski, Tel Aviv)
 - AM:PM (Ben Yehuda 61)
 - Shufersal Sheli (Ben Yehuda 79)
