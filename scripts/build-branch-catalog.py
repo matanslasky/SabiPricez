@@ -74,6 +74,11 @@ def priced_rows(items, chain):
         if not (p.name and p.name.strip() and p.item_code and finite_positive(p.price)):
             continue
         cents = p.price * 100
+        # Carrefour 116 lists some ordinary multi-packs and detergents at one
+        # agora. Treat that exact observed placeholder-like rate as unpriced;
+        # do not try to infer a correction or apply this rule to other chains.
+        if chain == 'carrefour' and cents == 1:
+            continue
         if cents != cents.to_integral_value() or cents > 100000000:
             continue
         qty = format(p.quantity.normalize(), 'f') if finite_positive(p.quantity) else ''
@@ -155,15 +160,19 @@ def fetch_chain(inp):
             print(f"{chain}-{branch[0]}: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
             failed.append(branch)
     client.close()
-    if chain == 'mahsanei-hashuk' and failed:
+    archive = {'mahsanei-hashuk': over_mahsanei.MAHSANEI, 'carrefour': over_mahsanei.CARREFOUR}.get(chain)
+    for branch in failed.copy():
+        if not archive or branch[0] != archive.store:
+            continue
         try:
-            name,stamp,catalog=over_mahsanei.read_latest(fresh)
-            row,codes=branch_price(chain,cfg,failed[0],name,stamp,catalog)
-            row['via']=over_mahsanei.SOURCE
-            print('Mahsanei HaShuk: validated attributed OVER fallback',flush=True)
-            return [(row,codes)], []
+            name, stamp, catalog = over_mahsanei.read_latest(fresh, archive)
+            row, codes = branch_price(chain, cfg, branch, name, stamp, catalog)
+            row['via'] = over_mahsanei.SOURCE
+            print(f'{row["id"]}: validated attributed OVER fallback', flush=True)
+            output.append((row, codes))
+            failed.remove(branch)
         except Exception as error:
-            print(f'OVER fallback not usable: {type(error).__name__}: {error}',file=sys.stderr,flush=True)
+            print(f'{chain}-{branch[0]} OVER fallback not usable: {type(error).__name__}: {error}', file=sys.stderr, flush=True)
     return output, failed
 
 
