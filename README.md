@@ -60,13 +60,13 @@ gh workflow run update.yml
 
 ## Optional branch catalog pilot
 
-The Prices tab can link to `/catalog/` when a healthy branch directory is
-published. This separate list compares the same products at a single branch;
+The older standalone comparison at `/catalog/` is kept for bookmarks. The
+main Prices screen uses the same verified branch files without a page switch.
+The standalone list compares the same products at a single branch;
 no promotions, membership prices, stock promises, travel estimates or routing.
 The original 41-item Prices and Goal to Basket flows still use their existing
 source and Basket. Users decide which branches work for walking and driving;
-no coordinates or login are needed. Selection and the catalog list are local
-browser settings, not pantry or household records.
+no coordinates or login are needed. Selection and lists are local browser settings, not pantry or household records.
 
 The Jerusalem + Efrat pilot replaces the earlier five-city prototype. Jerusalem
 covers seven full Rami Levy branches, four Beit HaPerot storefronts with their
@@ -105,8 +105,8 @@ links retailer feeds. Missing or unverified catalogs should never get guessed pr
 - JSON catalogs are fetched only for selected branches; current publication
   files are generated outside Git history. On retrieval failure, deployment
   may carry forward the last published files without changing their original
-  times. If the required feeds fail and no prior artifact exists, the link stays
-  hidden. Mahsanei HaShuk's optional feed loaded in the Israeli-facing portal but
+  times. If the required feeds fail and no prior artifact exists, the original
+  staples remain usable and Prices reports that full files are unavailable. Mahsanei HaShuk's optional feed loaded in the Israeli-facing portal but
   timed out from the build network during local validation. A verified prior
   snapshot retains its original timestamp or the branch is listed without prices.
   When the official portal cannot be reached, the builder first tries [OVER’s
