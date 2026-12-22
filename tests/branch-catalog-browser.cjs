@@ -1,0 +1,104 @@
+const {chromium}=require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const assert=require('node:assert/strict');
+const {join}=require('node:path');
+const screenshot=(p,n)=>process.env.QA_OUTPUT ? p.screenshot({path:join(process.env.QA_OUTPUT,n)}) : null;
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/google-chrome',args:['--no-sandbox','--disable-dev-shm-usage']});
+ const base=process.env.QA_URL||'http://localhost:8000/';
+ const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:1,hasTouch:true});
+ const p=await mobile.newPage(), errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(base);await p.locator('#branchPilotEntry').waitFor();
+ assert.ok(await p.locator('#cardsGrid .card').count()>0);
+ await p.locator('#branchPilotEntry').click();
+ await p.getByRole('button',{name:'Jerusalem · ירושלים'}).click();
+ assert.equal(await p.locator('.branch').count(),14);
+ await screenshot(p,'SabiPricez-Jerusalem-branches.png');
+ await p.locator('.branch').filter({hasText:'רמי לוי תלפיות'}).getByRole('button',{name:/Select/}).click();
+ await p.locator('.branch').filter({hasText:'אושר עד תלפיות'}).getByRole('button',{name:/Select/}).click();
+ await p.locator('#productQuery').fill('pears');
+ await p.waitForFunction(()=>document.querySelector('#productStatus').textContent.includes('in 2 loaded catalogs'));
+ const jerMatches=Number((await p.locator('#productStatus').textContent()).match(/^\d+/)?.[0]);
+ assert.ok(jerMatches>10);
+ const uncertainPear=p.locator('.result').filter({hasText:'אגס אדום'}).filter({hasText:'אושר עד תלפיות'}).first();
+ assert.match(await uncertainPear.textContent(),/Purchase unit not confirmed/);
+ assert.equal(await uncertainPear.getByRole('button',{name:/^Add/}).isDisabled(),true);
+ await p.getByRole('button',{name:/^Remove רמי לוי/}).click();
+ await p.getByRole('button',{name:/^Remove אושר עד/}).click();
+ await p.getByRole('button',{name:'Efrat · אפרת'}).click();
+ assert.equal(await p.locator('.branch').count(),2);
+ assert.equal(await p.locator('#unpricedBranches li').count(),5);
+ assert.match(await p.locator('#unpricedBranches').textContent(),/excluded from price comparisons/);
+ if(process.env.EXPECT_OVER){
+   await p.getByText('Coverage, data and price timing',{exact:true}).click();
+   const source=p.locator('#sourceText p').filter({hasText:'מחסני השוק אפרת'});
+   assert.match(await source.textContent(),/7,356 priced listings/);
+   assert.equal(await source.getByRole('link',{name:'OVER public archive'}).getAttribute('href'),'https://www.over.org.il/projects/prices');
+   await source.scrollIntoViewIfNeeded();
+   await screenshot(p,'SabiPricez-Mahsanei-OVER-source.png');
+   await p.getByText('Coverage, data and price timing',{exact:true}).click();
+   await p.evaluate(()=>window.scrollTo(0,0));
+ }
+ await screenshot(p,'SabiPricez-Efrat-branch-coverage.png');
+ await p.locator('.branch').filter({hasText:'שוק העיר'}).getByRole('button',{name:/Select/}).click();
+ await p.locator('.branch').filter({hasText:'מחסני השוק'}).getByRole('button',{name:/Select/}).click();
+ await p.locator('#travel-shuk-hayir-16').selectOption('walk');
+ await p.locator('#travel-mahsanei-hashuk-242').selectOption('drive');
+ await p.locator('#productQuery').fill('pears');
+ await p.waitForFunction(()=>document.querySelector('#productStatus').textContent.includes('in 2 loaded catalogs'));
+ const efrat=(await p.locator('#productStatus').textContent()).match(/^\d+/)[0];
+ assert.ok(Number(efrat)>=8);
+ await p.locator('#productQuery').fill('אגסים');
+ assert.equal((await p.locator('#productStatus').textContent()).match(/^\d+/)[0],efrat);
+ await p.evaluate(()=>window.scrollTo(0,document.querySelector('#products').getBoundingClientRect().top+scrollY-62));
+ await screenshot(p,'SabiPricez-Efrat-pear-search.png');
+ // A weighted item not identified as the same listing in both stores must not be substituted.
+ await p.locator('#productQuery').fill('אגסים');
+ const kg=p.locator('.result').filter({hasText:'By weight'}).first();
+ await kg.getByRole('button',{name:/^Add/}).click();
+ await p.getByRole('button',{name:/^Increase/}).click();
+ assert.equal(await p.locator('.line .qty span').textContent(),'1.25 kg');
+ assert.match(await p.locator('#outcome').textContent(),/Only branch with a fully priced list/);
+ assert.match(await p.locator('#outcome').textContent(),/1 of 2 selected branches/);
+ for(let i=0;i<4;i++) await p.getByRole('button',{name:/^Decrease/}).click();
+ await p.locator('.line button').first().click();
+ // Exact packaged IDs with equal grams group across retailers; two lines must be covered at the same store.
+ for(const barcode of ['7290002868996','7290106576537']){
+   await p.locator('#productQuery').fill(barcode);
+   assert.equal(await p.locator('.result').count(),1);
+   assert.equal(await p.locator('.result .offers li').count(),2);
+   await p.locator('.result').first().getByRole('button',{name:/^Add/}).click();
+ }
+ assert.match(await p.locator('#outcome').textContent(),/Cheapest complete estimate/);
+ assert.match(await p.locator('.suggest strong').textContent(),/שוק העיר/);
+ assert.match(await p.locator('#outcome').textContent(),/21\.50/);
+ assert.match(await p.locator('#outcome').textContent(),/22\.40/);
+ await p.locator('#jump').click();
+ await screenshot(p,'SabiPricez-Efrat-single-store.png');
+ await p.locator('#travel').selectOption('drive');
+ assert.match(await p.locator('.suggest strong').textContent(),/מחסני השוק/);
+ await p.locator('#travel').selectOption('walk');
+ assert.match(await p.locator('.suggest strong').textContent(),/שוק העיר/);
+ await p.reload();await p.waitForFunction(()=>document.querySelector('#outcome').textContent.includes('21.50'));
+ await p.clock.setFixedTime(new Date(Date.now()+3*86400000));
+ await p.locator('#travel').selectOption('walk');
+ assert.match(await p.locator('#outcome').textContent(),/No single-store winner/);
+ assert.match(await p.locator('#outcome').textContent(),/Older price file/);
+ await p.clock.setFixedTime(new Date());
+ const fail=await mobile.newPage(); let abort=true;
+ await fail.route('**/mahsanei-hashuk-242-*.json',r=>abort?r.abort():r.continue());
+ await fail.goto(base+'catalog/');
+ await fail.waitForFunction(()=>document.querySelector('#productStatus').textContent.includes('1 catalog unavailable'));
+ assert.match(await fail.locator('#outcome').textContent(),/Only branch with a fully priced list/);
+ abort=false;await fail.getByRole('button',{name:'Retry unavailable catalogs'}).click();
+ await fail.waitForFunction(()=>document.querySelector('#productStatus').textContent.includes('Search 2 loaded catalogs'));
+ for(const [w,h] of [[320,760],[1280,860]]){
+   const page=await browser.newPage({viewport:{width:w,height:h}});await page.goto(base+'catalog/');
+   await page.getByRole('button',{name:'Efrat · אפרת'}).click();
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await screenshot(page,`SabiPricez-Efrat-${w}-check.png`);
+ }
+ assert.deepEqual(errors,[]);
+ console.log(`PASS: ${jerMatches} Jerusalem and ${efrat} Efrat pear results, city coverage, unpriced directory, both checkout estimates, weight, stale and missing, retry, widths 320/390/1280.`);
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});
