@@ -576,6 +576,33 @@
     #agentFrame { display:block; width:100%; height:calc(100vh - 115px); height:calc(100dvh - 115px); min-height:400px; border:0; background:var(--bg); }
     .sabi-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .sabi-pane-note { margin:12px 16px; color:var(--ink-secondary); font-size:13px; }
+    .sabi-mobile-nav { display:none; }
+    @media (max-width: 700px) {
+      :root { --sabi-nav-height:62px; --sabi-safe-bottom:env(safe-area-inset-bottom, 0px); }
+      .sabi-feature-nav { display:none; }
+      .sabi-mobile-nav {
+        position:fixed; inset:auto 0 0; z-index:41; display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+        height:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom));
+        padding:5px max(8px,env(safe-area-inset-right)) calc(5px + var(--sabi-safe-bottom)) max(8px,env(safe-area-inset-left));
+        background:var(--surface); border-top:1px solid var(--border);
+      }
+      .sabi-mobile-nav .sabi-feature-tab {
+        display:grid; align-content:center; justify-items:center; gap:3px; padding:2px 4px;
+        font-size:11px; line-height:1.25; text-align:center;
+      }
+      .sabi-mobile-nav svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+      #priceDock { bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); padding-bottom:10px; }
+      .search-box { min-width:0; }
+      .search-input { font-size:16px; }
+      html { scroll-padding-bottom:calc(124px + var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
+      body { padding-bottom:calc(124px + var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
+      body:has(#agentWorkspace:not([hidden])) { padding-bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
+      #agentFrame {
+        height:calc(100vh - 65px - var(--sabi-nav-height) - var(--sabi-safe-bottom));
+        height:calc(100dvh - 65px - var(--sabi-nav-height) - var(--sabi-safe-bottom)); min-height:0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -628,7 +655,7 @@
       <div id="catStrip" class="cat-strip"></div>
       <div class="dock-controls">
         <div class="search-box">
-          <input id="searchInput" class="search-input" type="text" placeholder="Search English or עברית..." />
+          <input id="searchInput" class="search-input" type="text" aria-label="Search prices in English or Hebrew" placeholder="Search / חיפוש" />
           <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">x</button>
         </div>
         <button id="basketFab" class="basket-fab" type="button">
@@ -639,6 +666,21 @@
     </div>
   </div>
 
+
+  <nav class="sabi-mobile-nav" aria-label="SabiPricez features">
+    <button class="sabi-feature-tab" id="mobilePrices" type="button" aria-current="page" aria-controls="priceWorkspace">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 4.5h8.7l7.3 7.3a2 2 0 0 1 0 2.8l-4.9 4.9a2 2 0 0 1-2.8 0L4.5 12V4.5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg>
+      <span>Prices</span>
+    </button>
+    <button class="sabi-feature-tab" id="mobilePantry" type="button" aria-controls="agentWorkspace">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm-1 8h14M9 8h1m4 0h1m-6 8h1m4 0h1"/></svg>
+      <span>Pantry</span>
+    </button>
+    <button class="sabi-feature-tab" id="mobilePlan" type="button" aria-controls="agentWorkspace">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 7 1.5 1.5L14 10m-5 7h6"/></svg>
+      <span>Shopping Plan</span>
+    </button>
+  </nav>
 
   <div id="goalBackdrop" class="drawer-backdrop">
     <div class="drawer" role="dialog" aria-modal="true" aria-label="Goal to Basket">
@@ -2530,32 +2572,67 @@
     (function setupSabiFeatures() {
       const prices = document.getElementById('openPrices');
       const agent = document.getElementById('openAgent');
+      const mobilePrices = document.getElementById('mobilePrices');
+      const pantry = document.getElementById('mobilePantry');
+      const plan = document.getElementById('mobilePlan');
       const frame = document.getElementById('agentFrame');
       const panel = document.getElementById('agentWorkspace');
       const offline = document.getElementById('agentOffline');
       const publicParts = ['priceWorkspace','priceDock','freshnessPill'].map(id => document.getElementById(id));
-      function show() {
-        const privateView = location.hash === '#agent';
-        panel.hidden = !privateView;
-        publicParts.forEach(part => { part.hidden = privateView; });
-        if (privateView) { agent.setAttribute('aria-current','page'); prices.removeAttribute('aria-current'); }
-        else { prices.setAttribute('aria-current','page'); agent.removeAttribute('aria-current'); }
-        offline.hidden = !privateView || navigator.onLine;
-        if (privateView && navigator.onLine && !frame.hasAttribute('src')) {
-          frame.src = 'https://sabi-agent-free.matanslasky.workers.dev/embedded';
+      const embedUrl = 'https://sabi-agent-free.matanslasky.workers.dev/embedded';
+      const embedOrigin = new URL(embedUrl).origin;
+      const privateRoutes = ['#agent','#pantry','#shopping-plan'];
+      const views = {'#pantry':'pantry','#shopping-plan':'plan'};
+      let route, privateTab, frameLoaded = false;
+      function setCurrent(control, current) {
+        if (current) control.setAttribute('aria-current','page');
+        else control.removeAttribute('aria-current');
+      }
+      function paintTabs() {
+        setCurrent(prices, !route);
+        setCurrent(agent, !!route);
+        setCurrent(mobilePrices, !route);
+        setCurrent(pantry, !!route && privateTab !== 'plan');
+        setCurrent(plan, !!route && privateTab === 'plan');
+      }
+      function sendView() {
+        const view = views[route];
+        if (frameLoaded && view && navigator.onLine) {
+          frame.contentWindow.postMessage({type:'sabi:select-view',view}, embedOrigin);
         }
+      }
+      function show(force = false) {
+        const next = privateRoutes.includes(location.hash) ? location.hash : '';
+        const changed = route !== next;
+        route = next;
+        if (views[route] && (changed || force)) privateTab = views[route];
+        panel.hidden = !route;
+        publicParts.forEach(part => { part.hidden = !!route; });
+        paintTabs();
+        offline.hidden = !route || navigator.onLine;
         frame.hidden = !navigator.onLine;
+        if (route && navigator.onLine && !frame.hasAttribute('src')) frame.src = embedUrl;
+        if (changed || force) sendView();
       }
       function select(hash, control) {
         if (location.hash !== hash) history.pushState(null, '', hash || location.pathname + location.search);
-        show(); window.scrollTo(0, 0); control.focus({preventScroll:true});
+        show(true);
+        window.scrollTo(0, 0);
+        control.focus({preventScroll:true});
       }
       prices.addEventListener('click', () => select('', prices));
+      mobilePrices.addEventListener('click', () => select('', mobilePrices));
       agent.addEventListener('click', () => select('#agent', agent));
-      window.addEventListener('hashchange', show);
-      window.addEventListener('popstate', show);
-      window.addEventListener('offline', show);
-      window.addEventListener('online', show);
+      pantry.addEventListener('click', () => select('#pantry', pantry));
+      plan.addEventListener('click', () => select('#shopping-plan', plan));
+      frame.addEventListener('load', () => { frameLoaded = true; sendView(); });
+      window.addEventListener('message', event => {
+        if (event.origin !== embedOrigin || event.source !== frame.contentWindow) return;
+        if (event.data?.type !== 'sabi:active-view' || !['pantry','plan'].includes(event.data.view)) return;
+        privateTab = event.data.view;
+        paintTabs();
+      });
+      ['hashchange','popstate','offline','online'].forEach(event => window.addEventListener(event, () => show()));
       show();
     })();
     gtbInit();
