@@ -41,6 +41,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html sw.js data.json history.json manifest.json icon.jpg logo.jpg _site/
+          for asset in sabi-ui.css sabi-ui.js; do if [ -f "$asset" ]; then cp "$asset" _site/; fi; done
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
