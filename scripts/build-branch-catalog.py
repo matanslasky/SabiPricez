@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the optional public Prices pilot from verified retailer PriceFull files."""
+"""Build searchable Prices catalogs from verified retailer PriceFull files."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'catalog-pilot.json').read_text(encoding='utf-8'))
 CITIES = CONFIG['cities']
 PILOT = CONFIG['chains']
+STAPLES = json.loads((ROOT / 'config.json').read_text(encoding='utf-8'))['items']
+REQUIRED_CITIES = {'3000', '10044'}
 
 
 def identifier(x):
@@ -175,14 +177,14 @@ def main():
     ap.add_argument('--mahsanei-pricefile', type=Path, help='Unmodified original Efrat branch 242 PriceFull file, if the portal is unreachable from this runner')
     ap.add_argument('--previous', type=Path, help='Verified previous artifact; used only to carry forward optional branch files with their original dates')
     opts = ap.parse_args()
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    with ThreadPoolExecutor(max_workers=len(PILOT)) as executor:
         batches = dict(zip(PILOT, executor.map(fetch_chain, ((k,opts.mahsanei_pricefile) for k in PILOT))))
-    if any(errors for chain, (_, errors) in batches.items() if not PILOT[chain].get('optional')):
+    if any(branch[1] in REQUIRED_CITIES for chain, (_, errors) in batches.items() if not PILOT[chain].get('optional') for branch in errors):
         raise SystemExit('Required pilot refresh incomplete; keeping the previous published snapshot and original dates.')
     opts.output.mkdir(parents=True, exist_ok=True)
     directory = [dict(id=id, name=name, address=address, brand=brand, source=source, city='10044', status='not-verified')
                  for id,name,address,brand,source in CONFIG['directoryOnly']]
-    manifest = dict(version=1, scope='jerusalem-efrat', cities=CITIES, branches=[], directoryOnly=directory)
+    manifest = dict(version=1, scope='jerusalem-efrat', cities=CITIES, branches=[], directoryOnly=directory, staples=[{k: x[k] for k in ('name', 'category', 'keywords', 'exclude')} for x in STAPLES])
     for chain,(entries,errors) in batches.items():
         for branch,rows in entries:
             filename = f"{branch['id']}-{refstamp(branch['asOf'])}.json"
