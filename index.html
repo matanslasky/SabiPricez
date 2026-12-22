@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F5132" />
-  <title>SabiPricez</title>
+  <title>מחירים | סבי פרייס</title>
   <link rel="icon" href="icon.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #F7F7F5;
@@ -34,7 +34,7 @@
       --radius-pill: 999px;
       --shadow-card: 0 2px 8px rgba(20, 23, 26, 0.04);
       --shadow-dock: 0 -4px 20px rgba(20, 23, 26, 0.06);
-      --font-sans: 'Plus Jakarta Sans', 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -81,10 +81,9 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      gap:7px; text-decoration:none; color:var(--brand); font-size:17px; font-weight:800;
     }
-
-    .logo-wrap img { max-height: 34px; width: auto; height: auto; object-fit: contain; display: block; }
-    .logo-fallback { font-weight: 800; font-size: 18px; color: var(--brand); white-space: nowrap; }
+    .logo-wrap svg { width:26px; height:26px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
     .freshness-pill {
       display: inline-flex;
@@ -97,10 +96,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--ink-secondary);
-      white-space: nowrap;
+      min-width:0; text-align:start; line-height:1.2;
     }
 
-    .freshness-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+    .freshness-dot { flex:none; width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
     .freshness-pill.stale { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-border); }
     .freshness-pill.stale .freshness-dot { background: #F59E0B; }
 
@@ -321,7 +320,7 @@
 
     .search-clear {
       position: absolute;
-      right: 8px;
+      inset-inline-end: 8px;
       top: 50%;
       transform: translateY(-50%);
       border: none;
@@ -355,33 +354,34 @@
 
     .basket-count { background: rgba(255, 255, 255, 0.2); padding: 2px 8px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 800; }
 
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 23, 26, 0.45);
-      backdrop-filter: blur(3px);
-      z-index: 50;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .drawer-backdrop.open { display: flex; }
-
-    .drawer {
-      width: 100%;
-      max-width: 780px;
-      max-height: 90vh;
-      background: var(--bg);
-      border-radius: 22px 22px 0 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .drawer-header { background: var(--surface); padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
-    .drawer-top-row { display: flex; align-items: center; justify-content: space-between; }
-    .drawer-title { font-size: 17px; font-weight: 800; }
+    [hidden] { display:none !important; }
+    .workspace-heading:focus { outline:none; }
+    .page-hero { display:flex; gap:14px; align-items:center; padding:19px 18px; margin-bottom:14px; background:#e9f2e9; border:1px solid #d7e5d8; border-radius:18px; }
+    .page-hero-icon { display:grid; place-items:center; flex:none; width:48px; height:48px; color:#284f39; background:#d2e7d6; border-radius:14px; }
+    .page-hero-icon svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+    .page-hero h1 { margin:0; color:#173b2d; font-size:clamp(26px,5vw,35px); line-height:1.12; }
+    .page-hero p { margin:5px 0 0; font-size:13px; color:#425b4d; }
+    .workspace-panel { background:var(--surface); padding:14px; border:1px solid var(--border); border-radius:16px; display:grid; gap:9px; }
+    .workspace-panel label,.workspace-label { color:var(--ink); font-size:14px; font-weight:800; margin:0; }
+    .workspace-actions { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:10px; display:flex; gap:8px; }
+    .workspace-flow { display:grid; gap:12px; margin-top:12px; min-width:0; }
+    .workspace-empty { display:grid; justify-items:center; gap:8px; padding:30px 16px; color:var(--ink-secondary); text-align:center; background:#fff; border:1px dashed #c8d9cd; border-radius:16px; }
+    .workspace-empty strong { color:#173b2d; font-size:16px; }
+    .workspace-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+    .workspace-flow :is(button,input,select):focus-visible,.workspace-panel :is(button,input):focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+    #goalActions { position:sticky; bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom) + 6px); z-index:2; margin-top:12px; box-shadow:var(--shadow-dock); }
+    #basketActions { margin-top:12px; }
+    .workspace-actions button:disabled { opacity:.48; cursor:default; }
+    #drawerBody > *, #goalBody > * { min-width:0; }
+    #goalChips { flex-wrap:wrap; }
+    #goalChips .chip { min-height:34px; }
+    .store-tab,.nudge-pill { text-align:start; }
+    .aisle-row { width:100%; text-align:start; color:inherit; font:inherit; }
+    .nav-glyph .basket-count { inset:-5px calc(100% - 2px) auto auto; }
+    input[type=number] { direction:ltr; }
+    .goal-add-row .custom-price-input { width:72px; }
+    .goal-add-btn { min-height:38px; }
+    @media(min-width:701px){.workspace-panel { padding:16px; }.page-hero { padding:23px 20px; }}
 
     .icon-close {
       width: 34px;
@@ -418,7 +418,6 @@
     }
 
     .mode-btn.active { background: var(--surface); color: var(--brand); }
-    .drawer-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; }
     .store-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .store-tabs::-webkit-scrollbar { display: none; }
 
@@ -428,7 +427,7 @@
       border-radius: 12px;
       padding: 8px 12px;
       font-family: inherit;
-      text-align: left;
+      text-align: start;
       cursor: pointer;
       min-width: 126px;
       flex-shrink: 0;
@@ -467,7 +466,7 @@
       font-weight: 700;
       cursor: pointer;
       width: 100%;
-      text-align: left;
+      text-align: start;
     }
 
     .aisle-progress { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -481,7 +480,6 @@
     .aisle-row.checked .aisle-check { background: var(--emerald); border-color: var(--emerald); }
     .aisle-row.checked .aisle-name { text-decoration: line-through; }
 
-    .drawer-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
     .btn-secondary { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-whatsapp { flex: 2; height: 44px; border-radius: 12px; border: none; background: #16A34A; color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 
@@ -505,17 +503,16 @@
     }
     .goal-entry-hint { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    #goalBackdrop .drawer { max-height: 92dvh; }
     #goalConfirmBtn:disabled { opacity: 0.45; cursor: default; }
     .gtb-row .basket-item-title, .gtb-badge { overflow-wrap: anywhere; }
     .gtb-row .gtb-badge { white-space: normal; }
     .goal-form { display: flex; gap: 6px; }
-    #goalBody { overflow-x: hidden; }
     .goal-input {
       flex: 1; min-width: 0; height: 40px;
       border: 1px solid var(--border-strong); border-radius: 10px;
       padding: 0 12px; font-family: inherit; font-size: 13.5px; color: var(--ink); outline: none;
     }
+    .goal-go-btn:disabled,.goal-chips .chip:disabled { opacity:.55; cursor:default; }
     .goal-go-btn { border: none; background: var(--brand); color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 700; padding: 0 16px; border-radius: 10px; cursor: pointer; }
 
     .goal-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
@@ -587,7 +584,7 @@
     }
     .sabi-mobile-nav .sabi-feature-tab {
       width:min(20%,140px); min-width:0; display:grid; align-content:center; justify-items:center; gap:3px;
-      padding:2px; font-size:11px; line-height:1.18; text-align:center; white-space:normal;
+      padding:2px; font-size:11px; line-height:1.18; text-align:center; white-space:normal; text-decoration:none;
     }
     .sabi-mobile-nav svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
     .nav-glyph { position:relative; display:grid; }
@@ -616,10 +613,8 @@
     .grocery-icon.blue { --tile:#eaf3f5; --icon-ink:#3c6377; --icon-tint:#b2d8e5; }
     .grocery-icon.brown { --tile:#f6eee7; --icon-ink:#75503b; --icon-tint:#c99b7d; }
     #priceWorkspace .card-title { margin:0; font-size:16px; font-weight:800; line-height:1.23; overflow-wrap:anywhere; }
-    .card-translation { display:block; margin-top:3px; font:600 12px/1.23 'Heebo',sans-serif; color:#53645a; text-align:left; }
     #priceWorkspace .card-cat { margin:0; color:#617067; font:600 12px/1.3 'Heebo',sans-serif; white-space:normal; }
     .card-meta { display:flex; align-items:baseline; flex-wrap:wrap; column-gap:6px; }
-    .card-translation + .card-cat::before { content:'·'; display:inline-block; margin-right:6px; }
     #priceWorkspace .card-badges { flex-direction:column; align-items:flex-end; gap:4px; }
     #priceWorkspace .card-badges .quantity-controls { max-width:145px; }
     #priceWorkspace .low-badge { padding:3px 7px; }
@@ -628,7 +623,7 @@
     #priceWorkspace .winner-tag { color:#145538; background:#d7eddf; }
     #priceWorkspace .price-col { align-items:flex-start; }
     #priceWorkspace .price-hero { font-size:20px; }
-    #priceWorkspace .price-unit { margin-left:3px; }
+    #priceWorkspace .price-unit { margin-inline-start:3px; }
     #priceWorkspace .product-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
     #priceWorkspace .promo-pill { display:block; white-space:normal; overflow-wrap:anywhere; }
     #priceWorkspace .expand-btn { display:flex; align-items:center; justify-content:center; gap:6px; color:#265841; border-color:#dce5de; background:#fcfdfb; min-height:37px; }
@@ -642,7 +637,7 @@
     .prices-control-icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
     .prices-search { margin:0 0 14px; }
     .prices-search label { display:block; font-size:13px; font-weight:800; margin-bottom:5px; }
-    .prices-search .price-search-icon { position:absolute; pointer-events:none; inset:13px auto auto 13px; color:#506258; }
+    .prices-search .price-search-icon { position:absolute; pointer-events:none; inset-block-start:13px; inset-inline-start:13px; color:#506258; }
     .prices-search .search-input { padding:0 38px 0 39px; font-size:16px; }
     .prices-search p { margin:6px 0 0; }
     .prices-filterbox { margin:8px 0 15px; color:var(--ink-secondary); }
@@ -652,13 +647,17 @@
     .price-section-head h2 { font-size:18px; margin:0; letter-spacing:-.025em; }
     .price-section-head p { margin:3px 0 0; }
     #catalogStatus { margin:3px 0 9px; }
+    #legacyCarrefourNotice { margin:8px 0 0; padding:8px 10px; border:1px solid #e8ddaf; border-radius:9px; background:#fdf9ed; color:#63501c; }
+    .historical-price-note { color:#63501c; }
+    html:has(#goalActions:not([hidden])) { scroll-padding-bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom) + 78px); }
     #priceWorkspace [hidden] { display:none !important; }
+    .prices-search input:placeholder-shown,.store-find input:placeholder-shown,.goal-input:placeholder-shown { text-align:right; }
     .prices-search input::-webkit-search-cancel-button { display:none; }
     #catalogGrid .card-title { overflow-wrap:anywhere; }
-    #catalogGrid .match-row strong { white-space:nowrap; margin-left:8px; }
-    #catalogGrid .match-row { direction:ltr; }
+    #catalogGrid .match-row strong { white-space:nowrap; margin-inline-start:8px; }
+    #catalogGrid .match-row { direction:rtl; }
     #catalogGrid .match-info .store-pill { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
-    #catalogStatus button { margin-left:5px; }
+    #catalogStatus button { margin-inline-start:5px; }
     #moreCatalog { margin:9px 0 14px; }
     #storesDialog { color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:18px; width:min(560px,calc(100% - 24px)); max-height: min(740px,85dvh); padding:16px; }
     #storesDialog::backdrop { background:#15282088; }
@@ -673,8 +672,15 @@
     .branch-option select { font:inherit; font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--border-strong); border-radius:8px; min-height:40px; max-width:100%; }
     #branchCity { width:100%; font:inherit; padding:10px; margin:4px 0; border:1px solid var(--border-strong); border-radius:10px; }
     #branchCityLabel { font-size:13px; font-weight:800; }
-    #branchSources { margin-top:7px; }
-    #branchSources summary { cursor:pointer; color:var(--brand); }
+    .store-find,.manual-branch-form { display:grid; gap:5px; }
+    .store-find label,.manual-branch-form label { font-size:13px; font-weight:800; }
+    .store-find input,.manual-branch-form :is(input,select) { min-width:0; min-height:42px; width:100%; padding:7px 10px; border:1px solid var(--border-strong); border-radius:9px; font:inherit; }
+    .nearby-results,.branch-selected { display:flex; flex-wrap:wrap; gap:5px; }
+    .nearby-results .price-action,.branch-selected .price-action { min-height:34px; padding:5px 9px; }
+    .branch-selected { margin:6px 0; }
+    #moreBranches,#manualBranch,#branchSources { margin:9px 0; }
+    :is(#manualBranch,#branchSources) summary { color:var(--brand); font-weight:700; cursor:pointer; }
+    #storesDialog :is(button,input,select,summary):focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
     @media (min-width: 701px) {
       #priceWorkspace .card { padding:15px 17px; }
       .grocery-icon { width:46px; height:46px; }
@@ -692,30 +698,31 @@
       #priceWorkspace .filter-row:not(#storeFilterRow) { gap:5px; }
       #priceWorkspace .filter-row:not(#storeFilterRow) .chip { padding-inline:8px; font-size:12px; }
     }
+    @media(max-width:480px){
+      .gtb-row-main { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+      .gtb-row-main > .basket-item-meta { grid-column:1/-1; }
+      .gtb-row-main > .quantity-controls { align-items:flex-start; }
+      .gtb-row-main > .num { text-align:end!important; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="logo-wrap">
-        <img
-          src="logo.jpg"
-          alt="SabiPricez"
-          onload="this.style.display='block';"
-          onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='icon.jpg';}else{this.remove();document.getElementById('logoFallback').style.display='inline';}"
-        />
-        <span id="logoFallback" class="logo-fallback" style="display:none;">SabiPricez</span>
-      </div>
+      <a class="logo-wrap" href="#prices" aria-label="סבי פרייס, לעמוד המחירים">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h12l10 10-10 10L5 14Z"/><circle cx="10" cy="11" r="2"/><path d="M12 17h9m-9 4h5"/></svg>
+        <span>סבי פרייס</span>
+      </a>
       <div id="freshnessPill" class="freshness-pill">
         <span class="freshness-dot"></span>
-        <span id="freshnessText">Syncing...</span>
+        <span id="freshnessText">עדכון מחירים…</span>
       </div>
     </div>
   </header>
 
   <main class="container" id="priceWorkspace">
     <div class="prices-intro">
-      <div><h1>Prices</h1><p>Compare grocery prices across stores.</p></div>
+      <div><h1 id="pricesHeading" class="workspace-heading" tabindex="-1">מחירים</h1><p>השוואת מחירי מצרכים בחנויות שבחרת.</p></div>
       <svg viewBox="0 0 68 54" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 44h49" stroke="#c2d8c7" stroke-width="3"/>
         <path d="M21 29 27 14m19 15-6-15" stroke="#49795c" stroke-width="2.4"/>
@@ -725,125 +732,142 @@
         <path d="M53 13v7m-3.5-3.5h7M12 11v6m-3-3h6" stroke="#49795c" stroke-width="1.8"/>
       </svg>
     </div>
-    <section class="prices-setup" aria-label="Shopping stores">
-      <div><strong id="storeScope">Tel Aviv defaults</strong><small id="storeScopeDetail">Your original Walk and Drive stores</small></div>
-      <button id="chooseStores" class="price-action" type="button" aria-haspopup="dialog">Choose stores</button>
+    <section class="prices-setup" aria-label="חנויות להשוואה">
+      <div><strong id="storeScope">חנויות ברירת המחדל בתל אביב</strong><small id="storeScopeDetail">החנויות המקוריות בהליכה ובנסיעה</small></div>
+      <button id="chooseStores" class="price-action" type="button" aria-haspopup="dialog">בחירת חנויות</button>
     </section>
-    <section class="prices-search" aria-label="Product search">
-      <label for="searchInput">Search products</label>
+    <section class="prices-search" aria-label="חיפוש מוצרים">
+      <label for="searchInput">חיפוש מוצרים</label>
       <div class="search-box">
         <svg class="prices-control-icon price-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-        <input id="searchInput" class="search-input" type="search" autocomplete="off" maxlength="100" dir="auto" placeholder="Pears, lollipops, אגסים, or barcode" aria-describedby="searchHint" />
-        <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">×</button>
+        <input id="searchInput" class="search-input" type="search" autocomplete="off" maxlength="100" dir="auto" placeholder="שם מוצר או ברקוד" aria-describedby="searchHint" />
+        <button id="searchClear" class="search-clear" type="button" aria-label="ניקוי החיפוש">×</button>
       </div>
-      <p id="searchHint" class="price-note">Search staples and full price files from your selected stores.</p>
+      <p id="searchHint" class="price-note">החיפוש כולל את רשימת המוצרים הקבועים ואת קובצי המחירים של החנויות שבחרת.</p>
     </section>
     <details class="prices-filterbox" id="priceFilters">
-      <summary>Filters <span id="priceFilterCount"></span></summary>
+      <summary>סינון <span id="priceFilterCount"></span></summary>
         <div id="storeFilterRow" class="filter-row"></div>
         <div class="filter-row" id="priceFilterRow">
-          <button class="chip" id="toggleDeals" data-filter="deals">Active Promos</button>
-          <button class="chip" id="toggleLows" data-filter="lows">30-Day Lows</button>
-          <button class="chip" id="toggleWalkOnly" data-filter="walk">Walkable Only</button>
+          <button class="chip" id="toggleDeals" data-filter="deals">מבצעים פעילים</button>
+          <button class="chip" id="toggleLows" data-filter="lows">שפל של 30 יום</button>
+          <button class="chip" id="toggleWalkOnly" data-filter="walk">רק חנויות בהליכה</button>
         </div>
         <div id="catStrip" class="cat-strip"></div>
       </details>
     <section aria-labelledby="catalogTitle" id="catalogSection" hidden>
-      <div class="price-section-head"><h2 id="catalogTitle">Store catalog results</h2></div>
+      <div class="price-section-head"><h2 id="catalogTitle">תוצאות מקובצי המחירים</h2></div>
       <p class="price-note" role="status" id="catalogStatus"></p>
       <div class="cards-grid" id="catalogGrid"></div>
-      <button class="price-action" id="moreCatalog" type="button" hidden>Show more products</button>
+      <button class="price-action" id="moreCatalog" type="button" hidden>הצגת מוצרים נוספים</button>
     </section>
     <section aria-labelledby="staplesTitle" id="staplesSection">
       <div class="price-section-head" id="staplesHeading">
-        <h2 id="staplesTitle">Staples</h2><p class="price-note" id="staplesDetail">Your regular groceries, with available deals and price history.</p>
+        <h2 id="staplesTitle">מצרכים קבועים</h2><p class="price-note" id="staplesDetail">המצרכים הקבועים, עם מבצעים והיסטוריית מחירים כשיש מידע.</p>
+        <p class="price-note" id="legacyCarrefourNotice" hidden></p>
       </div>
-      <div id="cardsGrid" class="cards-grid"><div class="empty-state">Loading prices...</div></div>
+      <div id="cardsGrid" class="cards-grid"><div class="empty-state">המחירים בטעינה…</div></div>
     </section>
   </main>
 
-  <section id="agentWorkspace" aria-label="Sabi Agent" hidden>
-    <p class="sabi-pane-note" id="agentOffline" hidden>Connect to the internet to open your private workspace.</p>
-    <p id="agentAccessNote" class="sabi-sr-only">Sign in with your private Sabi Agent account. Your sign-in stays in this workspace.</p>
-    <iframe aria-describedby="agentAccessNote" id="agentFrame" title="Sabi Agent sign-in and private workspace" sandbox="allow-scripts allow-same-origin allow-forms" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
-  </section>
+  <main id="agentWorkspace" aria-labelledby="privateHeading" hidden>
+    <h1 id="privateHeading" class="sabi-sr-only workspace-heading" tabindex="-1">מזווה</h1>
+    <p class="sabi-pane-note" id="agentOffline" hidden>כדי לפתוח את האזור האישי צריך להתחבר לאינטרנט.</p>
+    <p id="agentAccessNote" class="sabi-sr-only">כניסה לחשבון כדי לראות את המזווה ואת תוכנית הקניות שלך.</p>
+    <iframe aria-describedby="agentAccessNote" id="agentFrame" title="כניסה לאזור האישי" sandbox="allow-scripts allow-same-origin allow-forms" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+  </main>
 
   <dialog id="storesDialog" aria-labelledby="storesTitle">
-    <div class="store-dialog-head"><h2 id="storesTitle">Choose your stores</h2><button class="icon-close" id="closeStores" type="button" aria-label="Close stores">×</button></div>
-    <p class="price-note">Pick a city, then mark nearby branches Walk or Drive. Saved on this device. No location access needed.</p>
-    <label id="branchCityLabel" for="branchCity">City or area</label><select id="branchCity"></select>
+    <div class="store-dialog-head"><h2 id="storesTitle">בחירת חנויות</h2><button class="icon-close" id="closeStores" type="button" aria-label="סגירת בחירת חנויות">×</button></div>
+    <p class="price-note">בוחרים יישוב ומסמנים את הסניפים שמתאימים להליכה או לנסיעה. הבחירה נשמרת במכשיר הזה.</p>
+    <div class="store-find">
+      <label for="branchQuery">חיפוש יישוב, חנות או כתובת</label>
+      <input id="branchQuery" type="search" placeholder="שם יישוב, חנות או רחוב" autocomplete="off" maxlength="100" dir="auto" />
+      <label id="branchCityLabel" for="branchCity">יישוב</label><select id="branchCity"></select>
+      <button class="price-action" id="nearbyCities" type="button" hidden>הצעת יישובים לפי המיקום שלי</button>
+      <p id="nearbyStatus" class="price-note" role="status" hidden></p>
+      <div id="nearbyResults" class="nearby-results" hidden></div>
+    </div>
     <p id="branchCoverage" class="price-note" role="status"></p>
+    <div id="branchSelected" class="branch-selected" hidden></div>
     <div id="branchOptions"></div>
-    <details id="branchSources"><summary>Price sources and coverage</summary><div id="branchSourceList"></div></details>
-    <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button">Use Tel Aviv defaults</button><button class="price-action primary" id="applyStores" type="button">Save my stores</button></div>
+    <button class="price-action" id="moreBranches" type="button" hidden>הצגת עוד חנויות</button>
+    <details id="manualBranch">
+      <summary>החנות שלי לא מופיעה</summary>
+      <form id="manualBranchForm" class="manual-branch-form">
+        <p class="price-note">אפשר לשמור חנות ידנית במכשיר. לא יהיו לה מחירים להשוואה.</p>
+        <label for="manualBranchName">שם החנות</label><input id="manualBranchName" maxlength="60" required dir="auto" />
+        <label for="manualBranchAddress">יישוב או כתובת</label><input id="manualBranchAddress" maxlength="100" required dir="auto" />
+        <label for="manualBranchTravel">דרך הגעה</label><select id="manualBranchTravel"><option value="walk">הליכה</option><option value="drive">נסיעה</option></select>
+        <button class="price-action" id="manualBranchSave" type="submit">הוספת חנות ידנית</button>
+      </form>
+    </details>
+    <details id="branchSources"><summary>מקורות המחירים והכיסוי</summary><div id="branchSourceList"></div></details>
+    <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button">חזרה לחנויות בתל אביב</button><button class="price-action primary" id="applyStores" type="button">שמירת החנויות</button></div>
   </dialog>
 
-  <nav class="sabi-mobile-nav" aria-label="SabiPricez features">
-    <button class="sabi-feature-tab" id="mobilePrices" type="button" aria-current="page" aria-controls="priceWorkspace">
+  <main class="container" id="basketWorkspace" aria-labelledby="basketHeading" hidden>
+    <header class="page-hero">
+      <span class="page-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5zM6 10l3-6m9 6-3-6m-5 10v3m4-3v3"/></svg></span>
+      <div><h1 id="basketHeading" class="workspace-heading" tabindex="-1">הסל שלי</h1><p>השוואה בין החנויות שבחרת ורשימת קניות שאפשר לסמן בחנות.</p></div>
+    </header>
+    <div class="mode-switch" id="basketModes" role="group" aria-label="תצוגת הסל" hidden>
+      <button id="modePlanBtn" class="mode-btn active" type="button" data-mode="plan" aria-pressed="true">השוואת סל</button>
+      <button id="modeAisleBtn" class="mode-btn" type="button" data-mode="aisle" aria-pressed="false">רשימה בחנות</button>
+    </div>
+    <div id="drawerBody" class="workspace-flow"></div>
+    <div id="basketActions" class="workspace-actions" hidden>
+      <button id="clearBasketBtn" class="btn-secondary" type="button">ריקון הסל</button>
+      <button id="shareWhatsappBtn" class="btn-whatsapp" type="button">שיתוף בוואטסאפ</button>
+    </div>
+  </main>
+
+  <main class="container" id="goalWorkspace" aria-labelledby="goalHeading" hidden>
+    <header class="page-hero">
+      <span class="page-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4v5M5.5 6.5h5M16 3v4m-2-2h4M4 12h16l-2 8H6zM10 15v2m4-2v2"/></svg></span>
+      <div><h1 id="goalHeading" class="workspace-heading" tabindex="-1">ממטרה לסל</h1><p>הופכים מתכון, תקציב או השלמת מצרכים לטיוטת סל.</p></div>
+    </header>
+    <div class="workspace-panel">
+      <label for="goalInput">מה מתכננים לקנות?</label>
+      <form id="goalForm" class="goal-form">
+        <input id="goalInput" class="goal-input" type="text" dir="auto" maxlength="180" placeholder="למשל: שקשוקה ל־4" />
+        <button type="submit" id="goalBuildBtn" class="goal-go-btn">יצירת טיוטה</button>
+      </form>
+      <p id="goalLoadNote" class="price-note" hidden>רשימת המצרכים בטעינה. בינתיים אפשר להתחיל מטיוטה ריקה.</p>
+      <div id="goalChips" class="goal-chips" aria-label="רעיונות להתחלה"></div>
+    </div>
+    <div id="goalBody" class="workspace-flow"></div>
+    <div id="goalActions" class="workspace-actions" hidden>
+      <button id="goalCancelBtn" class="btn-secondary" type="button">מחיקת טיוטה</button>
+      <button id="goalConfirmBtn" class="btn-whatsapp" type="button">הוספה לסל</button>
+    </div>
+  </main>
+
+  <nav class="sabi-mobile-nav" aria-label="ניווט ראשי">
+    <a class="sabi-feature-tab" id="mobilePrices" href="#prices" aria-current="page" aria-controls="priceWorkspace">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 4.5h8.7l7.3 7.3a2 2 0 0 1 0 2.8l-4.9 4.9a2 2 0 0 1-2.8 0L4.5 12V4.5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg>
-      <span>Prices</span>
-    </button>
-    <button class="sabi-feature-tab" id="basketFab" type="button" aria-label="Basket" aria-haspopup="dialog">
+      <span>מחירים</span>
+    </a>
+    <a class="sabi-feature-tab" id="basketFab" href="#basket" aria-controls="basketWorkspace" aria-label="הסל שלי">
       <span class="nav-glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5zM6 10l3-6m9 6-3-6m-5 10v3m4-3v3"/></svg><span id="basketCountBadge" class="basket-count num" hidden>0</span></span>
-      <span>Basket</span>
-    </button>
-    <button class="sabi-feature-tab" id="goalEntryBtn" type="button" aria-haspopup="dialog" aria-controls="goalBackdrop">
+      <span>הסל שלי</span>
+    </a>
+    <a class="sabi-feature-tab" id="goalEntryBtn" href="#goal-to-basket" aria-controls="goalWorkspace">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4v5M5.5 6.5h5M16 3v4m-2-2h4M4 12h16l-2 8H6zM10 15v2m4-2v2"/></svg>
-      <span>Goal to Basket</span>
-    </button>
-    <button class="sabi-feature-tab" id="mobilePantry" type="button" aria-controls="agentWorkspace">
+      <span>ממטרה לסל</span>
+    </a>
+    <a class="sabi-feature-tab" id="mobilePantry" href="#pantry" aria-controls="agentWorkspace">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm-1 8h14M9 8h1m4 0h1m-6 8h1m4 0h1"/></svg>
-      <span>Pantry</span>
-    </button>
-    <button class="sabi-feature-tab" id="mobilePlan" type="button" aria-controls="agentWorkspace">
+      <span>מזווה</span>
+    </a>
+    <a class="sabi-feature-tab" id="mobilePlan" href="#shopping-plan" aria-controls="agentWorkspace">
       <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2m-6 7 1.5 1.5L14 10m-5 7h6"/></svg>
-      <span>Shopping Plan</span>
-    </button>
+      <span>תכנון קניות</span>
+    </a>
   </nav>
 
-  <div id="goalBackdrop" class="drawer-backdrop">
-    <div class="drawer" role="dialog" aria-modal="true" aria-label="Goal to Basket">
-      <div class="drawer-header">
-        <div class="drawer-top-row">
-          <div class="drawer-title">Goal to Basket</div>
-          <button id="closeGoalBtn" class="icon-close" type="button" aria-label="Close">x</button>
-        </div>
-        <form id="goalForm" class="goal-form">
-          <input id="goalInput" class="goal-input" type="text" dir="auto" maxlength="180" aria-label="Shopping goal" placeholder="shakshuka for four &middot; שקשוקה ל-4 &middot; 3 dinners under ₪150" />
-          <button type="submit" class="goal-go-btn">Build</button>
-        </form>
-        <div id="goalChips" class="goal-chips"></div>
-      </div>
-      <div id="goalBody" class="drawer-body"></div>
-      <div class="drawer-footer">
-        <button id="goalCancelBtn" class="btn-secondary" type="button">Cancel</button>
-        <button id="goalConfirmBtn" class="btn-whatsapp" type="button">Add to Basket</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="drawerBackdrop" class="drawer-backdrop">
-    <div class="drawer" role="dialog" aria-modal="true">
-      <div class="drawer-header">
-        <div class="drawer-top-row">
-          <div class="drawer-title">Smart Basket</div>
-          <button id="closeDrawerBtn" class="icon-close" type="button" aria-label="Close">x</button>
-        </div>
-        <div class="mode-switch">
-          <button id="modePlanBtn" class="mode-btn active" type="button" data-mode="plan">Plan at Home</button>
-          <button id="modeAisleBtn" class="mode-btn" type="button" data-mode="aisle">Shop in Aisle</button>
-        </div>
-      </div>
-      <div id="drawerBody" class="drawer-body"></div>
-      <div class="drawer-footer">
-        <button id="clearBasketBtn" class="btn-secondary" type="button">Clear</button>
-        <button id="shareWhatsappBtn" class="btn-whatsapp" type="button">Share to WhatsApp</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const CACHE_KEY = "sabipricez_cache_v9";
+    const CACHE_KEY = "sabipricez_cache_v10";
     const BASKET_KEY = "sabipricez_basket_v3";
     const WEIGHT_STEP = 250;
     const WEIGHT_PRESETS = [250, 500, 1000];
@@ -891,34 +915,53 @@
       else if (s.indexOf("שופרסל") !== -1) cls = "store-shufersal";
       else if (s.indexOf("קרפור") !== -1) cls = "store-carrefour";
       else if (s.indexOf("am:pm") !== -1) cls = "store-ampm";
-      return { cls: cls, isWalk: isWalk, tag: isWalk ? "Walk" : "Drive" };
+      return { cls: cls, isWalk: isWalk, tag: isWalk ? "הליכה" : "נסיעה" };
     }
 
     function updateFreshness(updatedAt, isCached) {
       const pill = document.getElementById("freshnessPill");
       const text = document.getElementById("freshnessText");
-      if (!updatedAt) {
-        text.textContent = "Offline / Check Data";
-        return;
-      }
-      const parsed = new Date(String(updatedAt).replace(" ", "T") + "+02:00");
-      if (isNaN(parsed.getTime())) {
-        text.textContent = String(updatedAt);
-        return;
-      }
-      const diffHrs = Math.max(0, Math.round((Date.now() - parsed.getTime()) / 3600000));
-      const suffix = isCached ? "Cached" : "Live";
-      if (Date.now() - parsed.getTime() < 3600000) {
-        text.textContent = "Updated now · " + suffix;
-        pill.classList.remove("stale");
-      } else if (diffHrs <= 24) {
-        text.textContent = "Updated " + diffHrs + "h ago · " + suffix;
-        pill.classList.remove("stale");
-      } else {
-        const days = Math.floor(diffHrs / 24);
-        text.textContent = "Updated " + days + "d ago";
+      const stamp = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(String(updatedAt || ""));
+      if (!stamp) {
+        text.textContent = "אין עדכון מחירים";
         pill.classList.add("stale");
+        return;
       }
+      const [,year,month,day,clock]=stamp;
+      // The scraper writes Israeli local wall time, occasionally in a different UTC offset.
+      // Display that recorded time directly; never label the timestamp as an offer date.
+      text.textContent = `${isCached ? "עדכון שמור" : "עדכון מחירים"}: ${day}.${month}, ${clock}`;
+      pill.classList.toggle("stale",Date.parse(israelDay()) - Date.parse(`${year}-${month}-${day}`) > 86400000);
+    }
+
+    const israelDayFormatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone:"Asia/Jerusalem", year:"numeric", month:"2-digit", day:"2-digit"
+    });
+    function israelDay(date = new Date()) {
+      const parts = Object.fromEntries(israelDayFormatter.formatToParts(date).map(p=>[p.type,p.value]));
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    }
+    function legacyCarrefourSnapshot(storeLabel) {
+      const branch = (appData.stores || []).find(s=>s.chain==="YAYNO_BITAN_AND_CARREFOUR" && Number(s.store_id)===116);
+      if (!branch || (storeLabel && storeLabel!==branch.label)) return null;
+      const source=appData.price_sources?.[branch.label];
+      const day=typeof source?.day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(source.day) ? source.day : "";
+      const stamp=Date.parse(day);
+      const valid=Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0,10)===day;
+      const age=(Date.parse(israelDay())-stamp)/86400000;
+      const dated=valid && age>=0;
+      if (dated && age<2 && ["feed","carrefour_cache"].includes(source?.kind)) return null;
+      return {date:dated ? day.split("-").reverse().join(".") : "",branch};
+    }
+    function renderLegacyCarrefourNotice(historical) {
+      const note=document.getElementById("legacyCarrefourNotice");
+      const shown=historical && (!state.storeFilters.length || state.storeFilters.includes(historical.branch.label));
+      note.hidden=!shown;
+      note.textContent=!shown ? "" : `קרפור סיטי בדיזנגוף: ${historical.date ? "מחירים מ־"+historical.date : "אין תאריך מחיר מאומת"}. מחירי המצרכים האלה מוצגים לעיון בלבד, ללא מבצעים, השוואה או אומדן סל.`;
+    }
+    function validPublicPrices(data) {
+      return data && Array.isArray(data.items) && data.items.length && Array.isArray(data.stores) &&
+        !data.stores.some(s=>s.chain==="RAMI_LEVY" && Number(s.store_id)===17);
     }
 
     function renderStoreFilters() {
@@ -933,10 +976,10 @@
         return;
       }
       const isAll = state.storeFilters.length === 0;
-      let html = '<button type="button" class="chip store-chip ' + (isAll ? "active" : "") + '" data-store="All">All Stores</button>';
+      let html = '<button type="button" class="chip store-chip ' + (isAll ? "active" : "") + '" data-store="All">כל החנויות</button>';
       for (let i = 0; i < activeStores.length; i++) {
         const s = activeStores[i];
-        const tag = s.tier === "neighborhood" ? "Walk" : "Drive";
+        const tag = s.tier === "neighborhood" ? "הליכה" : "נסיעה";
         const active = state.storeFilters.indexOf(s.label) !== -1 ? "active" : "";
         html += '<button type="button" class="chip store-chip ' + active + '" data-store="' + esc(s.label) + '">' + tag + ': ' + esc(s.short_name || s.label) + '</button>';
       }
@@ -958,7 +1001,7 @@
       for (let i = 0; i < cats.length; i++) {
         const c = cats[i];
         const active = state.category === c ? "active" : "";
-        html += '<button type="button" class="cat-pill ' + active + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+        html += '<button type="button" class="cat-pill ' + active + '" data-cat="' + esc(c) + '">' + esc(c === "All" ? "הכול" : c) + '</button>';
       }
       document.getElementById("catStrip").innerHTML = html;
     }
@@ -983,7 +1026,13 @@
     }
 
     function catalogItem(name) { return (appData.items || []).find(it => it.name === name) || priceCatalog?.basketItem(name); }
-    function basketTitle(key) { return priceCatalog?.basketName(key) || key; }
+    function localProductName(value) {
+      const name = String(value || "");
+      const hebrew = name.match(/^(.*?)\s+\(([^()]*[א-ת][^()]*)\)$/u)?.[2];
+      if (!hebrew) return name;
+      return /^Eggs 12-Pack/.test(name) ? "ביצים, מארז 12" : hebrew;
+    }
+    function basketTitle(key) { return priceCatalog?.basketName(key) || localProductName(key); }
     function modeOf(match) {
       return match?.sale_mode === "weight" || match?.sale_mode === "count" ? match.sale_mode : "legacy";
     }
@@ -994,9 +1043,9 @@
       if (modes.has("count")) return "count";
       return modes.has("weight") ? "weight" : "legacy";
     }
-    function weightLabel(grams) { return grams >= 1000 ? (grams / 1000) + " kg" : grams + " g"; }
+    function weightLabel(grams) { return grams >= 1000 ? (grams / 1000) + " ק״ג" : grams + " גרם"; }
     function qtyLabel(mode, qty) {
-      return mode === "weight" ? weightLabel(qty) : mode === "count" ? qty + "×" : qty + " (unit unconfirmed)";
+      return mode === "weight" ? weightLabel(qty) : mode === "count" ? qty + "×" : qty + " (יחידת מידה לא ידועה)";
     }
     function stepFor(mode) { return mode === "weight" ? WEIGHT_STEP : 1; }
     function draftQty(mode, amount) {
@@ -1044,13 +1093,17 @@
         state.customItems.reduce((n, item) => n + Number(item.qty || 1), 0);
       document.getElementById("basketCountBadge").textContent = String(count);
       document.getElementById("basketCountBadge").hidden = count === 0;
-      document.getElementById("basketFab").setAttribute("aria-label", count ? `Basket, ${count} items` : "Basket");
+      document.getElementById("basketFab").setAttribute("aria-label", count ? `הסל שלי, ${count} פריטים` : "הסל שלי");
+    }
+    function refreshShoppingPages() {
+      if (!document.getElementById("basketWorkspace").hidden) renderBasketDrawer();
+      if (!document.getElementById("goalWorkspace").hidden) gtbRenderBody();
     }
     function syncBasket() {
       saveState();
       updateBasketBadge();
       renderCards();
-      if (document.getElementById("drawerBackdrop").classList.contains("open")) renderBasketDrawer();
+      if (!document.getElementById("basketWorkspace").hidden) renderBasketDrawer();
     }
     function quantityControls(mode, qty, attr, canRemove) {
       const weight = mode === "weight";
@@ -1058,14 +1111,14 @@
       const btn = (label, title, action, className, pressed = "") =>
         '<button type="button" class="' + className + '" aria-label="' + title + '" ' + attr +
         ' data-quantity-action="' + action + '"' + pressed + '>' + label + '</button>';
-      const title = weight ? "250 g" : "one";
+      const title = weight ? "250 גרם" : "יחידה";
       const stepper = qty > 0
-        ? '<div class="stepper">' + ((canRemove || qty > step) ? btn("−", "Decrease by " + title, "minus", "stepper-btn") : '') +
+        ? '<div class="stepper">' + ((canRemove || qty > step) ? btn("−", "הפחתה של " + title, "minus", "stepper-btn") : '') +
           '<span class="stepper-qty num">' + (weight ? weightLabel(qty) : qty) + '</span>' +
-          btn("+", "Increase by " + title, "plus", "stepper-btn add-primary") + '</div>'
-        : (weight ? '' : btn("+", "Add one", "plus", "stepper-btn add-primary"));
+          btn("+", "הוספה של " + title, "plus", "stepper-btn add-primary") + '</div>'
+        : (weight ? '' : btn("+", "הוספת יחידה", "plus", "stepper-btn add-primary"));
       const presets = weight ? '<div class="quantity-presets">' + WEIGHT_PRESETS.map(grams =>
-        btn(weightLabel(grams), "Set " + weightLabel(grams), grams, "quantity-pill", ' aria-pressed="' + (qty === grams) + '"')).join("") + '</div>' : '';
+        btn(weightLabel(grams), "בחירת כמות: " + weightLabel(grams), grams, "quantity-pill", ' aria-pressed="' + (qty === grams) + '"')).join("") + '</div>' : '';
       return '<div class="quantity-controls">' + stepper + presets + '</div>';
     }
     function adjustQty(mode, qty, action, minimum) {
@@ -1075,10 +1128,10 @@
     }
     function basketModeChoices(name, qty) {
       const attrs = ' data-legacy-item="' + esc(name) + '"';
-      return '<div class="quantity-controls"><span class="quantity-label">Saved: ' + qty + ' · choose unit to edit</span>' +
+      return '<div class="quantity-controls"><span class="quantity-label">כמות שמורה: ' + qty + ' · יש לבחור יחידת מידה</span>' +
         '<div class="quantity-modes"><button type="button" class="quantity-pill"' + attrs + ' data-resolve="weight">' + weightLabel(qty * 1000) + '</button>' +
-        '<button type="button" class="quantity-pill"' + attrs + ' data-resolve="count">' + qty + ' packs/units</button>' +
-        '<button type="button" class="quantity-pill"' + attrs + ' data-resolve="remove">Remove</button></div></div>';
+        '<button type="button" class="quantity-pill"' + attrs + ' data-resolve="count">' + qty + ' אריזות או יחידות</button>' +
+        '<button type="button" class="quantity-pill"' + attrs + ' data-resolve="remove">הסרה</button></div></div>';
     }
     function handleBasketQuantity(e) {
       const legacy = e.target.closest("[data-legacy-item]");
@@ -1102,7 +1155,7 @@
       return quantityControls(mode, qty, 'data-item="' + esc(name) + '" data-basket-mode="' + mode + '"', true);
     }
 
-    function getFilteredMatches(item) {
+    function getFilteredMatches(item, historicalStore = legacyCarrefourSnapshot()?.branch.label) {
       let matches = Array.isArray(item.matches) ? item.matches : [];
       if (state.storeFilters.length > 0) {
         matches = matches.filter(function (m) {
@@ -1113,9 +1166,9 @@
         matches = matches.filter(function (m) { return getStoreMeta(m.short_store, m.store).isWalk; });
       }
       if (state.onlyDeals) {
-        matches = matches.filter(function (m) { return m.promo && m.promo.promo_unit_price && modeOf(m) === "count"; });
+        matches = matches.filter(function (m) { return (m.store !== historicalStore || m.catalogAsOf) && m.promo && m.promo.promo_unit_price && modeOf(m) === "count"; });
       }
-      return matches.slice().sort((a, b) => (a.catalogAsOf && b.catalogAsOf ?
+      return matches.slice().sort((a, b) => Number(a.store === historicalStore && !a.catalogAsOf) - Number(b.store === historicalStore && !b.catalogAsOf) || (a.catalogAsOf && b.catalogAsOf ?
         (Number(priceCatalog.isFresh(b.catalogAsOf)) - Number(priceCatalog.isFresh(a.catalogAsOf))) : 0) || displayRate(a) - displayRate(b));
     }
 
@@ -1176,20 +1229,22 @@
       const [tone, artwork] = groceryShapes[kind];
       return '<div class="card-identity"><span class="grocery-icon ' + tone + '" aria-hidden="true">' +
         '<svg viewBox="0 0 24 24" focusable="false">' + artwork + '</svg></span>' +
-        '<div class="card-title-group"><h2 class="card-title" dir="auto">' + esc(title) + '</h2>' +
-        '<div class="card-meta">' + (translation ? '<span class="card-translation" lang="he"><bdi>' + esc(translation[2]) + '</bdi></span>' : '') +
-        '<span class="card-cat"><bdi>' + esc(item.category || 'Groceries') + '</bdi></span></div></div></div>';
+        '<div class="card-title-group"><h2 class="card-title" dir="auto">' + esc(localProductName(name)) + '</h2>' +
+        '<div class="card-meta">' +
+        '<span class="card-cat"><bdi>' + esc(item.category || 'מצרכים') + '</bdi></span></div></div></div>';
     }
 
-    function renderMatchRow(m, isWinner, isWalkHighlight) {
+    function renderMatchRow(m, isWinner, isWalkHighlight, legacy = legacyCarrefourSnapshot(m.store)) {
       const meta = getStoreMeta(m.short_store, m.store);
-      const effUp = displayRate(m);
-      const baseUp = Number((m.unit_price !== undefined && m.unit_price !== null ? m.unit_price : effUp) || effUp) || effUp;
+      const historical = m.store === legacy?.branch.label && !m.catalogAsOf ? legacy : null;
+      const referenceRate = Number((modeOf(m) === "count" ? m.price : m.unit_price) || m.price) || 0;
+      const effUp = historical ? referenceRate : displayRate(m);
+      const baseUp = historical ? referenceRate : Number((m.unit_price !== undefined && m.unit_price !== null ? m.unit_price : effUp) || effUp) || effUp;
       const shelf = Number((m.price !== undefined && m.price !== null ? m.price : effUp) || effUp) || effUp;
       const hasDiscount = effUp < baseUp - 0.01;
       const isOpenPromo = !!(m.promo && m.promo.promo_unit_price && modeOf(m) === "count");
-      const promoHtml = m.promo
-        ? '<div class="promo-pill ' + (isOpenPromo ? "active-deal" : "info-deal") + '">' + (isOpenPromo ? "PROMO: " : "INFO: ") + esc(m.promo.desc) + '</div>'
+      const promoHtml = !historical && m.promo
+        ? '<div class="promo-pill ' + (isOpenPromo ? "active-deal" : "info-deal") + '">' + (isOpenPromo ? "מבצע: " : "פרטי המבצע: ") + esc(m.promo.desc) + '</div>'
         : "";
 
       return (
@@ -1197,39 +1252,43 @@
           '<div class="match-info">' +
             '<div class="match-top-line">' +
               '<span class="store-pill ' + meta.cls + '">' + meta.tag + ' · ' + esc(m.short_store || m.store) + '</span>' +
-              (isWinner ? '<span class="winner-tag">Best rate</span>' : '') +
-              (!isWinner && isWalkHighlight ? '<span class="walk-tag">Best Walk</span>' : '') +
+              (!historical && isWinner ? '<span class="winner-tag">המחיר הנמוך ביותר</span>' : '') +
+              (!historical && !isWinner && isWalkHighlight ? '<span class="walk-tag">הזול בהליכה</span>' : '') +
             '</div>' +
             '<div class="product-name" title="' + esc(m.product) + '">' + esc(m.product) + '</div>' +
             promoHtml +
+            (historical ? '<div class="price-note historical-price-note">' + (historical.date ? 'מחיר מדף מ־' + esc(historical.date) : 'תאריך מחיר לא מאומת') + ' · לעיון בלבד</div>' : '') +
           '</div>' +
           '<div class="price-col num">' +
             '<div>' +
               '<span class="price-hero">₪' + effUp.toFixed(2) + '</span>' +
-              '<span class="price-unit">' + (m.catalogAsOf && modeOf(m) === "legacy" ? 'Listed' : '/ ' + esc(m.unit || "יח'")) + '</span>' +
+              '<span class="price-unit">' + (m.catalogAsOf && modeOf(m) === "legacy" ? 'מחיר מדווח' : '/ ' + esc(m.unit || "יח'")) + '</span>' +
             '</div>' +
             '<div class="price-sub">' +
               (hasDiscount ? '<span class="price-strike">₪' + baseUp.toFixed(2) + '</span>' : '') +
-              (m.catalogAsOf && !priceCatalog.isFresh(m.catalogAsOf) ? 'Older file · ' : '') + 'Shelf ₪' + shelf.toFixed(2) +
+              (m.catalogAsOf && !priceCatalog.isFresh(m.catalogAsOf) ? 'קובץ ישן · ' : '') + 'מחיר מדף ₪' + shelf.toFixed(2) +
             '</div>' +
           '</div>' +
         '</div>'
       );
     }
 
-    function renderCards(errorDetail) {
+    function renderCards() {
       const grid = document.getElementById("cardsGrid");
       const items = Array.isArray(appData.items) ? appData.items : [];
       priceCatalog?.renderResults();
-      document.getElementById("priceFilterCount").textContent = [state.storeFilters.length > 0, state.walkOnly, state.onlyDeals, state.onlyLows, state.category !== "All"].filter(Boolean).length ? "· active" : "";
+      const historical = legacyCarrefourSnapshot();
+      const historicalStore = historical?.branch.label;
+      renderLegacyCarrefourNotice(historical);
+      const low = item => item.trend?.is_low && (!historicalStore || item.matches?.[0]?.store !== historicalStore);
+      document.getElementById("priceFilterCount").textContent = [state.storeFilters.length > 0, state.walkOnly, state.onlyDeals, state.onlyLows, state.category !== "All"].filter(Boolean).length ? "· פעיל" : "";
       document.getElementById("staplesHeading").hidden = false;
 
       if (!items.length) {
-        const detailHtml = errorDetail ? "<br/><small>" + esc(errorDetail) + "</small>" : "";
         grid.innerHTML =
           '<div class="empty-state">' +
-            '<div>Unable to load <code>data.json</code>' + detailHtml + '.</div>' +
-            '<button type="button" class="retry-btn" id="retryLoadBtn">Retry Load</button>' +
+            '<div>לא ניתן היה לטעון את המחירים.</div>' +
+            '<button type="button" class="retry-btn" id="retryLoadBtn">ניסיון חוזר</button>' +
           '</div>';
         const retryBtn = document.getElementById("retryLoadBtn");
         if (retryBtn) retryBtn.addEventListener("click", function () { loadPrices(true); });
@@ -1239,9 +1298,9 @@
       const filtered = items.filter(function (item) {
         if (!item || !item.name) return false;
         if (state.category !== "All" && item.category !== state.category) return false;
-        const matches = getFilteredMatches(item);
+        const matches = getFilteredMatches(item, historicalStore);
         if (matches.length === 0) return false;
-        if (state.onlyLows && !(item.trend && item.trend.is_low)) return false;
+        if (state.onlyLows && !low(item)) return false;
         if (state.search) {
           const inTitle = String(item.name).toLowerCase().indexOf(state.search) !== -1;
           const inProducts = matches.some(function (m) {
@@ -1254,17 +1313,17 @@
 
       if (filtered.length === 0) {
         document.getElementById("staplesHeading").hidden = !!state.search;
-        grid.innerHTML = state.search ? '' : '<div class="empty-state">No matching staples. Try clearing a filter or selecting another store.</div>';
+        grid.innerHTML = state.search ? '' : '<div class="empty-state">לא נמצאו מצרכים מתאימים. אפשר לנקות את הסינון או לבחור חנות אחרת.</div>';
         return;
       }
 
       let html = "";
       for (let i = 0; i < filtered.length; i++) {
         const item = filtered[i];
-        const matches = getFilteredMatches(item);
+        const matches = getFilteredMatches(item, historicalStore);
         const quantities = state.basket[item.name] || {};
         const isExpanded = !!state.expanded[item.name];
-        const isLow = !!(item.trend && item.trend.is_low);
+        const isLow = low(item);
 
         let visibleMatches = [];
         let walkHighlightIdx = -1;
@@ -1274,7 +1333,7 @@
           visibleMatches.push(matches[0]);
           let firstWalkIdx = -1;
           for (let k = 1; k < matches.length; k++) {
-            if (getStoreMeta(matches[k].short_store, matches[k].store).isWalk) {
+            if ((matches[k].store !== historicalStore || matches[k].catalogAsOf) && getStoreMeta(matches[k].short_store, matches[k].store).isWalk) {
               firstWalkIdx = k;
               break;
             }
@@ -1297,19 +1356,19 @@
         const modes = modesFor(item);
         const choices = ["weight", "count"].filter(mode => modes.has(mode) || quantities[mode]);
         const stepperHtml = choices.map(mode =>
-          (choices.length > 1 ? '<span class="quantity-label">' + (mode === "weight" ? "By weight" : "Packs/units") + '</span>' : '') +
+          (choices.length > 1 ? '<span class="quantity-label">' + (mode === "weight" ? "לפי משקל" : "אריזות או יחידות") + '</span>' : '') +
           basketQuantityControls(item.name, mode, quantities[mode] || 0)).join("") +
           (quantities.legacy ? basketModeChoices(item.name, quantities.legacy) :
-            choices.length ? '' : '<span class="quantity-label">Sale unit unverified</span>' + (priceCatalog?.custom ? '' : basketQuantityControls(item.name, "legacy", 0)));
+            choices.length ? '' : '<span class="quantity-label">יחידת מכירה לא מאומתת</span>' + (priceCatalog?.custom ? '' : basketQuantityControls(item.name, "legacy", 0)));
         const expandLabel = isExpanded
-          ? "Show top picks"
+          ? "הצגת האפשרויות המובילות"
           : (uniqueStores > 1
-              ? "Compare all " + uniqueStores + " stores (" + matches.length + " options)"
-              : "Show all " + matches.length + " options");
+              ? "השוואת " + uniqueStores + " חנויות (" + matches.length + " אפשרויות)"
+              : "הצגת כל " + matches.length + " האפשרויות");
 
         let rowsHtml = "";
         for (let idx = 0; idx < visibleMatches.length; idx++) {
-          rowsHtml += renderMatchRow(visibleMatches[idx], !priceCatalog?.custom && idx === 0, !priceCatalog?.custom && idx === walkHighlightIdx);
+          rowsHtml += renderMatchRow(visibleMatches[idx], !priceCatalog?.custom && idx === 0, !priceCatalog?.custom && idx === walkHighlightIdx, historical);
         }
 
         html +=
@@ -1317,7 +1376,7 @@
             '<div class="card-header">' +
               priceIdentity(item) +
               '<div class="card-badges">' +
-                (isLow ? '<span class="low-badge num">-' + Number(item.trend.pct_below_avg || 0) + '% · 30d Low</span>' : '') +
+                (isLow ? '<span class="low-badge num">-' + Number(item.trend.pct_below_avg || 0) + '% · שפל של 30 יום</span>' : '') +
                 '<div class="quantity-controls">' + stepperHtml + '</div>' +
               '</div>' +
             '</div>' +
@@ -1347,7 +1406,9 @@
     function bestPurchase(item, mode, qty, storeLabel) {
       if (mode === "legacy") return null;
       let best = null;
+      const historicalStore = legacyCarrefourSnapshot()?.branch.label;
       for (const match of item?.matches || []) {
+        if (match.store === historicalStore && !match.catalogAsOf) continue;
         if ((storeLabel && match.store !== storeLabel) || modeOf(match) !== mode || !(Number(match.price) > 0)) continue;
         if (match.catalogAsOf && (!priceCatalog?.isFresh(match.catalogAsOf) || state.walkOnly && !getStoreMeta(match.short_store, match.store).isWalk)) continue;
         if (!storeLabel && state.storeFilters.length && !state.storeFilters.includes(match.store)) continue;
@@ -1359,7 +1420,7 @@
       return best;
     }
     function lineAvailability(mode) {
-      return mode === "legacy" ? "Choose a unit to estimate" : mode === "weight" ? "No verified by-weight offer here" : "No verified pack or unit offer here";
+      return mode === "legacy" ? "לבחירת יחידה לקבלת אומדן" : mode === "weight" ? "אין כאן מחיר מאומת לפי משקל" : "אין כאן מחיר מאומת ליחידה או לאריזה";
     }
     function computeStoreSummaries() {
       const lines = basketLines();
@@ -1392,17 +1453,20 @@
 
     function renderBasketDrawer() {
       const body = document.getElementById("drawerBody");
-      const basketEntries = Object.entries(state.basket);
-
-      if (basketEntries.length === 0 && state.customItems.length === 0) {
-        body.innerHTML = '<div class="empty-state">Your basket is empty.<br/>Tap <strong>+</strong> on any item card to build your list.</div>';
+      const empty = !Object.keys(state.basket).length && !state.customItems.length;
+      document.getElementById("basketModes").hidden = empty;
+      document.getElementById("basketActions").hidden = empty;
+      if (empty) {
+        body.innerHTML = '<div class="workspace-empty"><strong>הסל שלך עוד ריק</strong><span>אפשר להוסיף מוצרים מעמוד המחירים או להתחיל מטיוטת קניות.</span><a class="price-action workspace-link" href="#prices">לחיפוש מוצרים</a><a class="workspace-link" href="#goal-to-basket">ליצירת טיוטת סל</a></div>';
         return;
       }
 
       const computed = computeStoreSummaries();
       const summaries = computed.summaries;
       if (!summaries.length) {
-        body.innerHTML = '<div class="empty-state">No store pricing loaded yet.</div>';
+        document.getElementById("shareWhatsappBtn").disabled = true;
+        const msg = priceCatalog?.custom ? 'אין מחירים להשוואה בחנויות שבחרת.' : 'מחירי החנויות עדיין לא זמינים.';
+        body.innerHTML = '<div class="workspace-empty"><strong>' + msg + '</strong><a class="price-action workspace-link" href="#prices">לעמוד המחירים</a></div>';
         return;
       }
 
@@ -1410,6 +1474,7 @@
         state.selectedStore = summaries[0].store.label;
       }
 
+      document.getElementById("shareWhatsappBtn").disabled = false;
       const activeSummary = summaries.find(function (s) { return s.store.label === state.selectedStore; }) || summaries[0];
       const cheapestOverall = summaries[0];
       const cheapestWalk = summaries.find(function (s) { return s.store.tier === "neighborhood"; });
@@ -1417,12 +1482,12 @@
       let tabsHtml = '<div class="store-tabs">';
       for (let i = 0; i < summaries.length; i++) {
         const s = summaries[i];
-        const tag = s.store.tier === "neighborhood" ? "Walk" : "Drive";
+        const tag = s.store.tier === "neighborhood" ? "הליכה" : "נסיעה";
         const active = s.store.label === activeSummary.store.label ? "active" : "";
         tabsHtml +=
           '<button type="button" class="store-tab ' + active + '" data-select-store="' + esc(s.store.label) + '">' +
             '<div class="store-tab-name">' + tag + ': ' + esc(s.store.short_name) + '</div>' +
-            '<div class="store-tab-total num">₪' + s.total.toFixed(2) + (s.missing ? " + unpriced" : "") + '</div>' +
+            '<div class="store-tab-total num">₪' + s.total.toFixed(2) + (s.missing ? " + ללא מחיר" : "") + '</div>' +
           '</button>';
       }
       tabsHtml += '</div>';
@@ -1446,7 +1511,7 @@
           allRows.push({
             key: c.id,
             title: c.name,
-            hebrew: "Custom item",
+            hebrew: "פריט ידני",
             quantity: qtyLabel("count", Number(c.qty || 1)),
             cost: (Number(c.price) || 0) * (Number(c.qty) || 1),
             promo: ""
@@ -1471,23 +1536,23 @@
           const r = sortedRows[i];
           const isChecked = !!state.checkedIds[r.key];
           aisleRowsHtml +=
-            '<div class="aisle-row ' + (isChecked ? "checked" : "") + '" data-check-key="' + esc(r.key) + '">' +
-              '<div class="aisle-check">' + (isChecked ? "v" : "") + '</div>' +
+            '<button type="button" aria-pressed="' + isChecked + '" class="aisle-row ' + (isChecked ? "checked" : "") + '" data-check-key="' + esc(r.key) + '">' +
+              '<div class="aisle-check">' + (isChecked ? "✓" : "") + '</div>' +
               '<div class="basket-item-meta">' +
                 '<div class="aisle-name basket-item-title">' + esc(r.quantity) + ' ' + esc(r.title) + '</div>' +
                 '<div class="basket-item-he">' + esc(r.hebrew) + '</div>' +
-                (r.promo ? '<div class="promo-pill active-deal" style="margin-top:4px;">PROMO: ' + esc(r.promo) + '</div>' : '') +
+                (r.promo ? '<div class="promo-pill active-deal" style="margin-top:4px;">מבצע: ' + esc(r.promo) + '</div>' : '') +
               '</div>' +
               '<div class="num" style="font-weight:800;font-size:15px;">' + (r.cost > 0 ? "₪" + r.cost.toFixed(2) : "-") + '</div>' +
-            '</div>';
+            '</button>';
         }
 
         body.innerHTML =
           tabsHtml +
           '<div class="aisle-progress">' +
             '<div class="aisle-progress-top">' +
-              '<span>' + checked.length + ' of ' + allRows.length + ' items in cart</span>' +
-              '<span class="num" style="color: var(--brand);">Remaining: ₪' + remainingCost.toFixed(2) + '</span>' +
+              '<span>' + checked.length + ' מתוך ' + allRows.length + ' פריטים בעגלה</span>' +
+              '<span class="num" style="color: var(--brand);">נותר: ₪' + remainingCost.toFixed(2) + '</span>' +
             '</div>' +
             '<div class="progress-track"><div class="progress-fill" style="width:' + pctDone + '%"></div></div>' +
           '</div>' +
@@ -1498,9 +1563,9 @@
       let walkVsDriveHtml = "";
       if (cheapestWalk && !cheapestWalk.missing && !cheapestOverall.missing && cheapestOverall.store.tier === "big_box" && cheapestWalk.total > cheapestOverall.total + 1) {
         const diff = cheapestWalk.total - cheapestOverall.total;
-        walkVsDriveHtml = '<div><strong>' + esc(cheapestOverall.store.short_name) + '</strong> saves <span class="callout-highlight num">₪' + diff.toFixed(2) + '</span> vs <strong>' + esc(cheapestWalk.store.short_name) + '</strong>.</div>';
+        walkVsDriveHtml = '<div><strong>' + esc(cheapestOverall.store.short_name) + '</strong> זול ב־<span class="callout-highlight num">₪' + diff.toFixed(2) + '</span> לעומת <strong>' + esc(cheapestWalk.store.short_name) + '</strong>.</div>';
       } else if (cheapestWalk && !cheapestWalk.missing && cheapestWalk.store.label === cheapestOverall.store.label) {
-        walkVsDriveHtml = '<div><strong>' + esc(cheapestWalk.store.short_name) + '</strong> is walkable and the cheapest single store.</div>';
+        walkVsDriveHtml = '<div><strong>' + esc(cheapestWalk.store.short_name) + '</strong> הוא הסניף הזול ביותר לסל הזה, במרחק הליכה.</div>';
       }
 
       let itemsHtml = "";
@@ -1516,13 +1581,13 @@
         if (needMore) {
           promoNotice =
             '<button type="button" class="nudge-pill" data-nudge-item="' + esc(li.itemName) + '" data-nudge-qty="' + li.minQty + '">' +
-              '<span>Add ' + addCount + ' more for: ' + esc(li.match.promo.desc) + '</span>' +
-              '<span class="num">-> ₪' + bundleCost.toFixed(2) + '</span>' +
+              '<span>הוספת עוד ' + addCount + ' למבצע: ' + esc(li.match.promo.desc) + '</span>' +
+              '<span class="num">סה״כ ₪' + bundleCost.toFixed(2) + '</span>' +
             '</button>';
         } else if (li.promoApplied) {
-          promoNotice = '<div class="promo-pill active-deal">Deal active: ' + esc(li.match.promo.desc) + '</div>';
+          promoNotice = '<div class="promo-pill active-deal">מבצע בחישוב: ' + esc(li.match.promo.desc) + '</div>';
         } else if (li.mode === "weight" && li.match?.promo) {
-          promoNotice = '<div class="promo-pill info-deal">Offer info (not included): ' + esc(li.match.promo.desc) + '</div>';
+          promoNotice = '<div class="promo-pill info-deal">מבצע שלא נכלל בחישוב: ' + esc(li.match.promo.desc) + '</div>';
         }
 
         itemsHtml +=
@@ -1531,7 +1596,7 @@
               '<div class="basket-item-meta">' +
                 '<div class="basket-item-title">' + esc(basketTitle(li.itemName)) + '</div>' +
                 '<div class="basket-item-he">' + (li.match ? esc(li.match.product) : lineAvailability(li.mode)) + '</div>' +
-                (li.match && gtbStaleInfo(li.match).stale ? '<div class="quantity-label">Price may be out of date</div>' : '') +
+                (li.match && gtbStaleInfo(li.match).stale ? '<div class="quantity-label">ייתכן שהמחיר לא מעודכן</div>' : '') +
               '</div>' +
               (li.mode === "legacy" ? '' : basketQuantityControls(li.itemName, li.mode, li.qty)) +
               '<div class="num" style="min-width:64px;text-align:right;font-weight:800;font-size:15px;">' + (li.match ? "₪" + li.lineCost.toFixed(2) : "-") + '</div>' +
@@ -1549,10 +1614,10 @@
             '<div class="basket-row-main">' +
               '<div class="basket-item-meta">' +
                 '<div class="basket-item-title">' + esc(c.name) + '</div>' +
-                '<div style="font-size:11.5px;color:var(--ink-muted);">Custom item</div>' +
+                '<div style="font-size:11.5px;color:var(--ink-muted);">פריט ידני</div>' +
               '</div>' +
-              '<div class="num" style="font-weight:800;font-size:14px;">' + (p > 0 ? "₪" + (p * q).toFixed(2) : "Price unknown") + '</div>' +
-              '<button type="button" class="icon-close" style="width:28px;height:28px;font-size:12px;" data-remove-custom="' + esc(c.id) + '">x</button>' +
+              '<div class="num" style="font-weight:800;font-size:14px;">' + (p > 0 ? "₪" + (p * q).toFixed(2) : "המחיר לא ידוע") + '</div>' +
+              '<button type="button" class="icon-close" style="width:28px;height:28px;font-size:12px;" aria-label="הסרת מוצר מהסל" data-remove-custom="' + esc(c.id) + '">x</button>' +
             '</div>' +
           '</div>';
       }
@@ -1561,9 +1626,9 @@
         tabsHtml +
         (walkVsDriveHtml ? '<div class="callout-card">' + walkVsDriveHtml + '</div>' : '') +
         '<form class="custom-add-form" id="customAddForm">' +
-          '<input id="customItemName" class="custom-name-input" type="text" placeholder="Add extra item (e.g. Dish soap)..." />' +
-          '<input id="customItemPrice" class="custom-price-input num" type="number" step="0.5" min="0" placeholder="₪ Est." />' +
-          '<button type="submit" class="custom-add-btn">+ Add</button>' +
+          '<input id="customItemName" class="custom-name-input" type="text" dir="auto" aria-label="שם מוצר" placeholder="שם מוצר נוסף" />' +
+          '<input id="customItemPrice" class="custom-price-input num" type="number" aria-label="מחיר משוער בשקלים" step="0.5" min="0" placeholder="מחיר משוער" />' +
+          '<button type="submit" class="custom-add-btn">+ הוספה</button>' +
         '</form>' +
         '<div class="basket-list">' + itemsHtml + '</div>';
 
@@ -1591,13 +1656,13 @@
       const active = computed.summaries.find(function (s) { return s.store.label === state.selectedStore; }) || computed.summaries[0];
       if (!active) return;
 
-      const lines = ["*SabiPricez List - " + active.store.short_name + "*", ""];
+      const lines = ["*רשימת קניות, " + active.store.short_name + "*", ""];
       for (let i = 0; i < active.lineItems.length; i++) {
         const li = active.lineItems[i];
         if (li.match) {
           lines.push("- " + qtyLabel(li.mode, li.qty) + " " + basketTitle(li.itemName) + " (" + li.match.product + ") - ₪" + li.lineCost.toFixed(2));
         } else {
-          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + basketTitle(li.itemName) + " (unpriced)");
+          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + basketTitle(li.itemName) + " (ללא מחיר)");
         }
       }
       for (let i = 0; i < state.customItems.length; i++) {
@@ -1605,7 +1670,7 @@
         const p = Number(c.price) || 0;
         lines.push("- " + (c.qty || 1) + "x " + c.name + (p > 0 ? " - ₪" + p.toFixed(2) : ""));
       }
-      lines.push("", "*Estimated Total: ₪" + active.total.toFixed(2) + (active.missing ? " + unpriced items" : "") + "*");
+      lines.push("", "*סה״כ משוער: ₪" + active.total.toFixed(2) + (active.missing ? " + פריטים ללא מחיר" : "") + "*");
 
       const sep = String.fromCharCode(10);
       window.open("https://wa.me/?text=" + encodeURIComponent(lines.join(sep)), "_blank");
@@ -1616,26 +1681,26 @@
       if (!isRetry && cachedRaw) {
         try {
           const cached = JSON.parse(cachedRaw);
-          if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+          if (validPublicPrices(cached)) {
             basePriceData = cached;
             appData = priceCatalog?.priceView(cached) || cached;
             if (!priceCatalog?.custom) updateFreshness(cached.updated_at, true);
             renderStoreFilters();
             renderCategories();
             renderCards();
+            refreshShoppingPages();
           }
         } catch (err) {}
       }
 
       const urls = ["data.json?t=" + Date.now(), "./data.json"];
-      let lastErr = null;
 
       for (let i = 0; i < urls.length; i++) {
         try {
           const res = await fetch(urls[i]);
           if (!res.ok) throw new Error("HTTP " + res.status);
           const fresh = await res.json();
-          if (fresh && Array.isArray(fresh.items)) {
+          if (validPublicPrices(fresh)) {
             basePriceData = fresh;
             appData = priceCatalog?.priceView(fresh) || fresh;
             if (!priceCatalog?.custom) migrateBasketModes();
@@ -1644,16 +1709,15 @@
             renderStoreFilters();
             renderCategories();
             renderCards();
+            refreshShoppingPages();
             return;
           }
-          lastErr = new Error("Missing items array");
-        } catch (err) {
-          lastErr = err;
-        }
+        } catch { /* Retry from the next URL; keep a cached copy when available. */ }
       }
 
-      if (!priceCatalog?.custom) updateFreshness("", false);
-      renderCards(lastErr ? lastErr.message : "Failed to load data.json");
+      if (!basePriceData && !priceCatalog?.custom) updateFreshness("", false);
+      renderCards();
+      refreshShoppingPages();
     }
 
     document.getElementById("storeFilterRow").addEventListener("click", function (e) {
@@ -1672,7 +1736,7 @@
       }
       renderStoreFilters();
       renderCards();
-      if (document.getElementById("drawerBackdrop").classList.contains("open")) {
+      if (!document.getElementById("basketWorkspace").hidden) {
         renderBasketDrawer();
       }
     });
@@ -1726,25 +1790,18 @@
       }
     });
 
-    document.getElementById("basketFab").addEventListener("click", function () {
-      document.getElementById("drawerBackdrop").classList.add("open");
-      renderBasketDrawer();
-    });
-    document.getElementById("closeDrawerBtn").addEventListener("click", function () {
-      document.getElementById("drawerBackdrop").classList.remove("open");
-    });
-    document.getElementById("drawerBackdrop").addEventListener("click", function (e) {
-      if (e.target.id === "drawerBackdrop") {
-        document.getElementById("drawerBackdrop").classList.remove("open");
+    function updateBasketMode() {
+      for (const btn of modeBtns) {
+        const active = btn.dataset.mode === state.basketMode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active);
       }
-    });
-
+    }
     const modeBtns = document.querySelectorAll("[data-mode]");
     for (let i = 0; i < modeBtns.length; i++) {
       modeBtns[i].addEventListener("click", function () {
         state.basketMode = this.getAttribute("data-mode");
-        document.getElementById("modePlanBtn").classList.toggle("active", state.basketMode === "plan");
-        document.getElementById("modeAisleBtn").classList.toggle("active", state.basketMode === "aisle");
+        updateBasketMode();
         renderBasketDrawer();
       });
     }
@@ -1781,6 +1838,7 @@
         state.checkedIds[key] = !state.checkedIds[key];
         saveState();
         renderBasketDrawer();
+        [...this.querySelectorAll('[data-check-key]')].find(row=>row.dataset.checkKey===key)?.focus({preventScroll:true});
       }
     });
 
@@ -1810,7 +1868,7 @@
     };
 
     function gtbNorm(s) {
-      return String(s || "").toLowerCase().replace(GTB_NIQQUD, "").replace(/[\u20AA$]/g, " ").replace(/\s+/g, " ").trim();
+      return String(s || "").toLowerCase().replace(/־/g, "-").replace(GTB_NIQQUD, "").replace(/[\u20AA$]/g, " ").replace(/\s+/g, " ").trim();
     }
 
     function gtbNum(tok) {
@@ -1868,7 +1926,7 @@
     /* Recipes: quantities are in catalog units (kg / liter / unit / pack) for baseServings. */
     const GTB_RECIPES = [
       {
-        id: "shakshuka", label: "Shakshuka", match: ["shakshuka", "\u05E9\u05E7\u05E9\u05D5\u05E7\u05D4"], baseServings: 2,
+        id: "shakshuka", label: "שקשוקה", match: ["shakshuka", "\u05E9\u05E7\u05E9\u05D5\u05E7\u05D4"], baseServings: 2,
         ingredients: [
           { ref: "Tomatoes", qtyAt2: 0.35, scale: true, need: [350, "g"] },
           { ref: "Eggs 12-Pack", qtyAt2: 4 / 12, scale: true, need: [4, "eggs"] },
@@ -1876,10 +1934,10 @@
           { ref: "Garlic", qtyAt2: 1 / 4, scale: true, need: [2, "cloves"] },
           { ref: "Neutral Oil", qtyAt2: 1, scale: false, optional: true, need: [15, "ml"] }
         ],
-        extras: [{ label: "Paprika / cumin (spices)", optional: true }]
+        extras: [{ label: "פפריקה או כמון", optional: true }]
       },
       {
-        id: "pasta", label: "Pasta dinner", match: ["pasta dinner", "pasta", "\u05E4\u05E1\u05D8\u05D4"], baseServings: 2,
+        id: "pasta", label: "ארוחת פסטה", match: ["pasta dinner", "pasta", "\u05E4\u05E1\u05D8\u05D4"], baseServings: 2,
         ingredients: [
           { ref: "Pasta", qtyAt2: 1, scale: true },
           { ref: "Crushed Tomatoes / Paste", qtyAt2: 1, scale: true },
@@ -1890,7 +1948,7 @@
         extras: []
       },
       {
-        id: "omelette", label: "Omelette", match: ["omelette", "omelet", "\u05D7\u05D1\u05D9\u05EA\u05D4"], baseServings: 2,
+        id: "omelette", label: "חביתה", match: ["omelette", "omelet", "\u05D7\u05D1\u05D9\u05EA\u05D4"], baseServings: 2,
         ingredients: [
           { ref: "Eggs 12-Pack", qtyAt2: 0.5, scale: true },
           { ref: "Onions", qtyAt2: 0.25, scale: true },
@@ -1899,7 +1957,7 @@
         extras: []
       },
       {
-        id: "chicken_rice", label: "Chicken and rice", match: ["chicken and rice", "chicken with rice", "chicken rice", "\u05E2\u05D5\u05E3 \u05D5\u05D0\u05D5\u05E8\u05D6", "\u05E2\u05D5\u05E3 \u05E2\u05DD \u05D0\u05D5\u05E8\u05D6"], baseServings: 2,
+        id: "chicken_rice", label: "עוף עם אורז", match: ["chicken and rice", "chicken with rice", "chicken rice", "\u05E2\u05D5\u05E3 \u05D5\u05D0\u05D5\u05E8\u05D6", "\u05E2\u05D5\u05E3 \u05E2\u05DD \u05D0\u05D5\u05E8\u05D6"], baseServings: 2,
         ingredients: [
           { ref: "Chicken Breast", qtyAt2: 0.5, scale: true },
           { ref: "Rice", qtyAt2: 1, scale: false },
@@ -1909,17 +1967,17 @@
         extras: []
       },
       {
-        id: "hummus", label: "Hummus plate", match: ["hummus", "\u05D7\u05D5\u05DE\u05D5\u05E1"], baseServings: 2,
+        id: "hummus", label: "צלחת חומוס", match: ["hummus", "\u05D7\u05D5\u05DE\u05D5\u05E1"], baseServings: 2,
         ingredients: [
           { ref: "Chickpeas", qtyAt2: 1, scale: false },
           { ref: "Raw Tahini", qtyAt2: 1, scale: false },
           { ref: "Lemons", qtyAt2: 0.5, scale: true },
           { ref: "Garlic", qtyAt2: 0.5, scale: true }
         ],
-        extras: [{ label: "Cumin (spice)", optional: true }]
+        extras: [{ label: "כמון", optional: true }]
       },
       {
-        id: "oatmeal", label: "Oatmeal breakfast", match: ["oatmeal", "porridge", "\u05E9\u05D9\u05D1\u05D5\u05DC\u05EA \u05E9\u05D5\u05E2\u05DC"], baseServings: 2,
+        id: "oatmeal", label: "דייסת שיבולת שועל", match: ["oatmeal", "porridge", "\u05E9\u05D9\u05D1\u05D5\u05DC\u05EA \u05E9\u05D5\u05E2\u05DC"], baseServings: 2,
         ingredients: [
           { ref: "Oats", qtyAt2: 1, scale: false },
           { ref: "Bananas", qtyAt2: 0.5, scale: true },
@@ -1928,7 +1986,7 @@
         extras: []
       },
       {
-        id: "salad", label: "Israeli salad", match: ["salad", "\u05E1\u05DC\u05D8"], baseServings: 2,
+        id: "salad", label: "סלט ישראלי", match: ["salad", "\u05E1\u05DC\u05D8"], baseServings: 2,
         ingredients: [
           { ref: "Tomatoes", qtyAt2: 0.5, scale: true },
           { ref: "Cucumbers", qtyAt2: 0.5, scale: true },
@@ -1956,11 +2014,11 @@
     ];
 
     const GTB_CHIPS = [
-      { label: "Shakshuka \u00B7 \u05E9\u05E7\u05E9\u05D5\u05E7\u05D4", text: "shakshuka for four" },
-      { label: "Pasta dinner \u00B7 \u05E4\u05E1\u05D8\u05D4", text: "pasta dinner for two" },
-      { label: "Basics restock \u00B7 \u05DE\u05DC\u05D0\u05D9 \u05D1\u05E1\u05D9\u05E1\u05D9", text: "restock the basics" },
-      { label: "3 dinners under \u20AA150", text: "3 dinners under 150" },
-      { label: "Blank draft", text: "" }
+      { label: "שקשוקה ל־4", text: "שקשוקה ל-4" },
+      { label: "פסטה ל־2", text: "פסטה ל-2" },
+      { label: "השלמת מצרכי בסיס", text: "מלאי בסיסי" },
+      { label: "3 ארוחות ערב עד 150 ₪", text: "3 ארוחות ערב עד 150" },
+      { label: "טיוטה ריקה", text: "" }
     ];
 
     function gtbFindItem(ref) {
@@ -2094,7 +2152,7 @@
         for (let i = 0; i < r.ingredients.length; i++) {
           const ing = r.ingredients[i];
           addRow(ing.ref, ing.scale ? ing.qtyAt2 * factor : ing.qtyAt2, ing.optional, !ing.need || ing.need[1] === "g");
-          if (ing.need && byRef[ing.ref]) byRef[ing.ref].need = Math.ceil(ing.need[0] * factor) + " " + ing.need[1];
+          if (ing.need && byRef[ing.ref]) byRef[ing.ref].need = Math.ceil(ing.need[0] * factor) + " " + ({g:"גרם", eggs:"ביצים", cloves:"שיני שום", ml:"מ״ל"}[ing.need[1]] || ing.need[1]);
         }
         for (let i = 0; i < (r.extras || []).length; i++) {
           addRow(r.extras[i].label, 1, r.extras[i].optional);
@@ -2219,7 +2277,7 @@
       return { kind: "under", total: summary.total, headroom: Math.max(0, budgetIls - summary.total), budget: budgetIls };
     }
 
-    /* ---------- Goal sheet UI state ---------- */
+    /* ---------- Goal page state ---------- */
     let gtbNextId = 0;
     let goalState = { draft: null, selectedStore: null, guidance: null };
 
@@ -2232,21 +2290,13 @@
       wrap.innerHTML = html;
     }
 
-    function gtbOpenSheet() {
-      document.getElementById("goalBackdrop").classList.add("open");
-      gtbRenderChips();
-      gtbRenderBody();
-      document.getElementById("closeGoalBtn").focus();
-    }
-
-    function gtbCloseSheet() {
-      document.getElementById("goalBackdrop").classList.remove("open");
+    function gtbClearDraft() {
       document.getElementById("goalInput").value = "";
       goalState = { draft: null, selectedStore: null, guidance: null };
-      document.getElementById("goalEntryBtn").focus();
     }
 
     function gtbBuildFromInput(text) {
+      if (!appData.items?.length) return;
       const parsed = gtbParseGoal(text);
       if (parsed.intent === "unclear") {
         goalState.draft = null;
@@ -2278,29 +2328,34 @@
     function gtbSummaryLine(draft) {
       const p = draft.parsed;
       const parts = [];
-      if (p.recipe) parts.push("Meal: " + p.recipe.label);
-      if (p.dinners) parts.push("Dinner starter · " + p.dinners + " meal ideas: " + ["chicken and rice", "beef pasta", "roast chicken and vegetables", "lentil stew", "chicken and sweet potato"].slice(0, p.dinners).join(", "));
-      if (p.dinners && p.servings) parts.push("Adjust starter quantities for your group");
-      if (p.basics) parts.push("Basics restock");
-      if (p.servings && !p.dinners) parts.push(p.servings + " servings");
-      if (p.budgetIls !== null) parts.push("Budget: \u20AA" + p.budgetIls);
-      if (!parts.length) parts.push("Custom draft");
+      if (p.recipe) parts.push("מנה: " + p.recipe.label);
+      if (p.dinners) parts.push("הצעה ל־" + p.dinners + " ארוחות ערב: " + ["עוף עם אורז", "פסטה עם בשר", "עוף צלוי וירקות", "תבשיל עדשים", "עוף ובטטה"].slice(0, p.dinners).join(", "));
+      if (p.dinners && p.servings) parts.push("אפשר להתאים את הכמויות למספר הסועדים");
+      if (p.basics) parts.push("השלמת מצרכי בסיס");
+      if (p.servings && !p.dinners) parts.push(p.servings + " מנות");
+      if (p.budgetIls !== null) parts.push("תקציב: \u20AA" + p.budgetIls);
+      if (!parts.length) parts.push("טיוטה ידנית");
       return parts.join(" \u00B7 ");
     }
 
     function gtbRenderBody() {
       const body = document.getElementById("goalBody");
       const confirmBtn = document.getElementById("goalConfirmBtn");
+      const ready = !!appData.items?.length;
+      document.getElementById("goalBuildBtn").disabled = !ready;
+      document.getElementById("goalLoadNote").hidden = ready;
+      for (const chip of document.getElementById("goalChips").querySelectorAll?.("[data-gtb-chip]") || []) {
+        chip.disabled = !ready && !!GTB_CHIPS[Number(chip.dataset.gtbChip)].text;
+      }
       confirmBtn.disabled = true;
+      document.getElementById("goalActions").hidden = !goalState.draft && !goalState.guidance;
 
       if (goalState.guidance === "unclear") {
         body.innerHTML =
           '<div class="goal-guidance">' +
-            "I couldn't match that goal to the catalog yet. Try a dish name (like <strong>shakshuka</strong> or <strong>\u05E9\u05E7\u05E9\u05D5\u05E7\u05D4</strong>), " +
-            "a budget (like <strong>3 dinners under \u20AA150</strong> or <strong>\u05E2\u05D3 150</strong>), " +
-            "or <strong>restock the basics</strong>. You can also start a blank draft and add items yourself." +
+            "לא מצאנו התאמה למטרה הזאת. אפשר לנסות <strong>שקשוקה ל־4</strong>, <strong>3 ארוחות ערב עד 150 ₪</strong> או להתחיל מטיוטה ריקה." +
           "</div>";
-        confirmBtn.textContent = "Add to Basket";
+        confirmBtn.textContent = "הוספה לסל";
         return;
       }
 
@@ -2308,9 +2363,9 @@
       if (!draft) {
         body.innerHTML =
           '<div class="goal-guidance">' +
-            "Type a goal above or tap a starter. Nothing is added to your Basket until you review the draft and tap <strong>Add to Basket</strong>." +
+            "בוחרים רעיון להתחלה או כותבים מטרה משלך. שום דבר לא מתווסף לסל עד שבודקים את הטיוטה ולוחצים על <strong>הוספה לסל</strong>." +
           "</div>";
-        confirmBtn.textContent = "Add to Basket";
+        confirmBtn.textContent = "הוספה לסל";
         return;
       }
 
@@ -2321,10 +2376,10 @@
       let html = '<div class="goal-summary">' + esc(gtbSummaryLine(draft)) + "</div>";
 
       const storeSums = gtbDraftStoreSummaries(draft);
-      html += '<div class="goal-store-tabs" role="group" aria-label="Store for draft estimate">';
+      html += '<div class="goal-store-tabs" role="group" aria-label="בחירת חנות לאומדן">';
       for (let i = 0; i < storeSums.length; i++) {
         const s = storeSums[i];
-        const tag = s.store.tier === "neighborhood" ? "Walk" : "Drive";
+        const tag = s.store.tier === "neighborhood" ? "הליכה" : "נסיעה";
         const active = s.store.label === storeLabel ? "active" : "";
         const totalTxt = s.unknown > 0 ? "\u20AA" + s.total.toFixed(2) + "+" : "\u20AA" + s.total.toFixed(2);
         html +=
@@ -2336,37 +2391,37 @@
       html += "</div>";
 
       if (summary.stale) {
-        html += '<div class="price-unit">Shelf prices may have changed. Store totals cover this draft only.</div>';
+        html += '<div class="price-unit">ייתכן שמחירי המדף השתנו. הסכומים מתייחסים לטיוטה בלבד.</div>';
       }
       if (budget) {
         if (budget.kind === "under") {
           html +=
-            '<div class="budget-meter under"><div>' + (summary.stale ? 'Snapshot estimate within budget: ' : 'Within budget: ') + '<span class="num">₪' + budget.total.toFixed(2) + '</span> of ₪' + budget.budget + ' (' + budget.headroom.toFixed(2) + ' left)</div></div>';
+            '<div class="budget-meter under"><div>' + (summary.stale ? 'האומדן לפי המחירים שפורסמו עומד בתקציב: ' : 'בתוך התקציב: ') + '<span class="num">₪' + budget.total.toFixed(2) + '</span> מתוך ₪' + budget.budget + ' (' + budget.headroom.toFixed(2) + ' נותרו)</div></div>';
         } else if (budget.kind === "over") {
           let hint = "";
           const fits = storeSums.filter(function (s) {
             return s.unknown === 0 && s.store.label !== storeLabel && s.total <= budget.budget + 0.005;
           });
           if (fits.length) {
-            hint = '<div class="budget-hint">Snapshot estimate fits at ' + esc(fits[0].store.short_name) + ': <span class="num">\u20AA' + fits[0].total.toFixed(2) + "</span></div>";
+            hint = '<div class="budget-hint">לפי המחירים שפורסמו, בתקציב גם ב' + esc(fits[0].store.short_name) + ': <span class="num">\u20AA' + fits[0].total.toFixed(2) + "</span></div>";
           }
           html +=
-            '<div class="budget-meter over"><div>Over budget by <span class="num">\u20AA' + budget.over.toFixed(2) + "</span> " +
-            '(<span class="num">\u20AA' + budget.total.toFixed(2) + "</span> vs \u20AA" + budget.budget + "). Trim quantities or remove lines below.</div>" + hint + "</div>";
+            '<div class="budget-meter over"><div>חריגה מהתקציב של <span class="num">\u20AA' + budget.over.toFixed(2) + "</span> " +
+            '(<span class="num">\u20AA' + budget.total.toFixed(2) + "</span> לעומת \u20AA" + budget.budget + "). אפשר להקטין כמויות או להסיר מוצרים.</div>" + hint + "</div>";
         } else {
           html +=
-            '<div class="budget-meter partial"><div>Partial estimate - <span class="num">\u20AA' + budget.known.toFixed(2) + "</span> known " +
-            "(+" + budget.unknown + " unpriced). " + (budget.known > budget.budget
-              ? "Priced items alone exceed your cap by ₪" + (budget.known - budget.budget).toFixed(2) + "."
-              : "Final cost may exceed your ₪" + budget.budget + " cap.") + "</div></div>";
+            '<div class="budget-meter partial"><div>אומדן חלקי: <span class="num">\u20AA' + budget.known.toFixed(2) + "</span> לפריטים עם מחיר " +
+            "(+" + budget.unknown + " ללא מחיר). " + (budget.known > budget.budget
+              ? "הפריטים עם המחיר בלבד חורגים מהתקציב ב־₪" + (budget.known - budget.budget).toFixed(2) + "."
+              : "הסכום הסופי עשוי לעבור את התקציב של ₪" + budget.budget + ".") + "</div></div>";
         }
       } else if (summary.unknown > 0) {
         html +=
-          '<div class="budget-meter partial"><div>Partial estimate - <span class="num">\u20AA' + summary.total.toFixed(2) + "</span> known " +
-          "(+" + summary.unknown + " unpriced).</div></div>";
+          '<div class="budget-meter partial"><div>אומדן חלקי: <span class="num">\u20AA' + summary.total.toFixed(2) + "</span> לפריטים עם מחיר " +
+          "(+" + summary.unknown + " ללא מחיר).</div></div>";
       }
 
-      html += '<div class="basket-list">';
+      html += '<h2 class="workspace-label">מוצרים בטיוטה</h2><div class="basket-list">';
       for (let i = 0; i < draft.rows.length; i++) {
         html += gtbRenderRow(draft.rows[i]);
       }
@@ -2374,15 +2429,15 @@
 
       html +=
         '<div class="goal-add-box">' +
-          '<div class="goal-add-title">Add another item</div>' +
+          '<div class="goal-add-title">הוספת מוצר נוסף</div>' +
           '<div class="goal-add-row">' +
-            '<select id="gtbAddSelect" class="gtb-picker" aria-label="Catalog item to add">' + gtbCatalogOptions("") + "</select>" +
-            '<button type="button" class="goal-add-btn" data-gtb-addcat>Add</button>' +
+            '<select id="gtbAddSelect" class="gtb-picker" aria-label="בחירת מוצר להוספה">' + gtbCatalogOptions("") + "</select>" +
+            '<button type="button" class="goal-add-btn" data-gtb-addcat>הוספה</button>' +
           "</div>" +
           '<div class="goal-add-row">' +
-            '<input id="gtbAddCustomName" class="custom-name-input" type="text" dir="auto" maxlength="100" aria-label="Custom item name" placeholder="Other item (not tracked)..." />' +
-            '<input id="gtbAddCustomPrice" class="custom-price-input num" type="number" step="0.01" min="0.01" aria-label="Estimated custom item price" placeholder="\u20AA Est." />' +
-            '<button type="button" class="goal-add-btn" data-gtb-addcustom>Add</button>' +
+            '<input id="gtbAddCustomName" class="custom-name-input" type="text" dir="auto" maxlength="100" aria-label="שם המוצר הידני" placeholder="מוצר שלא ברשימה" />' +
+            '<input id="gtbAddCustomPrice" class="custom-price-input num" type="number" step="0.01" min="0.01" aria-label="מחיר משוער של המוצר" placeholder="מחיר משוער" />' +
+            '<button type="button" class="goal-add-btn" data-gtb-addcustom>הוספה</button>' +
           "</div>" +
         "</div>";
 
@@ -2393,8 +2448,7 @@
       const strip = body.querySelector?.(".goal-store-tabs");
       if (strip) {
         if (storeScroll !== undefined) strip.scrollLeft = storeScroll;
-        const selected = strip.querySelector(".store-tab.active");
-        if (selected) strip.scrollLeft = Math.max(selected.offsetLeft - strip.offsetLeft - strip.clientWidth + selected.offsetWidth, Math.min(strip.scrollLeft, selected.offsetLeft - strip.offsetLeft));
+
       }
       if (focusAttributes?.length) {
         const replacement = [...body.querySelectorAll("button,select,input")].find(function (el) {
@@ -2406,28 +2460,28 @@
       const includedCount = draft.rows.filter(function (r) { return r.include; }).length;
       confirmBtn.disabled = includedCount === 0;
       confirmBtn.textContent = includedCount > 0
-        ? "Add " + includedCount + " item" + (includedCount > 1 ? "s" : "") + " to Basket"
-        : "Add to Basket";
+        ? includedCount === 1 ? "הוספת פריט אחד לסל" : `הוספת ${includedCount} פריטים לסל`
+        : "הוספה לסל";
     }
 
     function gtbCatalogOptions(selectedName) {
-      let html = '<option value="">Pick a catalog item...</option>';
+      let html = '<option value="">בחירת מוצר מהרשימה…</option>';
       const items = appData.items || [];
       for (let i = 0; i < items.length; i++) {
         const sel = items[i].name === selectedName ? " selected" : "";
-        html += '<option value="' + esc(items[i].name) + '"' + sel + ">" + esc(items[i].name) + "</option>";
+        html += '<option value="' + esc(items[i].name) + '"' + sel + ">" + esc(localProductName(items[i].name)) + "</option>";
       }
       return html;
     }
 
     function gtbPurchaseUnit(match, itemName) {
-      if (modeOf(match) === "weight") return "kg";
+      if (modeOf(match) === "weight") return "ק״ג";
       if (itemName.startsWith("Eggs 12-Pack")) {
         const count = match.package_unit?.includes("יחיד") && match.package_quantity > 1 ? match.package_quantity :
           match.product.match(/(?:^|[^0-9])(12|18|30|10)(?![0-9])/)?.[1];
-        if (count) return "pack of " + count;
+        if (count) return "אריזה של " + count;
       }
-      return "pack/unit";
+      return "אריזה או יחידה";
     }
     function gtbControls(row) {
       return quantityControls(row.mode, row.qty, 'data-gtb-qty="' + row.id + '"', false);
@@ -2449,50 +2503,50 @@
       if (row.kind === "catalog") {
         const amounts = state.basket[row.itemName];
         const inBasket = amounts?.[row.mode];
-        badges += '<span class="gtb-badge matched">' + (row.mode === "weight" ? "By weight" : row.mode === "count" ? "Packs/units" : "Sale unit unverified") + '</span>';
-        if (inBasket > 0) badges += '<span class="gtb-badge inbasket">In Basket: ' + qtyLabel(row.mode, inBasket) + (excluded ? "" : " · Add " + qtyLabel(row.mode, row.qty)) + "</span>";
-        if (row.mode !== "legacy" && amounts?.legacy) badges += '<span class="gtb-badge inbasket">Saved amount with unconfirmed unit stays separate</span>';
+        badges += '<span class="gtb-badge matched">' + (row.mode === "weight" ? "לפי משקל" : row.mode === "count" ? "אריזות או יחידות" : "יחידת מכירה לא מאומתת") + '</span>';
+        if (inBasket > 0) badges += '<span class="gtb-badge inbasket">בסל: ' + qtyLabel(row.mode, inBasket) + (excluded ? "" : " · להוספה " + qtyLabel(row.mode, row.qty)) + "</span>";
+        if (row.mode !== "legacy" && amounts?.legacy) badges += '<span class="gtb-badge inbasket">כמות שמורה ביחידה לא מזוהה נשארת בנפרד</span>';
         if (row.priceStatus === "unknown") {
-          badges += '<span class="gtb-badge unknown">Price unknown here</span>';
+          badges += '<span class="gtb-badge unknown">אין כאן מחיר</span>';
         } else if (row.isStale) {
           badges += row.staleDate
-            ? '<span class="gtb-badge stale">Price may be outdated \u00B7 ' + esc(row.staleDate) + "</span>"
-            : '<span class="gtb-badge nodate">Price date unavailable</span>';
+            ? '<span class="gtb-badge stale">ייתכן שהמחיר לא מעודכן \u00B7 ' + esc(row.staleDate) + "</span>"
+            : '<span class="gtb-badge nodate">אין תאריך למחיר</span>';
         }
         const productLine = row.match
-          ? '<div class="basket-item-he" dir="rtl">' + esc(row.match.product) + '</div><div class="price-unit">₪' + Number(row.match.price).toFixed(2) + ' per ' + gtbPurchaseUnit(row.match, row.itemName) + '</div>'
-          : excluded ? "" : '<div class="price-unit">' + (row.mode === "legacy" ? "Sale unit not confirmed" : lineAvailability(row.mode)) + '</div>';
+          ? '<div class="basket-item-he" dir="rtl">' + esc(row.match.product) + '</div><div class="price-unit">₪' + Number(row.match.price).toFixed(2) + ' ל' + gtbPurchaseUnit(row.match, row.itemName) + '</div>'
+          : excluded ? "" : '<div class="price-unit">' + (row.mode === "legacy" ? "יחידת המכירה לא מאומתת" : lineAvailability(row.mode)) + '</div>';
         if (row.promoApplied && row.match && row.match.promo) {
-          badges += '<span class="gtb-badge matched">Deal applied: ' + '<bdi dir="auto">' + esc(row.match.promo.desc) + '</bdi></span>';
+          badges += '<span class="gtb-badge matched">מבצע בחישוב: ' + '<bdi dir="auto">' + esc(row.match.promo.desc) + '</bdi></span>';
         }
         actions =
           '<div class="gtb-row-actions">' +
-            '<button type="button" class="gtb-link-btn" data-gtb-pick="' + row.id + '">' + (row.pickerOpen ? "Close picker" : "Change item") + "</button>" +
-            '<button type="button" class="gtb-link-btn" data-gtb-remove="' + row.id + '">Remove</button>' +
+            '<button type="button" class="gtb-link-btn" data-gtb-pick="' + row.id + '">' + (row.pickerOpen ? "סגירת בחירת מוצר" : "החלפת מוצר") + "</button>" +
+            '<button type="button" class="gtb-link-btn" data-gtb-remove="' + row.id + '">הסרה</button>' +
           "</div>";
         if (row.pickerOpen) {
-          actions += '<select class="gtb-picker" aria-label="Choose catalog item" data-gtb-pickselect="' + row.id + '">' + gtbCatalogOptions(row.itemName) + "</select>";
+          actions += '<select class="gtb-picker" aria-label="בחירת מוצר מהרשימה" data-gtb-pickselect="' + row.id + '">' + gtbCatalogOptions(row.itemName) + "</select>";
         }
         const modes = modesFor(catalogItem(row.itemName));
         if (modes.has("weight") && modes.has("count")) {
-          actions += '<div class="quantity-modes" role="group" aria-label="Purchase unit">' + ["weight", "count"].map(mode =>
+          actions += '<div class="quantity-modes" role="group" aria-label="יחידת מכירה">' + ["weight", "count"].map(mode =>
             '<button type="button" class="quantity-pill" data-gtb-mode="' + mode + '" data-row="' + row.id + '" aria-pressed="' + (mode === row.mode) + '">' +
-              (mode === "weight" ? "By weight" : "Packs/units") + '</button>').join("") + '</div>';
+              (mode === "weight" ? "לפי משקל" : "אריזות או יחידות") + '</button>').join("") + '</div>';
         }
         let promoNotice = "";
         if (row.nudge) {
           promoNotice =
             '<button type="button" class="nudge-pill" data-gtb-nudge="' + row.id + '">' +
-              "<span>Add " + Math.ceil(row.nudge.minQty - row.qty) + " more for: " + esc(row.nudge.desc) + "</span>" +
+              "<span>הוספת עוד " + Math.ceil(row.nudge.minQty - row.qty) + " למבצע: " + esc(row.nudge.desc) + "</span>" +
             "</button>";
         } else if (row.mode === "weight" && row.match?.promo) {
-          promoNotice = '<div class="promo-pill info-deal">Offer info (not included): ' + esc(row.match.promo.desc) + '</div>';
+          promoNotice = '<div class="promo-pill info-deal">מבצע שלא נכלל בחישוב: ' + esc(row.match.promo.desc) + '</div>';
         }
         inner =
           '<div class="gtb-row-main">' +
             '<div class="basket-item-meta">' +
-              '<div class="basket-item-title">' + esc(row.itemName.replace(/^Eggs 12-Pack /, 'Eggs ')) + "</div>" +
-              (row.need ? '<div class="price-unit">Recipe needs about ' + esc(row.need) + "</div>" : "") +
+              '<div class="basket-item-title">' + esc(localProductName(row.itemName)) + "</div>" +
+              (row.need ? '<div class="price-unit">כמות למתכון: כ־' + esc(row.need) + "</div>" : "") +
               productLine +
               '<div class="gtb-badges">' + badges + "</div>" +
             "</div>" +
@@ -2503,26 +2557,26 @@
           "</div>" +
           promoNotice + actions;
       } else {
-        badges += '<span class="gtb-badge untracked">Not in catalog</span>';
+        badges += '<span class="gtb-badge untracked">לא ברשימת המוצרים</span>';
         if (row.priceStatus === "manual") {
-          badges += '<span class="gtb-badge matched">Manual price</span>';
+          badges += '<span class="gtb-badge matched">מחיר ידני</span>';
         } else {
-          badges += '<span class="gtb-badge unknown">Price unknown</span>';
+          badges += '<span class="gtb-badge unknown">המחיר לא ידוע</span>';
         }
         actions =
           '<div class="gtb-row-actions">' +
-            '<input type="number" class="gtb-price-input num" step="0.01" min="0.01" aria-label="Estimated price per purchase unit" placeholder="\u20AA Est." value="' +
+            '<input type="number" class="gtb-price-input num" step="0.01" min="0.01" aria-label="מחיר משוער ליחידה" placeholder="מחיר משוער" value="' +
               (row.customPrice ? esc(String(row.customPrice)) : "") + '" data-gtb-customprice="' + row.id + '" />' +
-            '<button type="button" class="gtb-link-btn" data-gtb-pick="' + row.id + '">' + (row.pickerOpen ? "Close picker" : "Choose catalog match") + "</button>" +
-            '<button type="button" class="gtb-link-btn" data-gtb-remove="' + row.id + '">Remove</button>' +
+            '<button type="button" class="gtb-link-btn" data-gtb-pick="' + row.id + '">' + (row.pickerOpen ? "סגירת בחירת מוצר" : "בחירת מוצר מהרשימה") + "</button>" +
+            '<button type="button" class="gtb-link-btn" data-gtb-remove="' + row.id + '">הסרה</button>' +
           "</div>";
         if (row.pickerOpen) {
-          actions += '<select class="gtb-picker" aria-label="Choose catalog item" data-gtb-pickselect="' + row.id + '">' + gtbCatalogOptions("") + "</select>";
+          actions += '<select class="gtb-picker" aria-label="בחירת מוצר מהרשימה" data-gtb-pickselect="' + row.id + '">' + gtbCatalogOptions("") + "</select>";
         }
         inner =
           '<div class="gtb-row-main">' +
             '<div class="basket-item-meta">' +
-              '<div class="basket-item-title">' + esc(row.customName || row.rawLabel || "Item") + "</div>" +
+              '<div class="basket-item-title">' + esc(row.customName || row.rawLabel || "פריט") + "</div>" +
               '<div class="gtb-badges">' + badges + "</div>" +
             "</div>" +
             gtbControls(row) +
@@ -2533,7 +2587,7 @@
           actions;
       }
 
-      const includeLabel = excluded ? (row.kind === "custom" ? "Include as custom item" : "Include") : "Included";
+      const includeLabel = excluded ? (row.kind === "custom" ? "הכללה כפריט ידני" : "הכללה") : "נכלל";
       return (
         '<div class="gtb-row' + (excluded ? " excluded" : "") + '">' +
           inner +
@@ -2571,32 +2625,17 @@
       goalState.draft = null;
       goalState.guidance = null;
       document.getElementById("goalInput").value = "";
-      gtbCloseSheet();
       state.selectedStore = selectedStore;
       state.basketMode = "plan";
-      document.getElementById("modePlanBtn").classList.add("active");
-      document.getElementById("modeAisleBtn").classList.remove("active");
-      document.getElementById("drawerBackdrop").classList.add("open");
-      renderBasketDrawer();
-      document.getElementById("closeDrawerBtn").focus();
+      updateBasketMode();
+      location.hash = "#basket";
     }
 
     function gtbInit() {
-      document.getElementById("goalEntryBtn").addEventListener("click", gtbOpenSheet);
-      document.getElementById("closeGoalBtn").addEventListener("click", gtbCloseSheet);
-      document.getElementById("goalCancelBtn").addEventListener("click", gtbCloseSheet);
-      document.getElementById("goalBackdrop").addEventListener("click", function (e) {
-        if (e.target.id === "goalBackdrop") gtbCloseSheet();
-      });
-      document.getElementById("goalBackdrop").addEventListener("keydown", function (e) {
-        if (e.key === "Escape") gtbCloseSheet();
-        if (e.key !== "Tab") return;
-        const controls = [...this.querySelectorAll("button:not(:disabled), input, select")];
-        if (e.shiftKey && document.activeElement === controls[0]) {
-          e.preventDefault(); controls.at(-1).focus();
-        } else if (!e.shiftKey && document.activeElement === controls.at(-1)) {
-          e.preventDefault(); controls[0].focus();
-        }
+      document.getElementById("goalCancelBtn").addEventListener("click", function () {
+        gtbClearDraft();
+        gtbRenderBody();
+        document.getElementById("goalInput").focus();
       });
       document.getElementById("goalForm").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -2751,79 +2790,91 @@
         }
         if (e.target.matches("[data-gtb-customprice]")) {
           const input = e.target;
-          setTimeout(function () { if (input.isConnected && document.getElementById("goalBackdrop").classList.contains("open")) gtbRenderBody(); }, 175);
+          setTimeout(function () { if (input.isConnected && !document.getElementById("goalWorkspace").hidden) gtbRenderBody(); }, 175);
         }
       });
     }
 
+    gtbInit();
     (function setupSabiFeatures() {
-      const mobilePrices = document.getElementById('mobilePrices');
-      const pantry = document.getElementById('mobilePantry');
-      const plan = document.getElementById('mobilePlan');
       const frame = document.getElementById('agentFrame');
-      const panel = document.getElementById('agentWorkspace');
       const offline = document.getElementById('agentOffline');
-      const publicParts = ['priceWorkspace','freshnessPill'].map(id => document.getElementById(id));
+      const freshness = document.getElementById('freshnessPill');
       const embedUrl = 'https://sabi-agent-free.matanslasky.workers.dev/embedded';
       const embedOrigin = new URL(embedUrl).origin;
-      const privateRoutes = ['#agent','#pantry','#shopping-plan'];
-      const views = {'#pantry':'pantry','#shopping-plan':'plan'};
-      let route, privateTab, frameLoaded = false;
-      function setCurrent(control, current) {
-        if (current) control.setAttribute('aria-current','page');
-        else control.removeAttribute('aria-current');
-      }
-      function paintTabs() {
-        setCurrent(mobilePrices, !route);
-        setCurrent(pantry, !!route && privateTab !== 'plan');
-        setCurrent(plan, !!route && privateTab === 'plan');
-      }
+      const routes = {
+        '#prices': ['mobilePrices', 'priceWorkspace', 'pricesHeading', 'מחירים'],
+        '#basket': ['basketFab', 'basketWorkspace', 'basketHeading', 'הסל שלי'],
+        '#goal-to-basket': ['goalEntryBtn', 'goalWorkspace', 'goalHeading', 'ממטרה לסל'],
+        '#pantry': ['mobilePantry', 'agentWorkspace', 'privateHeading', 'מזווה', 'pantry'],
+        '#shopping-plan': ['mobilePlan', 'agentWorkspace', 'privateHeading', 'תכנון קניות', 'plan']
+      };
+      let route, frameLoaded = false;
       function sendView() {
-        const view = views[route];
+        const view = routes[route]?.[4];
         if (frameLoaded && view && navigator.onLine) {
           frame.contentWindow.postMessage({type:'sabi:select-view',view}, embedOrigin);
         }
       }
-      function show(force = false) {
-        const next = privateRoutes.includes(location.hash) ? location.hash : '';
+      function show(focus = false) {
+        const hash = location.hash === '#agent' ? '#pantry' : location.hash;
+        const next = Object.hasOwn(routes, hash) ? hash : '#prices';
         const changed = route !== next;
         route = next;
-        if (views[route] && (changed || force)) privateTab = views[route];
-        panel.hidden = !route;
-        publicParts.forEach(part => { part.hidden = !!route; });
-        paintTabs();
-        offline.hidden = !route || navigator.onLine;
+        const [, workspace, heading, title, view] = routes[route];
+        for (const [path, [control, panel]] of Object.entries(routes)) {
+          const tab = document.getElementById(control);
+          if (path === route) tab.setAttribute('aria-current','page');
+          else tab.removeAttribute('aria-current');
+          document.getElementById(panel).hidden = panel !== workspace;
+        }
+        freshness.hidden = route !== '#prices';
+        offline.hidden = !view || navigator.onLine;
         frame.hidden = !navigator.onLine;
-        if (route && navigator.onLine && !frame.hasAttribute('src')) frame.src = embedUrl;
-        if (changed || force) sendView();
+        if (view && navigator.onLine && !frame.hasAttribute('src')) frame.src = embedUrl;
+        if (!changed) return;
+        document.title = title + ' | סבי פרייס';
+        if (view) { document.getElementById(heading).textContent = title; sendView(); }
+        if (route === '#basket') renderBasketDrawer();
+        if (route === '#goal-to-basket') { gtbRenderChips(); gtbRenderBody(); }
+        if (focus) {
+          window.scrollTo(0, 0);
+          document.getElementById(heading).focus({preventScroll:true});
+        }
       }
-      function select(hash, control) {
-        if (location.hash !== hash) history.pushState(null, '', hash || location.pathname + location.search);
-        show(true);
-        window.scrollTo(0, 0);
-        control.focus({preventScroll:true});
+      // Warm the connection on intent, not the authenticated iframe on an unrelated Prices visit.
+      let warmed = false;
+      function warmConnection() {
+        if (warmed || frame.hasAttribute('src') || !navigator.onLine) return;
+        warmed = true;
+        const hint = document.createElement('link');
+        hint.rel = 'preconnect'; hint.href = embedOrigin;
+        document.head.append(hint);
       }
-      mobilePrices.addEventListener('click', () => select('', mobilePrices));
-      ['basketFab','goalEntryBtn'].forEach(id => {
-        const control = document.getElementById(id);
-        control.addEventListener('click', () => { if (route) select('', control); }, true);
-      });
-      pantry.addEventListener('click', () => select('#pantry', pantry));
-      plan.addEventListener('click', () => select('#shopping-plan', plan));
+      for (const id of ['mobilePantry','mobilePlan']) {
+        const tab = document.getElementById(id);
+        tab.addEventListener('pointerenter', warmConnection);
+        tab.addEventListener('focus', warmConnection);
+      }
       frame.addEventListener('load', () => { frameLoaded = true; sendView(); });
       window.addEventListener('message', event => {
-        if (event.origin !== embedOrigin || event.source !== frame.contentWindow) return;
+        if (event.origin !== embedOrigin || event.source !== frame.contentWindow || !routes[route]?.[4]) return;
         if (event.data?.type !== 'sabi:active-view' || !['pantry','plan'].includes(event.data.view)) return;
-        privateTab = event.data.view;
-        paintTabs();
+        const next = event.data.view === 'plan' ? '#shopping-plan' : '#pantry';
+        if (next !== route) {
+          // The embedded view can change internally. Keep its URL and active tab in sync without opening a second frame.
+          history.replaceState(null, '', next);
+          show();
+        }
       });
-      ['hashchange','popstate','offline','online'].forEach(event => window.addEventListener(event, () => show()));
+      window.addEventListener('hashchange', () => show(true));
+      ['offline','online'].forEach(event => window.addEventListener(event, () => { show(); sendView(); }));
       show();
     })();
-    gtbInit();
     updateBasketBadge();
     loadPrices(false);
   </script>
-  <script src="catalog/entry.js?v=prices2" defer></script>
+  <script src="catalog/store-directory.js" defer></script>
+  <script src="catalog/entry.js?v=he-pages1" defer></script>
 </body>
 </html>
