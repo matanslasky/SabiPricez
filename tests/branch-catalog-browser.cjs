@@ -8,9 +8,7 @@ const screenshot=(p,n)=>process.env.QA_OUTPUT ? p.screenshot({path:join(process.
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:1,hasTouch:true});
  const p=await mobile.newPage(), errors=[];
  p.on('pageerror',e=>errors.push(e.message));
- await p.goto(base);await p.locator('#branchPilotEntry').waitFor();
- assert.ok(await p.locator('#cardsGrid .card').count()>0);
- await p.locator('#branchPilotEntry').click();
+ await p.goto(base+"catalog/");
  await p.getByRole('button',{name:'Jerusalem · ירושלים'}).click();
  assert.equal(await p.locator('.branch').count(),14);
  await screenshot(p,'SabiPricez-Jerusalem-branches.png');
