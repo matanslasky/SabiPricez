@@ -1,0 +1,32 @@
+name: Verify branch catalog refresh
+
+on:
+  push:
+    branches: ['sabi-*-preflight']
+    paths:
+      - '.github/workflows/verify-branch-catalog.yml'
+      - 'catalog-pilot.json'
+      - 'scripts/build-branch-catalog.py'
+      - 'scripts/over_mahsanei.py'
+      - 'scripts/check-efrat-refresh.py'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install feed adapter
+        run: python3 -m venv "$RUNNER_TEMP/sabi-feed" && "$RUNNER_TEMP/sabi-feed/bin/python" -m pip install 'israeli-prices==0.3.1'
+      - name: Require fresh GitHub downloads for both Efrat stores
+        shell: bash
+        run: |
+          set -euo pipefail
+          SNAPSHOT="$RUNNER_TEMP/sabi-branch-catalog"
+          timeout 205 "$RUNNER_TEMP/sabi-feed/bin/python" scripts/build-branch-catalog.py --output "$SNAPSHOT"
+          python3 scripts/check-efrat-refresh.py "$SNAPSHOT"
