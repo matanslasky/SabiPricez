@@ -40,11 +40,15 @@ jobs:
           python3 - "$SNAPSHOT/branches.json" <<'PY'
           import json
           import sys
+          from pathlib import Path
           data = json.load(open(sys.argv[1], encoding='utf-8'))
-          expected = {'rami-levy-733', 'rami-levy-16', 'osher-ad-24', 'dor-alon-524', 'shufersal-1'}
+          expected = {'rami-levy-733', 'rami-levy-16', 'osher-ad-24', 'dor-alon-524', 'shufersal-1', 'carrefour-116'}
           found = {branch['id'] for branch in data['branches']}
           assert 'rami-levy-17' not in found, 'Retired Ayalon attribution must not appear'
           assert expected <= found, 'Missing full price files: ' + ', '.join(sorted(expected - found))
+          carrefour = next(branch for branch in data['branches'] if branch['id'] == 'carrefour-116')
+          carrefour_rows = json.loads(Path(sys.argv[1]).with_name(carrefour['path']).read_text(encoding='utf-8'))['rows']
+          assert len(carrefour_rows) == carrefour['count'] and all(row[3] > 1 for row in carrefour_rows), 'Unexpected Carrefour price or listing count'
           assert data['staples'], 'Missing the curated staple rules'
-          print(f"Verified {len(found)} freshly downloaded branch files, including all five required Tel Aviv-area files.")
+          print(f"Verified {len(found)} freshly downloaded branch files, including all six Tel Aviv-area defaults.")
           PY
