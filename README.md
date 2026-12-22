@@ -117,6 +117,22 @@ links retailer feeds. Missing or unverified catalogs should never get guessed pr
   list, run the builder with `--mahsanei-pricefile /path/to/original-file.gz`.
   It verifies header IDs and refuses stale or mismatched files.
 
+### Main Prices
+
+The default Prices screen keeps the original Tel Aviv-area stores and the
+curated staples, promotions and price history. Use **Choose stores** to save a
+separate Walk/Drive selection in this browser. Verified full files currently
+cover branches in Jerusalem, Efrat, Tel Aviv and Bnei Brak. Coverage is not
+nationwide. The chooser lists unverified stores without allowing them to enter
+comparisons. An unavailable full file does not remove a Tel Aviv default from
+the original staples view.
+
+The search field on Prices matches staples and exact listings from the selected
+full files. Full files show shelf prices only. The same Basket can accept these
+listings if their purchase unit is verified and the file is current. Stale and
+missing offers are never counted toward a full-file estimate. Goal to Basket
+is in the bottom menu. The earlier standalone catalog URL is kept for old links.
+
 Build and test with Python 3.10+ and Node 20+:
 
 ```sh
@@ -126,9 +142,9 @@ python3 -m venv .venv
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/catalog/`. Run `python3 -m unittest discover -s tests`
+Open `http://localhost:8000/` for Prices or `/catalog/` for the older standalone view. Run `python3 -m unittest discover -s tests`
 and `node tests/goal-to-basket.test.cjs` for the existing core suite. The
-browser smoke test `tests/branch-catalog-browser.cjs` requires Playwright Core,
+browser smoke tests `tests/main-prices-browser.cjs` and `tests/branch-catalog-browser.cjs` require Playwright Core,
 Chromium and the December 22 two-town pilot snapshots. Set `PLAYWRIGHT_CORE`
 if the module is outside the usual node_modules location, `CHROMIUM` for a
 specific binary, and `QA_URL` for the site under test.
