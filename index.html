@@ -571,38 +571,29 @@
     .sabi-feature-tab { padding:8px 14px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--ink-secondary); font:700 13px var(--font-sans); cursor:pointer; }
     .sabi-feature-tab[aria-current="page"] { background:var(--emerald-bg); border-color:var(--emerald-border); color:var(--emerald-ink); }
     .sabi-feature-tab:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-    #agentFrame[hidden], #agentWorkspace[hidden], #priceWorkspace[hidden], #priceDock[hidden], #freshnessPill[hidden] { display:none; }
+    #agentFrame[hidden], #agentWorkspace[hidden], #priceWorkspace[hidden], #freshnessPill[hidden] { display:none; }
     #agentWorkspace { max-width:780px; margin:0 auto; }
     #agentFrame { display:block; width:100%; height:calc(100vh - 115px); height:calc(100dvh - 115px); min-height:400px; border:0; background:var(--bg); }
     .sabi-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .sabi-pane-note { margin:12px 16px; color:var(--ink-secondary); font-size:13px; }
-    .sabi-mobile-nav { display:none; }
-    @media (max-width: 700px) {
-      :root { --sabi-nav-height:62px; --sabi-safe-bottom:env(safe-area-inset-bottom, 0px); }
-      .sabi-feature-nav { display:none; }
-      .sabi-mobile-nav {
-        position:fixed; inset:auto 0 0; z-index:41; display:grid;
-        grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
-        height:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom));
-        padding:5px max(8px,env(safe-area-inset-right)) calc(5px + var(--sabi-safe-bottom)) max(8px,env(safe-area-inset-left));
-        background:var(--surface); border-top:1px solid var(--border);
-      }
-      .sabi-mobile-nav .sabi-feature-tab {
-        display:grid; align-content:center; justify-items:center; gap:3px; padding:2px 4px;
-        font-size:11px; line-height:1.25; text-align:center;
-      }
-      .sabi-mobile-nav svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-      #priceDock { bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); padding-bottom:10px; }
-      .search-box { min-width:0; }
-      .search-input { font-size:16px; }
-      html { scroll-padding-bottom:calc(124px + var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
-      body { padding-bottom:calc(124px + var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
-      body:has(#agentWorkspace:not([hidden])) { padding-bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
-      #agentFrame {
-        height:calc(100vh - 65px - var(--sabi-nav-height) - var(--sabi-safe-bottom));
-        height:calc(100dvh - 65px - var(--sabi-nav-height) - var(--sabi-safe-bottom)); min-height:0;
-      }
+    :root { --sabi-nav-height:64px; --sabi-safe-bottom:env(safe-area-inset-bottom, 0px); }
+    body { padding-bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
+    html { scroll-padding:76px 0 calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
+    .sabi-mobile-nav {
+      position:fixed; inset:auto 0 0; z-index:41; display:flex; justify-content:center;
+      height:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom));
+      padding:4px max(4px,env(safe-area-inset-right)) calc(4px + var(--sabi-safe-bottom)) max(4px,env(safe-area-inset-left));
+      background:var(--surface); border-top:1px solid var(--border);
     }
+    .sabi-mobile-nav .sabi-feature-tab {
+      width:min(20%,140px); min-width:0; display:grid; align-content:center; justify-items:center; gap:3px;
+      padding:2px; font-size:11px; line-height:1.18; text-align:center; white-space:normal;
+    }
+    .sabi-mobile-nav svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-glyph { position:relative; display:grid; }
+    .nav-glyph .basket-count { position:absolute; inset:-5px auto auto calc(100% - 2px); padding:1px 4px; background:var(--brand); color:white; font-size:10px; }
+    .nav-glyph .basket-count[hidden] { display:none; }
+    #agentFrame { height:calc(100dvh - 65px - var(--sabi-nav-height) - var(--sabi-safe-bottom)); min-height:0; }
 
     /* Prices catalog. Keep the comparison and purchase controls independent. */
     .prices-intro { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:2px 0 14px; padding:16px 18px; background:#e9f2e9; border:1px solid #d7e5d8; border-radius:18px; }
@@ -612,7 +603,6 @@
     #priceWorkspace .filter-row { margin-bottom:7px; }
     #priceWorkspace .filter-row:not(#storeFilterRow) { flex-wrap:wrap; }
     #priceWorkspace .chip { min-height:32px; }
-    #priceWorkspace .goal-entry-bar { margin:10px 0 12px; }
     #priceWorkspace .card { border-color:#dce5de; border-radius:17px; padding:13px; box-shadow:0 2px 5px rgba(31,62,43,.035); }
     #priceWorkspace .card-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; }
     .card-identity { display:flex; align-items:center; gap:10px; min-width:0; }
@@ -642,18 +632,49 @@
     #priceWorkspace .product-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
     #priceWorkspace .promo-pill { display:block; white-space:normal; overflow-wrap:anywhere; }
     #priceWorkspace .expand-btn { display:flex; align-items:center; justify-content:center; gap:6px; color:#265841; border-color:#dce5de; background:#fcfdfb; min-height:37px; }
-    :is(#priceWorkspace,#priceDock) :is(button,input):focus-visible { outline:2px solid #1b6947; outline-offset:2px; }
-    .catalog-entry { display:flex; align-items:center; gap:10px; padding:10px; margin:0 0 12px; background:#eef6ee; border:1px solid #d8e9dc; color:#194c36; border-radius:13px; text-decoration:none; }
-    .catalog-entry[hidden] { display:none; }
-    .catalog-entry-icon { display:grid; place-items:center; background:#dbeee0; width:33px; height:33px; border-radius:9px; flex:none; }
-    .catalog-entry strong,.catalog-entry small { display:block; }
-    .catalog-entry strong { font-size:14px; }
-    .catalog-entry small { font-size:11px; color:#4c6251; }
-    .catalog-entry-arrow { margin-left:auto; padding-right:4px; font-size:23px; }
-    .catalog-entry:focus-visible { outline:2px solid #1b6947; outline-offset:2px; }
+    .prices-setup { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; }
+    .prices-setup strong,.prices-setup small { display:block; }
+    .prices-setup strong { font-size:15px; }
+    .prices-setup small,.price-note { color:var(--ink-secondary); font-size:12px; }
+    .price-action { background:var(--surface); border:1px solid var(--border-strong); border-radius:11px; padding:8px 12px; min-height:42px; font:inherit; font-size:12px; font-weight:800; color:var(--brand); cursor:pointer; }
+    .price-action:disabled { opacity:.55; cursor:default; }
+    #priceWorkspace :is(button,input,summary):focus-visible { outline:2px solid #1b6947; outline-offset:2px; }
     .prices-control-icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
-    #priceDock .price-search-icon { position:absolute; pointer-events:none; inset:13px auto auto 13px; color:#506258; }
-    #priceDock .search-input { padding-left:39px; }
+    .prices-search { margin:0 0 14px; }
+    .prices-search label { display:block; font-size:13px; font-weight:800; margin-bottom:5px; }
+    .prices-search .price-search-icon { position:absolute; pointer-events:none; inset:13px auto auto 13px; color:#506258; }
+    .prices-search .search-input { padding:0 38px 0 39px; font-size:16px; }
+    .prices-search p { margin:6px 0 0; }
+    .prices-filterbox { margin:8px 0 15px; color:var(--ink-secondary); }
+    .prices-filterbox summary { font-size:13px; font-weight:800; cursor:pointer; padding:5px 0; }
+    .prices-filterbox .filter-row { margin-top:6px; }
+    .price-section-head { margin:16px 0 7px; }
+    .price-section-head h2 { font-size:18px; margin:0; letter-spacing:-.025em; }
+    .price-section-head p { margin:3px 0 0; }
+    #catalogStatus { margin:3px 0 9px; }
+    #priceWorkspace [hidden] { display:none !important; }
+    .prices-search input::-webkit-search-cancel-button { display:none; }
+    #catalogGrid .card-title { overflow-wrap:anywhere; }
+    #catalogGrid .match-row strong { white-space:nowrap; margin-left:8px; }
+    #catalogGrid .match-row { direction:ltr; }
+    #catalogGrid .match-info .store-pill { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
+    #catalogStatus button { margin-left:5px; }
+    #moreCatalog { margin:9px 0 14px; }
+    #storesDialog { color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:18px; width:min(560px,calc(100% - 24px)); max-height: min(740px,85dvh); padding:16px; }
+    #storesDialog::backdrop { background:#15282088; }
+    #storesDialog h2 { margin:0; font-size:20px; }
+    #storesDialog .price-note { margin:5px 0 8px; }
+    .store-dialog-head,.store-dialog-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .store-dialog-foot { position:sticky; bottom:-16px; padding:8px 0; background:var(--surface); }
+    .store-dialog-foot .primary { background:var(--brand); color:white; }
+    .branch-option { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); }
+    .branch-option strong,.branch-option small { display:block; }
+    .branch-option small { color:var(--ink-secondary); }
+    .branch-option select { font:inherit; font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--border-strong); border-radius:8px; min-height:40px; max-width:100%; }
+    #branchCity { width:100%; font:inherit; padding:10px; margin:4px 0; border:1px solid var(--border-strong); border-radius:10px; }
+    #branchCityLabel { font-size:13px; font-weight:800; }
+    #branchSources { margin-top:7px; }
+    #branchSources summary { cursor:pointer; color:var(--brand); }
     @media (min-width: 701px) {
       #priceWorkspace .card { padding:15px 17px; }
       .grocery-icon { width:46px; height:46px; }
@@ -670,9 +691,6 @@
       #priceWorkspace .quantity-pill { padding-inline:5px; }
       #priceWorkspace .filter-row:not(#storeFilterRow) { gap:5px; }
       #priceWorkspace .filter-row:not(#storeFilterRow) .chip { padding-inline:8px; font-size:12px; }
-      #priceDock .basket-fab { padding-inline:11px; gap:5px; }
-      #priceDock .search-input { padding-left:33px; }
-      #priceDock .price-search-icon { left:9px; }
     }
   </style>
 </head>
@@ -693,10 +711,6 @@
         <span id="freshnessText">Syncing...</span>
       </div>
     </div>
-    <nav class="sabi-feature-nav" aria-label="SabiPricez features">
-      <button class="sabi-feature-tab" id="openPrices" type="button" aria-current="page" aria-controls="priceWorkspace">Prices</button>
-      <button class="sabi-feature-tab" id="openAgent" type="button" aria-controls="agentWorkspace">Sabi Agent</button>
-    </nav>
   </header>
 
   <main class="container" id="priceWorkspace">
@@ -711,24 +725,41 @@
         <path d="M53 13v7m-3.5-3.5h7M12 11v6m-3-3h6" stroke="#49795c" stroke-width="1.8"/>
       </svg>
     </div>
-    <a class="catalog-entry" id="branchPilotEntry" href="catalog/" hidden aria-label="Explore nearby branches and full catalogs">
-      <span class="catalog-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="prices-control-icon"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-      <span><strong>Explore nearby branches</strong><small>Choose your area and search full catalogs · Pilot</small></span>
-      <span class="catalog-entry-arrow" aria-hidden="true">›</span>
-    </a>
-    <div id="storeFilterRow" class="filter-row"></div>
-    <div class="filter-row">
-      <button class="chip" id="toggleDeals" data-filter="deals">Active Promos</button>
-      <button class="chip" id="toggleLows" data-filter="lows">30-Day Lows</button>
-      <button class="chip" id="toggleWalkOnly" data-filter="walk">Walkable Only</button>
-    </div>
-    <div class="goal-entry-bar">
-      <button id="goalEntryBtn" class="goal-entry-btn" type="button">Goal to Basket</button>
-      <span class="goal-entry-hint">Draft a grocery list</span>
-    </div>
-    <div id="cardsGrid" class="cards-grid">
-      <div class="empty-state">Loading prices...</div>
-    </div>
+    <section class="prices-setup" aria-label="Shopping stores">
+      <div><strong id="storeScope">Tel Aviv defaults</strong><small id="storeScopeDetail">Your original Walk and Drive stores</small></div>
+      <button id="chooseStores" class="price-action" type="button" aria-haspopup="dialog">Choose stores</button>
+    </section>
+    <section class="prices-search" aria-label="Product search">
+      <label for="searchInput">Search products</label>
+      <div class="search-box">
+        <svg class="prices-control-icon price-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="searchInput" class="search-input" type="search" autocomplete="off" maxlength="100" dir="auto" placeholder="Pears, lollipops, אגסים, or barcode" aria-describedby="searchHint" />
+        <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">×</button>
+      </div>
+      <p id="searchHint" class="price-note">Search staples and full price files from your selected stores.</p>
+    </section>
+    <details class="prices-filterbox" id="priceFilters">
+      <summary>Filters <span id="priceFilterCount"></span></summary>
+        <div id="storeFilterRow" class="filter-row"></div>
+        <div class="filter-row" id="priceFilterRow">
+          <button class="chip" id="toggleDeals" data-filter="deals">Active Promos</button>
+          <button class="chip" id="toggleLows" data-filter="lows">30-Day Lows</button>
+          <button class="chip" id="toggleWalkOnly" data-filter="walk">Walkable Only</button>
+        </div>
+        <div id="catStrip" class="cat-strip"></div>
+      </details>
+    <section aria-labelledby="catalogTitle" id="catalogSection" hidden>
+      <div class="price-section-head"><h2 id="catalogTitle">Store catalog results</h2></div>
+      <p class="price-note" role="status" id="catalogStatus"></p>
+      <div class="cards-grid" id="catalogGrid"></div>
+      <button class="price-action" id="moreCatalog" type="button" hidden>Show more products</button>
+    </section>
+    <section aria-labelledby="staplesTitle" id="staplesSection">
+      <div class="price-section-head" id="staplesHeading">
+        <h2 id="staplesTitle">Staples</h2><p class="price-note" id="staplesDetail">Your regular groceries, with available deals and price history.</p>
+      </div>
+      <div id="cardsGrid" class="cards-grid"><div class="empty-state">Loading prices...</div></div>
+    </section>
   </main>
 
   <section id="agentWorkspace" aria-label="Sabi Agent" hidden>
@@ -737,29 +768,28 @@
     <iframe aria-describedby="agentAccessNote" id="agentFrame" title="Sabi Agent sign-in and private workspace" sandbox="allow-scripts allow-same-origin allow-forms" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
   </section>
 
-  <div class="bottom-dock" id="priceDock">
-    <div class="dock-inner">
-      <div id="catStrip" class="cat-strip"></div>
-      <div class="dock-controls">
-        <div class="search-box">
-          <svg class="prices-control-icon price-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input id="searchInput" class="search-input" type="text" aria-label="Search prices in English or Hebrew" placeholder="Search / חיפוש" />
-          <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">x</button>
-        </div>
-        <button id="basketFab" class="basket-fab" type="button">
-          <svg class="prices-control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18l-2 10H5zM6 10l3-6m9 6-3-6m-5 10v3m4-3v3"/></svg>
-          <span>Basket</span>
-          <span id="basketCountBadge" class="basket-count num">0</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
+  <dialog id="storesDialog" aria-labelledby="storesTitle">
+    <div class="store-dialog-head"><h2 id="storesTitle">Choose your stores</h2><button class="icon-close" id="closeStores" type="button" aria-label="Close stores">×</button></div>
+    <p class="price-note">Pick a city, then mark nearby branches Walk or Drive. Saved on this device. No location access needed.</p>
+    <label id="branchCityLabel" for="branchCity">City or area</label><select id="branchCity"></select>
+    <p id="branchCoverage" class="price-note" role="status"></p>
+    <div id="branchOptions"></div>
+    <details id="branchSources"><summary>Price sources and coverage</summary><div id="branchSourceList"></div></details>
+    <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button">Use Tel Aviv defaults</button><button class="price-action primary" id="applyStores" type="button">Save my stores</button></div>
+  </dialog>
 
   <nav class="sabi-mobile-nav" aria-label="SabiPricez features">
     <button class="sabi-feature-tab" id="mobilePrices" type="button" aria-current="page" aria-controls="priceWorkspace">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 4.5h8.7l7.3 7.3a2 2 0 0 1 0 2.8l-4.9 4.9a2 2 0 0 1-2.8 0L4.5 12V4.5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg>
       <span>Prices</span>
+    </button>
+    <button class="sabi-feature-tab" id="basketFab" type="button" aria-label="Basket" aria-haspopup="dialog">
+      <span class="nav-glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5zM6 10l3-6m9 6-3-6m-5 10v3m4-3v3"/></svg><span id="basketCountBadge" class="basket-count num" hidden>0</span></span>
+      <span>Basket</span>
+    </button>
+    <button class="sabi-feature-tab" id="goalEntryBtn" type="button" aria-haspopup="dialog" aria-controls="goalBackdrop">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4v5M5.5 6.5h5M16 3v4m-2-2h4M4 12h16l-2 8H6zM10 15v2m4-2v2"/></svg>
+      <span>Goal to Basket</span>
     </button>
     <button class="sabi-feature-tab" id="mobilePantry" type="button" aria-controls="agentWorkspace">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm-1 8h14M9 8h1m4 0h1m-6 8h1m4 0h1"/></svg>
@@ -818,6 +848,8 @@
     const WEIGHT_STEP = 250;
     const WEIGHT_PRESETS = [250, 500, 1000];
     let appData = { updated_at: "", stores: [], items: [] };
+    let basePriceData = null;
+    let priceCatalog = null;
     let state = {
       category: "All",
       storeFilters: [],
@@ -891,7 +923,7 @@
 
     function renderStoreFilters() {
       const row = document.getElementById("storeFilterRow");
-      const activeStores = (appData.stores || []).filter(function (s) {
+      const activeStores = priceCatalog?.custom ? appData.stores : (appData.stores || []).filter(function (s) {
         return (appData.items || []).some(function (it) {
           return (it.matches || []).some(function (m) { return m.store === s.label; });
         });
@@ -950,7 +982,8 @@
       return basket;
     }
 
-    function catalogItem(name) { return (appData.items || []).find(it => it.name === name); }
+    function catalogItem(name) { return (appData.items || []).find(it => it.name === name) || priceCatalog?.basketItem(name); }
+    function basketTitle(key) { return priceCatalog?.basketName(key) || key; }
     function modeOf(match) {
       return match?.sale_mode === "weight" || match?.sale_mode === "count" ? match.sale_mode : "legacy";
     }
@@ -1010,6 +1043,8 @@
       const count = basketLines().reduce((n, line) => n + (line.mode === "weight" ? 1 : line.qty), 0) +
         state.customItems.reduce((n, item) => n + Number(item.qty || 1), 0);
       document.getElementById("basketCountBadge").textContent = String(count);
+      document.getElementById("basketCountBadge").hidden = count === 0;
+      document.getElementById("basketFab").setAttribute("aria-label", count ? `Basket, ${count} items` : "Basket");
     }
     function syncBasket() {
       saveState();
@@ -1080,7 +1115,8 @@
       if (state.onlyDeals) {
         matches = matches.filter(function (m) { return m.promo && m.promo.promo_unit_price && modeOf(m) === "count"; });
       }
-      return matches.slice().sort((a, b) => displayRate(a) - displayRate(b));
+      return matches.slice().sort((a, b) => (a.catalogAsOf && b.catalogAsOf ?
+        (Number(priceCatalog.isFresh(b.catalogAsOf)) - Number(priceCatalog.isFresh(a.catalogAsOf))) : 0) || displayRate(a) - displayRate(b));
     }
 
     function displayRate(match) {
@@ -1170,11 +1206,11 @@
           '<div class="price-col num">' +
             '<div>' +
               '<span class="price-hero">₪' + effUp.toFixed(2) + '</span>' +
-              '<span class="price-unit">/ ' + esc(m.unit || "יח'") + '</span>' +
+              '<span class="price-unit">' + (m.catalogAsOf && modeOf(m) === "legacy" ? 'Listed' : '/ ' + esc(m.unit || "יח'")) + '</span>' +
             '</div>' +
             '<div class="price-sub">' +
               (hasDiscount ? '<span class="price-strike">₪' + baseUp.toFixed(2) + '</span>' : '') +
-              'Shelf ₪' + shelf.toFixed(2) +
+              (m.catalogAsOf && !priceCatalog.isFresh(m.catalogAsOf) ? 'Older file · ' : '') + 'Shelf ₪' + shelf.toFixed(2) +
             '</div>' +
           '</div>' +
         '</div>'
@@ -1184,6 +1220,9 @@
     function renderCards(errorDetail) {
       const grid = document.getElementById("cardsGrid");
       const items = Array.isArray(appData.items) ? appData.items : [];
+      priceCatalog?.renderResults();
+      document.getElementById("priceFilterCount").textContent = [state.storeFilters.length > 0, state.walkOnly, state.onlyDeals, state.onlyLows, state.category !== "All"].filter(Boolean).length ? "· active" : "";
+      document.getElementById("staplesHeading").hidden = false;
 
       if (!items.length) {
         const detailHtml = errorDetail ? "<br/><small>" + esc(errorDetail) + "</small>" : "";
@@ -1214,7 +1253,8 @@
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = '<div class="empty-state">No matching items found. Try clearing a filter or search term.</div>';
+        document.getElementById("staplesHeading").hidden = !!state.search;
+        grid.innerHTML = state.search ? '' : '<div class="empty-state">No matching staples. Try clearing a filter or selecting another store.</div>';
         return;
       }
 
@@ -1260,7 +1300,7 @@
           (choices.length > 1 ? '<span class="quantity-label">' + (mode === "weight" ? "By weight" : "Packs/units") + '</span>' : '') +
           basketQuantityControls(item.name, mode, quantities[mode] || 0)).join("") +
           (quantities.legacy ? basketModeChoices(item.name, quantities.legacy) :
-            choices.length ? '' : '<span class="quantity-label">Sale unit unverified</span>' + basketQuantityControls(item.name, "legacy", 0));
+            choices.length ? '' : '<span class="quantity-label">Sale unit unverified</span>' + (priceCatalog?.custom ? '' : basketQuantityControls(item.name, "legacy", 0)));
         const expandLabel = isExpanded
           ? "Show top picks"
           : (uniqueStores > 1
@@ -1269,7 +1309,7 @@
 
         let rowsHtml = "";
         for (let idx = 0; idx < visibleMatches.length; idx++) {
-          rowsHtml += renderMatchRow(visibleMatches[idx], idx === 0, idx === walkHighlightIdx);
+          rowsHtml += renderMatchRow(visibleMatches[idx], !priceCatalog?.custom && idx === 0, !priceCatalog?.custom && idx === walkHighlightIdx);
         }
 
         html +=
@@ -1309,6 +1349,7 @@
       let best = null;
       for (const match of item?.matches || []) {
         if ((storeLabel && match.store !== storeLabel) || modeOf(match) !== mode || !(Number(match.price) > 0)) continue;
+        if (match.catalogAsOf && (!priceCatalog?.isFresh(match.catalogAsOf) || state.walkOnly && !getStoreMeta(match.short_store, match.store).isWalk)) continue;
         if (!storeLabel && state.storeFilters.length && !state.storeFilters.includes(match.store)) continue;
         const cost = mode === "weight"
           ? { total: Number(match.price) * qty / 1000, open: false, applied: false, minQty: 0 }
@@ -1324,7 +1365,7 @@
       const lines = basketLines();
       const customTotal = state.customItems.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
       const customUnpriced = state.customItems.filter(item => !(Number(item.price) > 0)).length;
-      const activeStores = gtbActiveStores().filter(store => !state.storeFilters.length || state.storeFilters.includes(store.label));
+      const activeStores = gtbActiveStores().filter(store => (!state.storeFilters.length || state.storeFilters.includes(store.label)) && (!priceCatalog?.custom || !state.walkOnly || store.tier === "neighborhood"));
       let splitTotal = customTotal;
       let splitMissing = customUnpriced;
       for (const line of lines) {
@@ -1393,7 +1434,7 @@
           allRows.push({
             key: checkedKey(li.itemName, li.mode),
             legacyKey: li.mode === "legacy" ? "staple:" + li.itemName : null,
-            title: li.itemName,
+            title: basketTitle(li.itemName),
             hebrew: li.match ? li.match.product : lineAvailability(li.mode),
             quantity: qtyLabel(li.mode, li.qty),
             cost: li.lineCost,
@@ -1488,7 +1529,7 @@
           '<div class="basket-row">' +
             '<div class="basket-row-main">' +
               '<div class="basket-item-meta">' +
-                '<div class="basket-item-title">' + esc(li.itemName) + '</div>' +
+                '<div class="basket-item-title">' + esc(basketTitle(li.itemName)) + '</div>' +
                 '<div class="basket-item-he">' + (li.match ? esc(li.match.product) : lineAvailability(li.mode)) + '</div>' +
                 (li.match && gtbStaleInfo(li.match).stale ? '<div class="quantity-label">Price may be out of date</div>' : '') +
               '</div>' +
@@ -1554,9 +1595,9 @@
       for (let i = 0; i < active.lineItems.length; i++) {
         const li = active.lineItems[i];
         if (li.match) {
-          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + li.itemName + " (" + li.match.product + ") - ₪" + li.lineCost.toFixed(2));
+          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + basketTitle(li.itemName) + " (" + li.match.product + ") - ₪" + li.lineCost.toFixed(2));
         } else {
-          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + li.itemName + " (unpriced)");
+          lines.push("- " + qtyLabel(li.mode, li.qty) + " " + basketTitle(li.itemName) + " (unpriced)");
         }
       }
       for (let i = 0; i < state.customItems.length; i++) {
@@ -1576,8 +1617,9 @@
         try {
           const cached = JSON.parse(cachedRaw);
           if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
-            appData = cached;
-            updateFreshness(appData.updated_at, true);
+            basePriceData = cached;
+            appData = priceCatalog?.priceView(cached) || cached;
+            if (!priceCatalog?.custom) updateFreshness(cached.updated_at, true);
             renderStoreFilters();
             renderCategories();
             renderCards();
@@ -1594,10 +1636,11 @@
           if (!res.ok) throw new Error("HTTP " + res.status);
           const fresh = await res.json();
           if (fresh && Array.isArray(fresh.items)) {
-            appData = fresh;
-            migrateBasketModes();
+            basePriceData = fresh;
+            appData = priceCatalog?.priceView(fresh) || fresh;
+            if (!priceCatalog?.custom) migrateBasketModes();
             try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch (e) {}
-            updateFreshness(appData.updated_at, false);
+            if (!priceCatalog?.custom) updateFreshness(fresh.updated_at, false);
             renderStoreFilters();
             renderCategories();
             renderCards();
@@ -1609,7 +1652,7 @@
         }
       }
 
-      updateFreshness("", false);
+      if (!priceCatalog?.custom) updateFreshness("", false);
       renderCards(lastErr ? lastErr.message : "Failed to load data.json");
     }
 
@@ -1661,13 +1704,16 @@
     searchInput.addEventListener("input", function () {
       state.search = searchInput.value.trim().toLowerCase();
       searchClear.style.display = state.search ? "grid" : "none";
+      priceCatalog?.searchChanged();
       renderCards();
     });
     searchClear.addEventListener("click", function () {
       searchInput.value = "";
       state.search = "";
       searchClear.style.display = "none";
+      priceCatalog?.searchChanged();
       renderCards();
+      searchInput.focus();
     });
 
     document.getElementById("cardsGrid").addEventListener("click", function (e) {
@@ -2087,6 +2133,7 @@
     }
 
     function gtbStaleInfo(match) {
+      if (match.catalogAsOf) return {stale: !priceCatalog.isFresh(match.catalogAsOf), date: match.catalogAsOf.slice(0, 10)};
       const pu = match.price_updated;
       if (!pu) return { stale: true, date: null };
       const d = new Date(String(pu).slice(0, 10) + "T00:00:00");
@@ -2129,6 +2176,7 @@
     }
 
     function gtbActiveStores() {
+      if (priceCatalog?.custom) return (appData.stores || []).filter(s => !state.walkOnly || s.tier === "neighborhood");
       return (appData.stores || []).filter(function (s) {
         return (appData.items || []).some(function (it) {
           return (it.matches || []).some(function (m) { return m.store === s.label; });
@@ -2709,15 +2757,13 @@
     }
 
     (function setupSabiFeatures() {
-      const prices = document.getElementById('openPrices');
-      const agent = document.getElementById('openAgent');
       const mobilePrices = document.getElementById('mobilePrices');
       const pantry = document.getElementById('mobilePantry');
       const plan = document.getElementById('mobilePlan');
       const frame = document.getElementById('agentFrame');
       const panel = document.getElementById('agentWorkspace');
       const offline = document.getElementById('agentOffline');
-      const publicParts = ['priceWorkspace','priceDock','freshnessPill'].map(id => document.getElementById(id));
+      const publicParts = ['priceWorkspace','freshnessPill'].map(id => document.getElementById(id));
       const embedUrl = 'https://sabi-agent-free.matanslasky.workers.dev/embedded';
       const embedOrigin = new URL(embedUrl).origin;
       const privateRoutes = ['#agent','#pantry','#shopping-plan'];
@@ -2728,8 +2774,6 @@
         else control.removeAttribute('aria-current');
       }
       function paintTabs() {
-        setCurrent(prices, !route);
-        setCurrent(agent, !!route);
         setCurrent(mobilePrices, !route);
         setCurrent(pantry, !!route && privateTab !== 'plan');
         setCurrent(plan, !!route && privateTab === 'plan');
@@ -2759,9 +2803,11 @@
         window.scrollTo(0, 0);
         control.focus({preventScroll:true});
       }
-      prices.addEventListener('click', () => select('', prices));
       mobilePrices.addEventListener('click', () => select('', mobilePrices));
-      agent.addEventListener('click', () => select('#agent', agent));
+      ['basketFab','goalEntryBtn'].forEach(id => {
+        const control = document.getElementById(id);
+        control.addEventListener('click', () => { if (route) select('', control); }, true);
+      });
       pantry.addEventListener('click', () => select('#pantry', pantry));
       plan.addEventListener('click', () => select('#shopping-plan', plan));
       frame.addEventListener('load', () => { frameLoaded = true; sendView(); });
@@ -2778,6 +2824,6 @@
     updateBasketBadge();
     loadPrices(false);
   </script>
-  <script src="catalog/entry.js" defer></script>
+  <script src="catalog/entry.js?v=prices2" defer></script>
 </body>
 </html>
