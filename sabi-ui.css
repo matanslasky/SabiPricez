@@ -109,3 +109,20 @@ html.embedded .shell-header .mark,html.embedded .shell-header strong,html.embedd
 html.embedded .shell-header .wide{justify-content:flex-end;min-height:unset;padding:.25rem 0}
 html.embedded .shell-header{border:0;background:transparent}
 html.embedded main.wide{padding-top:.35rem}
+
+/* The same Hebrew layout is used by first paint and the interactive form. */
+.auth-placeholder{border:0;padding:0;margin:0;display:grid;gap:12px;min-inline-size:0}
+.auth-placeholder button{justify-self:start}
+.login input[dir=ltr]{text-align:start}
+[dir=rtl] .shell-header button:not([hidden]):last-child,
+[dir=rtl] .mode,[dir=rtl] .pantry-group-total{margin-left:0;margin-inline-start:auto}
+[dir=rtl] .step,[dir=rtl] .tool-options button{text-align:start}
+[dir=rtl] .tool-options{right:auto;inset-inline-end:0}
+[dir=rtl] .flow-bottom{margin-left:0;margin-inline-start:-5px}
+[dir=rtl] .pantry-group summary::before{transform:rotate(135deg)}
+[dir=rtl] .pantry-group[open] summary::before{transform:rotate(45deg)}
+.auth-placeholder{gap:.78rem;margin-block-start:1rem}
+.auth-placeholder button{justify-self:stretch}
+
+/* The original Worker shell remains deployed. Hide its English text before JS starts. */
+html[lang=en] .shell-header strong,html[lang=en] footer,html[lang=en] #root>p{visibility:hidden}

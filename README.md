@@ -119,19 +119,27 @@ links retailer feeds. Missing or unverified catalogs should never get guessed pr
 
 ### Main Prices
 
-The default Prices screen keeps the original Tel Aviv-area stores and the
-curated staples, promotions and price history. Use **Choose stores** to save a
-separate Walk/Drive selection in this browser. Verified full files currently
-cover branches in Jerusalem, Efrat, Tel Aviv and Bnei Brak. Coverage is not
-nationwide. The chooser lists unverified stores without allowing them to enter
-comparisons. An unavailable full file does not remove a Tel Aviv default from
-the original staples view.
+The public interface is Hebrew and right to left. The footer opens separate,
+bookmarkable views at `#prices`, `#basket`, `#goal-to-basket`, `#pantry`, and
+`#shopping-plan`. Basket and Goal share the same browser basket. Switching
+views preserves the current draft until it is deliberately cleared or added.
+Pantry and Shopping Plan use the same private iframe; the public site does
+not fetch the iframe while the shopper is only viewing Prices.
 
-The search field on Prices matches staples and exact listings from the selected
-full files. Full files show shelf prices only. The same Basket can accept these
-listings if their purchase unit is verified and the file is current. Stale and
-missing offers are never counted toward a full-file estimate. Goal to Basket
-is in the bottom menu. The earlier standalone catalog URL is kept for old links.
+The default Prices screen keeps the original Tel Aviv-area stores and curated
+staples, promotions and price history. The store picker saves your selected
+Walk/Drive branches in this browser. It distinguishes the optional national
+store directory and manually added stores from verified price coverage. Only
+branches with a verified file can enter custom price comparisons. Nearby city
+suggestions run locally after the shopper asks for them and are never saved.
+An unavailable full file does not remove a default store from the original
+staples view when there is still staple data for that store.
+
+Search on Prices matches staples and exact listings from selected full files.
+Full files give published shelf prices, not stock or promotions. The basket
+can accept products with verified purchase units and current price files.
+Stale and missing offers are not counted in a full-file estimate. `/catalog/`
+continues to work as a separate comparison page for existing bookmarks.
 
 Build and test with Python 3.10+ and Node 20+:
 
@@ -148,3 +156,7 @@ browser smoke tests `tests/main-prices-browser.cjs` and `tests/branch-catalog-br
 Chromium and the December 22 two-town pilot snapshots. Set `PLAYWRIGHT_CORE`
 if the module is outside the usual node_modules location, `CHROMIUM` for a
 specific binary, and `QA_URL` for the site under test.
+
+`tests/store-picker-browser.cjs` uses synthetic directory rows with a local
+server to check search, location opt-in, manual additions, and the exclusion
+of unpriced stores from comparisons.
