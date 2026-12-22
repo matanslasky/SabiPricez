@@ -35,6 +35,9 @@ jobs:
       ready: ${{ steps.price_data.outputs.ready }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Check price data compatibility
         id: price_data
         run: |
@@ -44,8 +47,34 @@ jobs:
             echo 'ready=false' >> "$GITHUB_OUTPUT"
             echo '::notice::Live site left unchanged. A validated Update Prices run will publish the compatible UI and prices together.'
           fi
-      - name: Refresh optional branch catalogs
+      - name: Decide whether retailer feed definitions changed
+        id: catalog_mode
         if: steps.price_data.outputs.ready == 'true'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && "$AFTER" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$BEFORE^{commit}"
+          test "$(git rev-parse HEAD)" = "$AFTER"
+          changed=$(git diff --name-only "$BEFORE" "$AFTER" -- catalog-pilot.json scripts/build-branch-catalog.py scripts/over_mahsanei.py)
+          if [ -n "$changed" ]; then
+            echo 'refresh=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'refresh=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Reuse verified Pages prices without calling providers
+        if: steps.price_data.outputs.ready == 'true' && steps.catalog_mode.outputs.refresh == 'false'
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          SNAPSHOT="$RUNNER_TEMP/sabi-branch-catalog"
+          test ! -e "$SNAPSHOT"
+          python3 scripts/recover-branch-catalog.py --output "$SNAPSHOT" --strict-reuse
+          python3 scripts/check-live-catalog.py "$SNAPSHOT" --coverage current-defaults
+      - name: Refresh optional branch catalogs
+        if: steps.price_data.outputs.ready == 'true' && steps.catalog_mode.outputs.refresh == 'true'
         timeout-minutes: 5
         continue-on-error: true
         run: |
