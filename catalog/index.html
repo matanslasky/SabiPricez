@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Search branch price catalogs and compare the total price of your grocery list at one store.">
+<title>Branch catalogs | SabiPricez</title>
+<link rel="stylesheet" href="catalog.css">
+<script src="catalog.js" defer></script>
+</head>
+<body>
+<header class="bar"><div class="wrap top"><a class="back" href="../" aria-label="Back to Prices">‹ <span>Prices</span></a><div class="wordmark">Sabi<span>Pricez</span></div><span class="pill">Pilot</span></div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="intro">
+    <div class="eyebrow">JERUSALEM + EFRAT PILOT</div>
+    <h1 id="intro">Find your cheapest store</h1>
+    <p>Compare Rami Levy and Osher Ad in Jerusalem, or explore grocery stores in Efrat.</p>
+    <svg class="hero-art" viewBox="0 0 100 86" aria-hidden="true" fill="none"><path d="M7 76h86" stroke="#bdd8c7" stroke-width="2" stroke-linecap="round"/><path d="M16 50c13-12 14 24 30 12 8-6 4-20 16-19" stroke="#78a38a" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/><path d="M89 29c0 14-18 29-18 29S53 43 53 29a18 18 0 1 1 36 0Z" fill="#d5e9d6" stroke="#35664d" stroke-width="2.4"/><path d="M62 29h18l-2 9H64z" fill="#e5b57e" stroke="#805b3b" stroke-width="1.6" stroke-linejoin="round"/><path d="m66 29 2-5m8 5-2-5" stroke="#805b3b" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="54" r="5" fill="#55916e"/></svg>
+  </section>
+  <div class="layout">
+    <div class="browse">
+      <section class="panel" aria-labelledby="branchHeading">
+        <div class="sectionhead"><span class="step">1</span><div><h2 id="branchHeading">Choose nearby branches</h2><p>Pick the branches within reach for you.</p></div></div>
+        <label for="cityQuery">Search city, branch or street</label>
+        <input id="cityQuery" type="search" dir="auto" placeholder="e.g. Efrat or ירושלים" autocomplete="off" maxlength="100" disabled>
+        <div id="cityQuick" class="quick"><button type="button" data-city="Jerusalem">Jerusalem · ירושלים</button><button type="button" data-city="Efrat">Efrat · אפרת</button></div>
+        <p id="coverage" class="quiet" role="status">Loading branch coverage…</p>
+        <div id="selected" class="selected" aria-label="Selected branches"></div>
+        <div id="branches" class="branches"></div>
+        <div id="unpricedBranches" class="local-gaps" hidden></div>
+        <p class="quiet limit">Select up to 8. Walk and drive are your choices, not measured travel times.</p>
+      </section>
+      <section class="panel" aria-labelledby="productHeading" id="products">
+        <div class="sectionhead"><span class="step">2</span><div><h2 id="productHeading">Search the catalogs</h2><p>See varieties, packs and prices by branch.</p></div></div>
+        <label for="productQuery">Product name or barcode</label>
+        <input id="productQuery" type="search" dir="auto" placeholder="e.g. pears, אגסים or a barcode" autocomplete="off" maxlength="120" disabled>
+        <div id="quickSearches" class="quick"><button type="button" data-search="pears">Pears · אגסים</button><button type="button" data-search="milk">Milk · חלב</button><button type="button" data-search="eggs">Eggs · ביצים</button></div>
+        <p id="productStatus" class="quiet" role="status">Choose at least one branch to search.</p>
+        <div id="results"></div>
+        <div id="pages" class="pages"></div>
+      </section>
+    </div>
+    <aside>
+      <section class="panel basket" aria-labelledby="basketHeading" id="shoppingList">
+        <div class="sectionhead"><span class="step">3</span><div><h2 id="basketHeading">Your catalog list</h2><p>Compare every item at one branch.</p></div></div>
+        <label for="travel">Compare these branches</label>
+        <select id="travel"><option value="all">Any selected branch</option><option value="walk">Branches marked Walk</option><option value="drive">Branches marked Drive</option></select>
+        <div id="basket" class="basketLines"></div>
+        <div id="outcome" role="status" aria-live="polite"></div>
+        <p class="quiet caveat">Published shelf-price estimates. Promotions and travel costs aren't included. A listed item is not proof it's in stock.</p>
+      </section>
+    </aside>
+  </div>
+  <details class="sources"><summary>Coverage, data and price timing</summary><div id="sourceText"></div></details>
+</main>
+<a class="jump" href="#shoppingList" id="jump" hidden>List <span id="jumpCount"></span> ↓</a>
+</body>
+</html>
