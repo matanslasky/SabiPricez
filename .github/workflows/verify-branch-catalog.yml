@@ -1,50 +1,82 @@
-name: Verify branch catalog refresh
+name: Verify live branch catalogs
 
 on:
-  push:
-    branches: ['sabi-*-preflight']
-    paths:
-      - '.github/workflows/verify-branch-catalog.yml'
-      - 'catalog-pilot.json'
-      - 'catalog/entry.js'
-      - 'index.html'
-      - 'tests/main-prices-browser.cjs'
-      - 'scripts/build-branch-catalog.py'
-      - 'scripts/over_mahsanei.py'
-      - 'scripts/check-efrat-refresh.py'
+  workflow_dispatch:
+    inputs:
+      candidate_branch:
+        required: true
+        type: string
+        description: 'Existing sabi-*-preflight branch in this repository'
+      candidate_sha:
+        required: true
+        type: string
+        description: 'Full 40-character commit SHA; dispatch only when production price jobs are idle'
+      coverage:
+        required: true
+        type: choice
+        default: current-defaults
+        options:
+          - current-defaults
+          - include-carrefour-116
+        description: 'Require Carrefour 116 for a release restoring its full prices'
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    # Run the control workflow on main; check out a separate, explicit candidate.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 6
+    # This queue is intentionally staging-only. A pending manual run must never
+    # replace a pending production Pages or scheduled-price run.
+    concurrency:
+      group: price-staging-live-preflight
+      cancel-in-progress: false
+    env:
+      CANDIDATE_BRANCH: ${{ inputs.candidate_branch }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      COVERAGE_SCOPE: ${{ inputs.coverage }}
+      CONTROL_SHA: ${{ github.workflow_sha }}
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ github.workflow_sha }}
+          path: control
           persist-credentials: false
-      - name: Check Goal to Basket and Prices data
-        run: |
-          node tests/goal-to-basket.test.cjs
-          python3 -m unittest discover -s tests -q
-      - name: Install feed adapter
-        run: python3 -m venv "$RUNNER_TEMP/sabi-feed" && "$RUNNER_TEMP/sabi-feed/bin/python" -m pip install 'israeli-prices==0.3.1'
-      - name: Require fresh GitHub downloads for Efrat and the Tel Aviv-area defaults
-        shell: bash
+      - name: Pin the named branch to the requested commit
+        run: bash control/scripts/pin-price-candidate.sh "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$CANDIDATE_BRANCH" "$CANDIDATE_SHA"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prove checkout identity and current release baseline
+        working-directory: candidate
         run: |
           set -euo pipefail
-          SNAPSHOT="$RUNNER_TEMP/sabi-branch-catalog"
-          timeout 205 "$RUNNER_TEMP/sabi-feed/bin/python" scripts/build-branch-catalog.py --output "$SNAPSHOT"
-          python3 scripts/check-efrat-refresh.py "$SNAPSHOT"
-          python3 - "$SNAPSHOT/branches.json" <<'PY'
-          import json
-          import sys
-          data = json.load(open(sys.argv[1], encoding='utf-8'))
-          expected = {'rami-levy-733', 'rami-levy-16', 'osher-ad-24', 'dor-alon-524', 'shufersal-1'}
-          found = {branch['id'] for branch in data['branches']}
-          assert 'rami-levy-17' not in found, 'Retired Ayalon attribution must not appear'
-          assert expected <= found, 'Missing full price files: ' + ', '.join(sorted(expected - found))
-          assert data['staples'], 'Missing the curated staple rules'
-          print(f"Verified {len(found)} freshly downloaded branch files, including all five required Tel Aviv-area files.")
-          PY
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          git merge-base --is-ancestor "$CONTROL_SHA" HEAD || {
+            echo 'Candidate does not contain the main commit from which this check was dispatched. Rebase and dispatch the new SHA.' >&2
+            exit 1
+          }
+          printf '### Live provider check\n\nCandidate: `%s` (`%s`)\n\nCoverage: `%s`\n\n' "$CANDIDATE_BRANCH" "$CANDIDATE_SHA" "$COVERAGE_SCOPE" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify candidate in a new empty directory without cached price files
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/sabi-live-feed"
+          py="$RUNNER_TEMP/sabi-live-feed/bin/python"
+          "$py" -m pip install 'israeli-prices==0.3.1'
+          snapshot=$(mktemp -d "$RUNNER_TEMP/sabi-live-catalog.XXXXXX")
+          mkdir -m 700 "$RUNNER_TEMP/sabi-live-home"
+          # Give the reviewed candidate no inherited Actions environment or token.
+          # Provider reads are public, and this job has no repository write permissions.
+          env -i HOME="$RUNNER_TEMP/sabi-live-home" PATH="$PATH" LANG=C.UTF-8 \
+            timeout 205 "$py" scripts/build-branch-catalog.py --output "$snapshot"
+          git -C ../control diff --exit-code -- scripts/check-live-catalog.py scripts/pin-price-candidate.sh
+          python3 ../control/scripts/check-live-catalog.py "$snapshot" --coverage "$COVERAGE_SCOPE"
+          bash ../control/scripts/pin-price-candidate.sh "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$CANDIDATE_BRANCH" "$CANDIDATE_SHA"
+          printf '**Passed**: the exact candidate checked above met the no-cache fresh-feed gate.\n' >> "$GITHUB_STEP_SUMMARY"
