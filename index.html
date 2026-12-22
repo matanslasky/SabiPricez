@@ -81,9 +81,10 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      gap:7px; text-decoration:none; color:var(--brand); font-size:17px; font-weight:800;
+      text-decoration: none; color: var(--brand);
     }
-    .logo-wrap svg { width:26px; height:26px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .logo-wrap img { max-height: 34px; width: auto; height: auto; object-fit: contain; display: block; }
+    .logo-fallback { font-weight: 800; font-size: 18px; white-space: nowrap; }
 
     .freshness-pill {
       display: inline-flex;
@@ -617,6 +618,8 @@
     .card-meta { display:flex; align-items:baseline; flex-wrap:wrap; column-gap:6px; }
     #priceWorkspace .card-badges { flex-direction:column; align-items:flex-end; gap:4px; }
     #priceWorkspace .card-badges .quantity-controls { max-width:145px; }
+    #priceWorkspace .quantity-presets { flex-wrap:nowrap; }
+    #priceWorkspace .card-badges .quantity-controls:has(.quantity-presets) { max-width:none; }
     #priceWorkspace .low-badge { padding:3px 7px; }
     #priceWorkspace .match-row { background:#f7f8f6; border-color:#edf0eb; padding:8px 10px; gap:9px; }
     #priceWorkspace .match-row.winner { background:#eaf6ee; border-color:#cfe8d7; border-right:1px solid #cfe8d7; }
@@ -709,9 +712,9 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="logo-wrap" href="#prices" aria-label="סבי פרייס, לעמוד המחירים">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h12l10 10-10 10L5 14Z"/><circle cx="10" cy="11" r="2"/><path d="M12 17h9m-9 4h5"/></svg>
-        <span>סבי פרייס</span>
+      <a class="logo-wrap" href="#prices" aria-label="Sabi Pricez, לעמוד המחירים">
+        <img src="logo.jpg" alt="Sabi Pricez" onerror="this.hidden=true;this.style.display='none';this.nextElementSibling.hidden=false;">
+        <span class="logo-fallback" lang="en" dir="ltr" hidden>Sabi Pricez</span>
       </a>
       <div id="freshnessPill" class="freshness-pill">
         <span class="freshness-dot"></span>
