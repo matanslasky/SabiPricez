@@ -41,8 +41,9 @@ jobs:
           import json
           import sys
           data = json.load(open(sys.argv[1], encoding='utf-8'))
-          expected = {'rami-levy-733', 'rami-levy-17', 'osher-ad-24', 'dor-alon-524', 'shufersal-1'}
+          expected = {'rami-levy-733', 'rami-levy-16', 'osher-ad-24', 'dor-alon-524', 'shufersal-1'}
           found = {branch['id'] for branch in data['branches']}
+          assert 'rami-levy-17' not in found, 'Retired Ayalon attribution must not appear'
           assert expected <= found, 'Missing full price files: ' + ', '.join(sorted(expected - found))
           assert data['staples'], 'Missing the curated staple rules'
           print(f"Verified {len(found)} freshly downloaded branch files, including all five required Tel Aviv-area files.")
