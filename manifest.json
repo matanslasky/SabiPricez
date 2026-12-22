@@ -1,6 +1,8 @@
 {
-  "name": "SabiPricez",
-  "short_name": "SabiPricez",
+  "name": "סבי פרייס",
+  "lang": "he",
+  "dir": "rtl",
+  "short_name": "סבי פרייס",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F5F6F8",

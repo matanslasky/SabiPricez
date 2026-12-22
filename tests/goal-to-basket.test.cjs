@@ -82,7 +82,7 @@ check("shakshuka: eggs qty 1", findRow(d, "Eggs").qty === 1, findRow(d, "Eggs").
 check("shakshuka: eggs matched to catalog", findRow(d, "Eggs").kind === "catalog");
 check("shakshuka: spices untracked + excluded by default", (() => {
   const r = d.rows.find(r => r.kind === "custom");
-  return r && r.rawLabel.indexOf("Paprika") === 0 && r.include === false;
+  return r && r.rawLabel === "פפריקה או כמון" && r.include === false;
 })());
 check("shakshuka: oil optional excluded", (() => {
   const r = findRow(d, "Neutral Oil");
@@ -186,7 +186,7 @@ let cancelOk = vm.runInContext(`(() => {
   goalState.draft = gtbBuildDraft(gtbParseGoal("shakshuka for four"));
   goalState.selectedStore = gtbActiveStores()[0].label;
   goalState.draft.rows[0].qty = 5;           // edit draft
-  gtbCloseSheet();                            // cancel
+  gtbClearDraft();                            // cancel
   const after = localStorage.getItem("sabipricez_basket_v3") + "|" + localStorage.getItem("sabipricez_custom_v1");
   return before === after && state.basket["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"].count === 2;
 })()`, sandbox);
@@ -211,7 +211,7 @@ let mergeRes = vm.runInContext(`(() => {
   const stored = JSON.parse(localStorage.getItem("sabipricez_basket_v3"));
   return {
     eggs, tomatoes, oilExcluded: oil === undefined,
-    spiceAdded: customs.some(c => c.name.indexOf("Paprika") === 0 && c.price === 5),
+    spiceAdded: customs.some(c => c.name === "פפריקה או כמון" && c.price === 5),
     dishSoapKept: customs.some(c => c.name === "Dish soap"),
     checkedCleared: !state.checkedIds["staple:count:Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"],
     persisted: stored["Eggs 12-Pack (\\u05D1\\u05D9\\u05E6\\u05D9\\u05DD)"].count === 3
@@ -259,7 +259,7 @@ for (const [name, expr] of extraCases) check(name, R(expr));
 const weightCases = [
   ["recipe: 240 g onions round up to 250 g", `gtbBuildDraft(gtbParseGoal("shakshuka for four")).rows.find(r => r.itemName?.startsWith("Onions")).qty === 250`],
   ["weighted controls set presets then step in quarters", `adjustQty("weight", adjustQty("weight", 1000, "500", 0), "plus", 0) === 750`],
-  ["quarter increments go beyond a kilo", `adjustQty("weight", 1000, "plus", 0) === 1250 && weightLabel(1250) === "1.25 kg"`],
+  ["quarter increments go beyond a kilo", `adjustQty("weight", 1000, "plus", 0) === 1250 && weightLabel(1250) === "1.25 ק״ג"`],
   ["packs ignore weight presets", `adjustQty("count", 1, "250", 1) === 1`],
   ["pack only: kilogram label does not make a partial bag purchasable", `bestPurchase(gtbFindItem("White / Bread Flour"), "weight", 500, "Loose and packs") === null`],
   ["weighted: 500 g uses shelf rate, not unverified promo", `(() => { const best=bestPurchase(gtbFindItem("Tomatoes"), "weight", 500, "Loose and packs"); return best.cost.total===5 && !best.cost.applied && !best.cost.open; })()`],
@@ -295,6 +295,32 @@ const weightCases = [
   })()`]
 ];
 for (const [name, expr] of weightCases) check(name, R(expr));
+
+const carrefourCase = R(`(() => {
+  const live = appData.stores[0];
+  const carrefour = {label:"Dizengoff", chain:"YAYNO_BITAN_AND_CARREFOUR", store_id:"116", tier:"neighborhood"};
+  const stale = {store:carrefour.label, sale_mode:"count", price:9.9, unit_price:9.9, effective_unit_price:0.11, product:"Historical product", promo:{promo_unit_price:0.11,min_qty:1,desc:"Old promo"}};
+  const current = {store:live.label,sale_mode:"count",price:12,unit_price:12};
+  const prior=appData;
+  const originalCatalog=priceCatalog;
+  try {
+    appData={...appData,stores:[live,carrefour],price_sources:{Dizengoff:{kind:"carrefour_cache",day:"2026-01-02"}}};
+    const item={matches:[stale,current]};
+    const row=renderMatchRow(stale,true,true);
+    const date=legacyCarrefourSnapshot()?.date;
+    const excluded=getFilteredMatches(item)[0]===current && bestPurchase(item,"count",1,"Dizengoff")===null && bestPurchase(item,"count",1)?.match===current;
+    const full={...stale, price:11, promo:null, catalogAsOf:new Date().toISOString()};
+    priceCatalog={isFresh:x=>x===full.catalogAsOf};
+    const fullKept=bestPurchase({matches:[stale,full]},"count",1,"Dizengoff")?.match===full;
+    appData.price_sources.Dizengoff={kind:"feed",day:israelDay()};
+    const nowEligible=bestPurchase(item,"count",1,"Dizengoff")?.match===stale;
+    return {date,excluded,fullKept,nowEligible,safe:row.includes("02.01.2026") && row.includes("₪9.90") && !/₪0\.11|Old promo|winner-tag|walk-tag/.test(row)};
+  } finally { appData=prior; priceCatalog=originalCatalog; }
+})()`);
+check("Carrefour legacy date, historical shelf price only, no winner or promo",carrefourCase.date==="02.01.2026" && carrefourCase.safe);
+check("Carrefour legacy does not rank and cannot price Basket or Goal",carrefourCase.excluded);
+check("Carrefour current exact-store full and staple files remain eligible",carrefourCase.fullKept && carrefourCase.nowEligible);
+check("legacy Ayalon data with old store ID cannot return via stale browser assets",R(`!validPublicPrices({items:[{}],stores:[{chain:"RAMI_LEVY",store_id:"017"}]})`));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

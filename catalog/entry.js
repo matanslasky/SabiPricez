@@ -13,7 +13,7 @@
     const el = node('button', label, 'price-action');
     el.type = 'button'; el.addEventListener('click', action); return el;
   };
-  const prefsKey = 'sabi-prices-stores-v1';
+  const prefsKey = 'sabi-prices-stores-v2', legacyPrefsKey = 'sabi-prices-stores-v1', manualKey = 'sabi-prices-manual-stores-v1';
   const productsKey = 'sabi-prices-basket-products-v1';
   const defaults = new Map([['RAMI_LEVY','rami-levy'],['OSHER_AD','osher-ad'],['DOR_ALON','dor-alon'],['SHUFERSAL','shufersal'],['YAYNO_BITAN_AND_CARREFOUR','carrefour']]);
   const defaultId = s => `${defaults.get(s.chain)}-${Number(s.store_id)}`;
@@ -44,21 +44,32 @@
   const MAX_STORES = 8, PAGE = 12;
   const available = new Map(), unpriced = new Map(), snapshots = new Map(), loading = new Map(), failed = new Set();
   let cities = {}, rules = [], manifestState = '', manifestPromise, draft, pageSize = PAGE;
-  const saved = read(prefsKey);
-  let custom = Array.isArray(saved) ? cleanStores(saved) : null;
+  let broader, broaderError = false, broaderLoad, shownBranches = 35, locationRequest = 0;
+  const manualId = /^manual-[0-9]{15,18}$/;
+  function manualFromStorage() {
+    const value = read(manualKey);
+    return new Map((Array.isArray(value) ? value : []).filter(row=>Array.isArray(row) && manualId.test(row[0]) &&
+      typeof row[1]?.name==='string' && row[1].name.length<=60 && typeof row[1]?.address==='string' && row[1].address.length<=100).slice(0,MAX_STORES));
+  }
+  let manual = manualFromStorage(), draftManual;
+  const retiredAyalon='needs-review-rami-levy-17';
+  const savedVersioned=read(prefsKey);
+  const saved=Array.isArray(savedVersioned?.selected) || savedVersioned?.selected===null ? savedVersioned.selected : read(legacyPrefsKey);
+  let custom=Array.isArray(saved) ? cleanStores(saved) : null;
   const products = new Map();
   const savedProducts = read(productsKey);
   if (Array.isArray(savedProducts)) for (const pair of savedProducts) {
     if (Array.isArray(pair) && typeof pair[0] === 'string' && pair[0].startsWith('catalog:') && typeof pair[1] === 'string' && state.basket[pair[0]]) products.set(...pair);
   }
   const dialog = $('storesDialog'), grid = $('catalogGrid');
-  const timestamp = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jerusalem', dateStyle:'medium', timeStyle:'short'});
+  const timestamp = new Intl.DateTimeFormat('he-IL', {timeZone:'Asia/Jerusalem', dateStyle:'medium', timeStyle:'short'});
   function isFresh(stamp) {
     const age = Date.now() - Date.parse(stamp);
     return Number.isFinite(age) && age >= -600000 && age <= 48 * 3600000;
   }
   function cleanStores(entries) {
-    return new Map(entries.filter(x => Array.isArray(x) && /^[a-z-]+-\d+$/.test(x[0]) && ['walk','drive'].includes(x[1])).slice(0,MAX_STORES));
+    return new Map(entries.filter(x => Array.isArray(x) && typeof x[0]==='string' && /^[a-z-]+-\d+$/.test(x[0]) && ['walk','drive'].includes(x[1]))
+      .map(([id,travel])=>[id==='rami-levy-17' ? retiredAyalon : id,travel]).slice(0,MAX_STORES));
   }
   const fetchJSON = async file => {
     const res = await fetch(`catalog/${file}`, {cache:'no-cache', credentials:'omit', signal:AbortSignal.timeout(18000)});
@@ -70,7 +81,7 @@
         typeof b.name !== 'string' || typeof b.address !== 'string' || typeof b.brand !== 'string' ||
         !/^[a-z-]+-\d+-\d{8}-\d{6}\.json$/.test(b.path) || !b.path.startsWith(`${b.id}-`) ||
         !Number.isSafeInteger(b.count) || b.count < 500 || b.count > 100000 || !Number.isFinite(Date.parse(b.asOf))) throw new Error('Invalid catalog entry');
-    seen.set(b.id,b);
+    if (b.id!=='rami-levy-17') seen.set(b.id,b);
   }
   function loadDirectory() {
     if (manifestState === 'ready') return Promise.resolve();
@@ -116,11 +127,11 @@
     }).catch(() => failed.add(id)).finally(() => { loading.delete(id); refresh(); }));
   }
   function selectedStores(base = basePriceData) {
-    const store = (id, travel) => {
-      const b = available.get(id) || unpriced.get(id);
-      return {id, label:id, short_name:b?.name || id, tier:travel==='walk' ? 'neighborhood' : 'big_box'};
-    };
-    return custom ? Array.from(custom, ([id,travel])=>store(id,travel)) : (base?.stores || []).map(s=>({...s,id:defaultId(s)}));
+    if (!custom) return (base?.stores || []).map(s=>({...s,id:defaultId(s)}));
+    // Directory listings never feed shopping estimates; only the priced manifest can admit a branch.
+    return [...custom].filter(([id])=>available.has(id)).map(([id,travel])=>({
+      id, label:id, short_name:available.get(id).name, tier:travel==='walk' ? 'neighborhood' : 'big_box'
+    }));
   }
   function availableForSelection(s) {
     return (!state.storeFilters.length || state.storeFilters.includes(s.label)) && (!state.walkOnly || s.tier==='neighborhood');
@@ -134,7 +145,7 @@
     const b = available.get(s.id);
     const rate = p.cents/100;
     return { store:s.label, short_store:s.short_name, product:p.name, item_code:p.code, price:rate, unit_price:rate,
-      effective_unit_price:rate, unit:p.mode==='kg' ? 'kg' : 'item', catalogAsOf:b.asOf,
+      effective_unit_price:rate, unit:p.mode==='kg' ? 'ק״ג' : 'יח׳', catalogAsOf:b.asOf,
       price_updated:b.asOf.slice(0,10), sale_mode:p.mode==='kg' ? 'weight' : p.mode==='unit' ? 'count' : 'unknown' };
   }
   function priceView(base) {
@@ -152,25 +163,32 @@
   function refresh() {
     if (custom) {
       appData = priceView(basePriceData);
-      $('freshnessText').textContent = 'By store';
+      $('freshnessText').textContent = 'לפי חנות';
       $('freshnessPill').classList.remove('stale');
     } else if (basePriceData && appData !== basePriceData) {
       appData = basePriceData;
       updateFreshness(appData.updated_at, false);
     }
     renderScope(); renderStoreFilters(); renderCategories(); renderCards();
-    if ($('drawerBackdrop').classList.contains('open')) renderBasketDrawer();
-    if ($('goalBackdrop').classList.contains('open')) gtbRenderBody();
+    refreshShoppingPages();
   }
+  const canonicalCity = city => broader?.canonicalCity(city) || city;
+  const cityName = id => broader?.cities.get(canonicalCity(id))?.name || cities[id]?.[1] || 'יישוב לא ידוע';
+  const cityOf = branch => canonicalCity(branch.city || '');
+  const selectedBranch = (id, includeDraft = false) => id===retiredAyalon ? {name:'רמי לוי איילון, נדרשת בחירה מחדש'} : available.get(id) || unpriced.get(id) || broader?.branches.get(id) || (includeDraft ? draftManual : manual)?.get(id);
   function renderScope() {
     const selection = selectedStores();
     const walk = selection.filter(x=>x.tier==='neighborhood').length;
     const drive = selection.length - walk;
-    const common = [...new Set(selection.map(s=>available.get(s.id)?.city || unpriced.get(s.id)?.city).filter(Boolean))];
-    $('storeScope').textContent = custom ? (common.length===1 ? `${cities[common[0]][0]} · My stores` : 'My stores') : 'Tel Aviv defaults';
-    $('storeScopeDetail').textContent = selection.length ? `${walk} Walk · ${drive} Drive${custom && (selection.some(s=>!snapshots.has(s.id)) || selection.some(s=>!isFresh(available.get(s.id)?.asOf))) ? ' · Some files loading, older or missing' : ''}` : 'Your original Walk and Drive stores';
-    $('searchHint').textContent = 'Search your stores by name or barcode. Catalog results show shelf prices, not stock or promos.';
-    $('staplesDetail').textContent = custom ? 'The same staples, using shelf prices at your stores. No promo or price history data for custom stores.' : 'Your regular groceries, with available deals and price history.';
+    const common = [...new Set(selection.map(s=>cityOf(available.get(s.id) || {})).filter(Boolean))];
+    $('storeScope').textContent = custom ? (common.length===1 ? `${cityName(common[0])} · החנויות שלי` : 'החנויות שלי') : 'חנויות ברירת המחדל בתל אביב';
+    const unavailable = (custom?.size || 0) - selection.length;
+    const coverageKnown = manifestState==='ready';
+    const status = selection.length ? `${walk} בהליכה · ${drive} בנסיעה` : custom ? (coverageKnown || manifestState==='failed' ? 'אין חנויות להשוואת מחירים' : 'כיסוי המחירים בטעינה…') : 'החנויות המקוריות בהליכה ובנסיעה';
+    const issues = custom && selection.some(s=>!snapshots.has(s.id) || !isFresh(available.get(s.id)?.asOf));
+    $('storeScopeDetail').textContent = `${status}${coverageKnown && unavailable>0 ? ` · ${unavailable} ללא מחירים להשוואה` : ''}${issues ? ' · חלק מהקבצים בטעינה, ישנים או חסרים' : ''}${custom?.has(retiredAyalon) ? ' · יש לבחור מחדש את רמי לוי איילון' : ''}`;
+    $('searchHint').textContent = 'חיפוש לפי שם או ברקוד בחנויות שבחרת. קובצי המחירים מציגים מחירי מדף, לא מידע על מלאי או מבצעים.';
+    $('staplesDetail').textContent = custom ? 'אותם מצרכים קבועים, לפי מחירי המדף בחנויות שלך. אין נתוני מבצעים או היסטוריית מחירים לחנויות שנבחרו ידנית.' : 'המצרכים הקבועים, עם מבצעים והיסטוריית מחירים כשיש מידע.';
     $('toggleDeals').hidden = $('toggleLows').hidden = !!custom;
   }
   function safeSource(src) {
@@ -180,38 +198,65 @@
     } catch { /* unsupported */ }
     return null;
   }
+  function loadBroader() {
+    if (broader || broaderLoad || !window.SabiStoreDirectory) return;
+    broaderError = false;
+    broaderLoad = Promise.resolve().then(()=>window.SabiStoreDirectory.load()).then(data=>{broader=data;},()=>{broaderError=true;}).finally(()=>{
+      broaderLoad = null;
+      renderScope();
+      if (dialog.open) renderChoose();
+    });
+  }
   function renderChoose() {
     const select = $('branchCity'), status = $('branchCoverage'), list = $('branchOptions'), sources = $('branchSourceList');
-    const old = select.value, selectedId = draft?.keys().next().value;
+    const old = canonicalCity(select.value), query = indexText($('branchQuery').value), words = query.split(' ').filter(Boolean);
     select.replaceChildren(); list.replaceChildren(); sources.replaceChildren();
-    $('applyStores').disabled = !draft?.size || (manifestState !== 'ready');
-    if (manifestState !== 'ready') {
-      select.disabled = true;
-      status.textContent = manifestState==='failed' ? 'Store coverage could not load. Your saved stores have not changed. ' : 'Loading available stores…';
-      if (manifestState==='failed') status.append(button('Retry', () => { loadDirectory(); renderChoose(); }));
-      return;
+    const cityIndex = new Map(Object.entries(cities).map(([id,names])=>[canonicalCity(id),{name:names[1],searchNames:names}]));
+    for (const [id,city] of broader?.cities || []) cityIndex.set(id,city);
+    const allOption = node('option','כל היישובים'); allOption.value=''; select.append(allOption);
+    const unknownCity = [...(broader?.branches.values() || [])].some(b=>!cityIndex.has(cityOf(b)));
+    if (unknownCity) { const option=node('option','יישוב לא ידוע'); option.value='unknown'; select.append(option); }
+    for (const [id,city] of [...cityIndex].sort(([,a],[,b])=>a.name.localeCompare(b.name,'he'))) {
+      const names = [city.name, ...(Array.isArray(city.searchNames) ? city.searchNames : [])];
+      if (id !== old && !words.every(w=>indexText(names.join(' ')).includes(w))) continue;
+      const option = node('option',city.name); option.value=id; select.append(option);
     }
-    select.disabled = false;
-    for (const [id, names] of Object.entries(cities).sort(([,a],[,b])=>a[0].localeCompare(b[0]))) {
-      const option = node('option',names.join(' · ')); option.value=id; select.append(option);
+    select.value = old || '';
+    if (select.selectedIndex === -1) select.value='';
+    const hasNearby = !!broader && !!navigator.geolocation;
+    $('nearbyCities').hidden = !hasNearby;
+    $('applyStores').disabled = !draft?.size && !custom;
+    $('manualBranchSave').disabled = draft.size >= MAX_STORES;
+    status.textContent = `נבחרו ${draft.size} מתוך ${MAX_STORES} חנויות. רק חנויות עם קובץ מחירים מאומת נכללות בהשוואה.`;
+    if (manifestState==='loading' || broaderLoad) status.append(' רשימת החנויות בטעינה…');
+    if (manifestState==='failed') status.append(' רשימת המחירים לא נטענה. ',button('ניסיון חוזר',()=>{loadDirectory();renderChoose();}));
+    if (!window.SabiStoreDirectory) status.append(' הרשימה הארצית לא זמינה כרגע. ');
+    else if (broaderError) status.append(' הרשימה הארצית לא נטענה. ',button('טעינה חוזרת',()=>{loadBroader();renderChoose();}));
+    const selection = $('branchSelected'); selection.replaceChildren(); selection.hidden = !draft.size;
+    for (const id of draft.keys()) {
+      const b = selectedBranch(id,true);
+      const del = button(`${b?.name || 'סניף שמור ללא מידע'} ×`,()=>{draft.delete(id);draftManual.delete(id);renderChoose();$('branchQuery').focus();});
+      del.setAttribute('aria-label',`הסרה: ${b?.name || 'סניף שמור ללא מידע'}`); selection.append(del);
     }
-    select.value = cities[old] ? old : (available.get(selectedId)?.city || '5000');
-    if (!select.value) select.selectedIndex = 0;
-    status.textContent = `${draft.size} of ${MAX_STORES} selected across all cities. Only verified branches are selectable. Missing other stores? Coverage is limited to the cities listed.`;
-    const current = [...available.values(), ...unpriced.values()].filter(b=>b.city===select.value).sort((a,b)=>Number(available.has(b.id))-Number(available.has(a.id)) || a.name.localeCompare(b.name,'he'));
-    for (const b of current) {
+    if (draft.has(retiredAyalon)) status.append(' הבחירה הקודמת ברמי לוי איילון נשמרה כרישום בלבד. יש לבחור מחדש את הסניף הרצוי.');
+    const area = select.value;
+    const cityMatch = b => area === 'unknown' ? !cityIndex.has(cityOf(b)) : !area || area===cityOf(b);
+    const queryMatch = b => words.every(w=>indexText([b.name,b.address,b.brand,cityName(b.city),...(cityIndex.get(cityOf(b))?.searchNames || [])].join(' ')).includes(w));
+    const all = new Map([...(broader?.branches || []), ...unpriced, ...available]);
+    all.delete('rami-levy-17');
+    const current = [...all.values()].filter(b=>cityMatch(b) && queryMatch(b)).sort((a,b)=>Number(available.has(b.id))-Number(available.has(a.id)) || a.name.localeCompare(b.name,'he'));
+    $('moreBranches').hidden = current.length <= shownBranches;
+    for (const b of current.slice(0,shownBranches)) {
       const row = node('div','','branch-option'), info=node('div');
-      const name=node('strong',b.name); name.dir='auto'; info.append(name,node('small',b.address));
+      const name=node('strong',b.name); name.dir='auto'; info.append(name);
+      const address=[b.address,cityName(b.city)].filter(Boolean).join(' · '); info.append(node('small',address));
       const usable=available.has(b.id);
-      if (!usable) {
-        info.append(node('small','No verified full price file')); row.append(info); list.append(row); continue;
-      }
-      const detail = isFresh(b.asOf) ? `${b.count.toLocaleString('en')} listings` : 'Older file · excluded from basket estimates';
+      const detail = usable ? (isFresh(b.asOf) ? `${b.count.toLocaleString('he-IL')} מוצרים מתומחרים` : 'קובץ ישן · לא נכלל באומדן הסל') : 'אין קובץ מחירים מלא מאומת';
       info.append(node('small',detail)); row.append(info);
-      const travel=node('select'); travel.id=`price-travel-${b.id}`; travel.setAttribute('aria-label',`Travel to ${b.name}`);
-      for (const [value,label] of [['','Not used'],['walk','Walk'],['drive','Drive']]) {
+      const travel=node('select'); travel.id=`price-travel-${b.id}`; travel.setAttribute('aria-label',`הגעה אל ${b.name}`);
+      for (const [value,label] of [['','לא נבחר'],['walk','הליכה'],['drive','נסיעה']]) {
         const opt=node('option',label); opt.value=value;
-        if (value && !draft.has(b.id) && draft.size===MAX_STORES) opt.disabled=true;
+        if (value && !draft.has(b.id) && draft.size>=MAX_STORES) opt.disabled=true;
         travel.append(opt);
       }
       travel.value=draft.get(b.id) || '';
@@ -220,18 +265,62 @@
         renderChoose(); $(travel.id)?.focus();
       });
       row.append(travel); list.append(row);
-      const line=node('p',`${b.name} · ${timestamp.format(new Date(b.asOf))} (Israel) · `,'price-note');
-      for (const [title,src] of [['Retailer PriceFull source',b.source],['Via OVER public archive',b.via]]) {
-        const url=safeSource(src);
-        if (url) { const a=node('a',title); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; line.append(a,' '); }
+      if (usable && (area || query || draft.has(b.id))) {
+        const line=node('p',`${b.name} · ${timestamp.format(new Date(b.asOf))} (שעון ישראל) · `,'price-note');
+        for (const [title,src] of [['קובץ המחירים של הרשת',b.source],['דרך ארכיון אובר (OVER)',b.via]]) {
+          const url=safeSource(src);
+          if (url) { const a=node('a',title); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; line.append(a,' '); }
+        }
+        sources.append(line);
       }
-      sources.append(line);
     }
-    if (!current.length) list.append(node('p','No verified branches for this area yet.','price-note'));
+    if (!current.length && (manifestState==='ready' || broader)) list.append(node('p','לא נמצאו חנויות בחיפוש הזה. אפשר לשנות את הסינון או להוסיף חנות ידנית.','price-note'));
+    if (broader) {
+      const credit=node('p','רשימת החנויות מבוססת על דיווחי רשתות דרך ','price-note');
+      const link=(label,href)=>{const a=node('a',label);a.href=href;return a;};
+      credit.append(link('אובר (OVER)','https://www.over.org.il/projects/prices'),
+        '. היא אינה כוללת כל חנות עצמאית. שמות היישובים ונקודות המיקום עובדו מתוך שכבת היישובים לשנת 2024 של ',
+        link('הלשכה המרכזית לסטטיסטיקה','https://www.cbs.gov.il/he/Settlements/Pages/%D7%99%D7%99%D7%A9%D7%95%D7%91%D7%99%D7%9D/Yishuv.aspx'),
+        ' לפי ',link('רישיון השימוש הפתוח','https://www.cbs.gov.il/he/Pages/%D7%A8%D7%99%D7%A9%D7%99%D7%95%D7%9F-%D7%A9%D7%99%D7%9E%D7%95%D7%A9.aspx'),
+        '. אין בכך המלצה או תמיכה מצד הלמ״ס.');
+      sources.prepend(credit);
+    }
+  }
+  function showNearby() {
+    const status = $('nearbyStatus'), dst = $('nearbyResults'), control = $('nearbyCities');
+    const request = ++locationRequest;
+    dst.replaceChildren(); dst.hidden=true; status.hidden=false;
+    status.textContent='מחפשים יישובים קרובים לפי המיקום הנוכחי. המיקום לא נשמר ולא נשלח.';
+    control.disabled=true;
+    const current=()=>request===locationRequest && dialog.open;
+    function unavailable() {
+      if (!current()) return;
+      control.disabled=false;
+      status.textContent='המיקום לא זמין כרגע. אפשר לחפש יישוב ידנית.';
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(({coords})=>{
+        if (!current()) return;
+        control.disabled=false;
+        const picks=broader.nearbyCities({latitude:coords.latitude,longitude:coords.longitude,accuracy:coords.accuracy},5) || [];
+        status.textContent=picks.length?'יישובים לידך:':'לא נמצאו יישובים קרובים לפי המיקום שנמסר.';
+        for (const city of picks) {
+          const id=String(city.id ?? city.city?.id ?? '');
+          const name=broader.cities.get(id)?.name;
+          if (!name) continue;
+          dst.append(button(name,()=>{
+            $('branchQuery').value=''; $('branchCity').value=''; shownBranches=35; renderChoose();
+            $('branchCity').value=id; renderChoose(); $('branchCity').focus();
+          }));
+        }
+        dst.hidden=!dst.childElementCount;
+      },unavailable,{maximumAge:0,timeout:10000,enableHighAccuracy:false});
+    } catch { unavailable(); }
   }
   function selectCustom(next) {
     custom = next;
-    write(prefsKey,custom ? [...custom] : null);
+    manual = next ? new Map([...draftManual].filter(([id])=>next.has(id))) : new Map();
+    write(prefsKey,{selected:custom ? [...custom] : null}); write(manualKey,[...manual]);
     state.storeFilters=[]; state.walkOnly=false; state.onlyDeals=false; state.onlyLows=false;
     state.category='All'; state.selectedStore=null; pageSize=PAGE;
     for (const id of ['toggleWalkOnly','toggleDeals','toggleLows']) $(id).classList.remove('active');
@@ -265,31 +354,31 @@
     const query=indexText(state.search);
     section.hidden=!state.search; grid.replaceChildren(); more.hidden=true;
     if (!state.search) return;
-    if (query.length<2) { status.textContent='Type at least 2 characters to search store catalogs.'; return; }
+    if (query.length<2) { status.textContent='כדי לחפש, יש להקליד לפחות שני תווים.'; return; }
     if (manifestState==='failed') {
-      status.textContent='Full price files could not load. Staples still use their available data. ';
-      status.append(button('Retry',()=>{loadDirectory();renderResults();})); return;
+      status.textContent='קובצי המחירים המלאים לא נטענו. מחירי המצרכים הקבועים מוצגים כשיש מידע. ';
+      status.append(button('ניסיון חוזר',()=>{loadDirectory();renderResults();})); return;
     }
-    if (manifestState!=='ready') { status.textContent='Loading store coverage…'; return; }
+    if (manifestState!=='ready') { status.textContent='כיסוי החנויות בטעינה…'; return; }
     ensureCatalogs();
     const selected=selectedStores().filter(availableForSelection);
-    if (!selected.length) { status.textContent='No stores match the current store and Walk filters.'; return; }
+    if (!selected.length) { status.textContent=custom && !selectedStores().length ? 'אין מחירים להשוואה בחנויות שבחרת. אפשר לבחור חנות עם קובץ מחירים מאומת.' : 'אין חנויות שמתאימות לסינון הנוכחי.'; return; }
     const pending=selected.filter(x=>loading.has(x.id));
     const errors=selected.filter(x=>failed.has(x.id));
     const missing=selected.filter(x=>!available.has(x.id));
     const ready=selected.filter(x=>snapshots.has(x.id));
     const results=groupedProducts(query,ready);
     const older=ready.filter(x=>!isFresh(available.get(x.id).asOf));
-    const text=results.length ? `${results.length} matching ${results.length===1?'product':'products'}` : ready.length ? 'No matches in the loaded stores. Try Hebrew, a shorter name, or a barcode.' : 'No full files loaded yet.';
-    status.textContent=`${text}${results.length ? ` · ${ready.length} stores loaded.` : ''}${pending.length ? ` Loading ${pending.length} more…` : ''}${missing.length ? ` No verified full file for ${missing.map(s=>s.short_name).join(', ')}.` : ''}${errors.length ? ` ${errors.length} could not load. ` : ''}${older.length ? ' Older prices are marked and excluded from estimates.' : ''}`;
-    if (errors.length) status.append(button('Retry',()=>{errors.forEach(s=>loadBranch(s.id));renderResults();}));
+    const text=results.length ? (results.length===1 ? 'נמצא מוצר אחד' : `נמצאו ${results.length} מוצרים`) : ready.length ? 'לא נמצאו התאמות בחנויות שנטענו. כדאי לנסות שם קצר יותר או ברקוד.' : 'עדיין לא נטענו קובצי מחירים מלאים.';
+    status.textContent=`${text}${results.length ? ` · מחירים נטענו מ־${ready.length} ${ready.length===1?'חנות':'חנויות'}.` : ''}${pending.length ? ` בטעינה: עוד ${pending.length} חנויות…` : ''}${missing.length ? ` אין קובץ מחירים מלא מאומת עבור ${missing.map(s=>s.short_name).join(', ')}.` : ''}${errors.length ? ` הטעינה נכשלה ב־${errors.length} חנויות. ` : ''}${older.length ? ' מחירים ישנים מסומנים ואינם נכללים באומדן.' : ''}`;
+    if (errors.length) status.append(button('ניסיון חוזר',()=>{errors.forEach(s=>loadBranch(s.id));renderResults();}));
     if (!results.length) return;
     for (const p of results.slice(0,pageSize)) {
       const id=`catalog:${p.key}`, mode=p.mode==='kg' ? 'weight' : p.mode==='unit' ? 'count' : 'legacy';
       const entry=node('article','','card');
       const header=node('div','','card-header');
       const title=node('div'); const name=node('h3',p.name,'card-title'); name.dir='auto'; title.append(name);
-      const unit=p.mode==='kg' ? 'By weight · per kg' : p.mode==='unit' ? `Per item${p.size ? ` · ${p.size}` : ''}` : 'Purchase unit unverified';
+      const unit=p.mode==='kg' ? 'לפי משקל · לק״ג' : p.mode==='unit' ? `ליחידה${p.size ? ` · ${p.size}` : ''}` : 'יחידת מכירה לא מאומתת';
       title.append(node('small',unit,'price-note')); header.append(title);
       if (mode!=='legacy' && p.offers.some(({s})=>isFresh(available.get(s.id).asOf))) {
         const qty=node('div');
@@ -309,30 +398,44 @@
       const offers=node('div','','matches-list');
       for (const {s,p:item} of p.offers.sort((a,b)=>Number(isFresh(available.get(b.s.id).asOf))-Number(isFresh(available.get(a.s.id).asOf)) || a.p.cents-b.p.cents)) {
         const row=node('div','','match-row'), info=node('div','','match-info');
-        const branch=node('span',`${s.tier==='neighborhood' ? 'Walk' : 'Drive'} · ${s.short_name}`,'store-pill store-default'); branch.dir='auto';
+        const branch=node('span',`${s.tier==='neighborhood' ? 'הליכה' : 'נסיעה'} · ${s.short_name}`,'store-pill store-default'); branch.dir='auto';
         const stamp=available.get(s.id).asOf;
-        const when=node('div',`${isFresh(stamp) ? '' : 'Older file · '}${timestamp.format(new Date(stamp))}`, 'price-note'); when.dir='ltr';
+        const when=node('div',`${isFresh(stamp) ? '' : 'קובץ ישן · '}${timestamp.format(new Date(stamp))}`, 'price-note');
         info.append(branch,when);
-        const price=node('strong',`₪${(item.cents/100).toFixed(2)}${mode==='weight' ? ' / kg' : mode==='legacy' ? ' listed' : ''}`,'num'); price.dir='ltr';
+        const price=node('strong',`₪${(item.cents/100).toFixed(2)}${mode==='weight' ? ' לק״ג' : mode==='legacy' ? ' · מחיר מדווח' : ''}`,'num'); price.dir='ltr';
         row.append(info,price); offers.append(row);
       }
       entry.append(offers); grid.append(entry);
     }
     more.hidden=results.length<=pageSize;
-    more.textContent=`Show more (${Math.min(pageSize,results.length)} of ${results.length})`;
+    more.textContent=`הצגת עוד מוצרים (${Math.min(pageSize,results.length)} מתוך ${results.length})`;
   }
   priceCatalog={get custom(){return !!custom;}, priceView, isFresh, renderResults, basketItem,
     basketName:key=>products.get(key), searchChanged:()=>{pageSize=PAGE;ensureCatalogs();}};
   $('chooseStores').addEventListener('click',()=>{
-    draft=custom ? new Map(custom) : new Map();
+    draft=custom ? new Map(custom) : new Map(); draftManual=new Map(manual); shownBranches=35;
+    $('branchCity').value=''; $('branchQuery').value=''; $('nearbyStatus').hidden=true; $('nearbyResults').hidden=true;
+    $('nearbyCities').disabled=false; $('manualBranch').open=false; $('manualBranchForm').reset();
     dialog.showModal();
     if (manifestState!=='ready') loadDirectory();
-    renderChoose();
+    loadBroader(); renderChoose(); $('branchQuery').focus();
   });
   $('closeStores').addEventListener('click',()=>dialog.close());
-  $('branchCity').addEventListener('change',renderChoose);
+  dialog.addEventListener('close',()=>{locationRequest++;});
+  $('branchCity').addEventListener('change',()=>{ shownBranches=35; renderChoose(); });
+  $('branchQuery').addEventListener('input',()=>{ shownBranches=35; renderChoose(); });
+  $('moreBranches').addEventListener('click',()=>{ shownBranches+=35; renderChoose(); });
+  $('nearbyCities').addEventListener('click',showNearby);
+  $('manualBranchForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=$('manualBranchName').value.trim(), address=$('manualBranchAddress').value.trim();
+    if (!name || !address || name.length>60 || address.length>100 || draft.size>=MAX_STORES) return;
+    const id=`manual-${Date.now()}${String(Math.floor(Math.random()*100000)).padStart(5,'0')}`;
+    draftManual.set(id,{id,name,address}); draft.set(id,$('manualBranchTravel').value==='drive'?'drive':'walk');
+    e.currentTarget.reset(); $('manualBranch').open=false; renderChoose(); $('branchQuery').focus();
+  });
   $('resetStores').addEventListener('click',()=>selectCustom(null));
-  $('applyStores').addEventListener('click',()=>{if(draft?.size)selectCustom(new Map(draft));});
+  $('applyStores').addEventListener('click',()=>{if(draft?.size || custom)selectCustom(new Map(draft));});
   $('moreCatalog').addEventListener('click',()=>{pageSize+=PAGE;renderResults();});
   renderScope(); loadDirectory();
 })();
