@@ -8,6 +8,7 @@ from decimal import Decimal
 import json
 import re
 import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -26,10 +27,27 @@ CODE = re.compile(r'[0-9]{1,24}\Z')
 def api(table, **params):
     url = BASE + table + '?' + urlencode(dict(chain=KEY, **params))
     req = Request(url, headers={'User-Agent':'SabiPricez catalog refresh', 'Accept':'application/json'})
-    with urlopen(req, timeout=12) as res:
-        if not res.url.startswith(BASE):
-            raise ValueError('Unexpected redirect from price API')
-        blob = res.read(4_000_001)
+    # This is a per-page timeout, not permission to accept partial data.
+    # A transient read failure gets a bounded retry of the same request.
+    # HTTP 429, unexpected sources, and invalid data still fail closed.
+    for attempt in range(2):
+        try:
+            with urlopen(req, timeout=12) as res:
+                if not res.url.startswith(BASE):
+                    raise ValueError('Unexpected redirect from price API')
+                blob = res.read(4_000_001)
+            break
+        except (TimeoutError, ConnectionError, URLError) as exc:
+            if isinstance(exc, HTTPError):
+                retryable = exc.code in (502, 503, 504)
+            elif isinstance(exc, URLError):
+                retryable = isinstance(exc.reason, (TimeoutError, ConnectionError))
+            else:
+                retryable = True
+            if attempt or not retryable:
+                raise
+            print(f'OVER {table}: transient read failure; retrying this page once', flush=True)
+            time.sleep(1.5)
     if len(blob) > 4_000_000:
         raise ValueError('Price API response too large')
     d = json.loads(blob, parse_float=Decimal)
