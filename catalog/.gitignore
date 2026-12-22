@@ -1,2 +1,5 @@
 # Generated on demand from the retailer feeds, not committed to Git history.
 /*.json
+
+# Reviewed discovery snapshot, separate from generated retailer prices.
+!/store-directory.json
