@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sabipricez-202612030007';
+const CACHE_NAME = 'sabipricez-202612220001';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,6 +27,9 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // The pilot is outside the offline shell. Do not cache its HTML as the main Prices page.
+  const catalogScope = new URL('./catalog/', self.registration.scope).pathname;
+  if (url.pathname.startsWith(catalogScope)) return;
 
   // Network-first for data.json (normalize cache key without ?t= timestamp)
   if (url.pathname.endsWith('/data.json') || url.pathname === '/data.json') {

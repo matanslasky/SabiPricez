@@ -37,9 +37,39 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data.json history.json
           git diff --staged --quiet || (git commit -m "chore: daily price & history update" && git push)
+      - name: Refresh optional branch catalogs
+        timeout-minutes: 5
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/sabi-catalog-venv"
+          PY="$RUNNER_TEMP/sabi-catalog-venv/bin/python"
+          SNAPSHOT="$RUNNER_TEMP/sabi-branch-catalog"
+          PREVIOUS="$RUNNER_TEMP/sabi-branch-previous"
+          if python3 scripts/recover-branch-catalog.py --output "$PREVIOUS"; then
+            echo 'Previous branch catalogs verified'
+          fi
+          if "$PY" -m pip install 'israeli-prices==0.3.1' && timeout 205 "$PY" scripts/build-branch-catalog.py --output "$SNAPSHOT" --previous "$PREVIOUS"; then
+            if [ -f "$PREVIOUS/branches.json" ] || python3 scripts/check-efrat-refresh.py "$SNAPSHOT"; then
+              echo 'Branch catalogs refreshed'
+            else
+              rm -rf "$SNAPSHOT"
+              echo '::warning::First pilot deploy held back: both Efrat catalogs must refresh on GitHub.'
+            fi
+          elif [ -f "$PREVIOUS/branches.json" ]; then
+            rm -rf "$SNAPSHOT"
+            cp -R "$PREVIOUS" "$SNAPSHOT"
+            echo '::notice::Kept the previous branch catalogs and their original prices and dates.'
+          else
+            echo '::warning::No verified branch catalogs to publish. The Prices pilot link stays hidden.'
+          fi
       - name: Prepare site folder
         run: |
-          mkdir -p _site
+          mkdir -p _site/catalog
+          cp catalog/entry.js _site/catalog/
+          if [ -f "$RUNNER_TEMP/sabi-branch-catalog/branches.json" ]; then
+            cp catalog/index.html catalog/catalog.js catalog/catalog.css _site/catalog/
+            cp "$RUNNER_TEMP/sabi-branch-catalog/"*.json _site/catalog/
+          fi
           cp index.html sw.js data.json history.json manifest.json icon.jpg logo.jpg _site/
           for asset in sabi-ui.css sabi-ui.js; do if [ -f "$asset" ]; then cp "$asset" _site/; fi; done
       - uses: actions/configure-pages@v6

@@ -1,0 +1,19 @@
+{
+  "cities": {"3000": ["Jerusalem", "ירושלים"], "10044": ["Efrat", "אפרת"]},
+  "chains": {
+    "rami-levy": {"id":"7290058140886", "sub":"1", "brand":"Rami Levy", "source":"https://url.publishedprices.co.il/login#/RamiLevi", "branches":[
+      ["1","3000","רמי לוי תלפיות (האומן)","האומן 15"], ["2","3000","רמי לוי בזק מחסני מזון","יד חרוצים 18"], ["3","3000","רמי לוי רמות","דרך החורש 90"], ["5","3000","רמי לוי רב מכר (רב חן)","הפרסה 3"], ["13","3000","רמי לוי גבעת שאול","בית הדפוס 13"], ["22","3000","רמי לוי כנפי נשרים","כנפי נשרים 26"], ["48","3000","רמי לוי עטרות","קניון עטרות"],
+      ["700","3000","בית הפירות פסגת זאב","שדרות משה דיין 32","Beit HaPerot · Rami Levy feed"], ["703","3000","בית הפירות פת","שדרות דב יוסף","Beit HaPerot · Rami Levy feed"], ["705","3000","בית הפירות קריית יובל","אורוגוואי 1","Beit HaPerot · Rami Levy feed"], ["706","3000","בית הפירות ארמון הנציב","עולי הגרדום 1","Beit HaPerot · Rami Levy feed"]]},
+    "osher-ad": {"id":"7290103152017", "sub":"1", "brand":"Osher Ad", "source":"https://url.publishedprices.co.il/login#/osherad", "branches":[
+      ["3","3000","אושר עד גבעת שאול","בית הדפוס 29"], ["26","3000","אושר עד תלפיות","פייר קניג 26, קניון הדר"], ["28","3000","אושר עד שמגר","שמגר 16"]]},
+    "shuk-hayir": {"id":"7290058148776", "sub":"0", "brand":"Shuk HaIr", "source":"https://shuk-hayir.binaprojects.com/Main.aspx", "branches":[["16","10044","שוק העיר אפרת","זית שמן 1, מתחם אפרת סנטר"]]},
+    "mahsanei-hashuk": {"id":"7290661400001", "sub":"3", "brand":"Mahsanei HaShuk", "optional":true, "source":"https://laibcatalog.co.il/mshuk/index.html", "branches":[["242","10044","מחסני השוק אפרת","המרכז המסחרי תאנה"]]}
+  },
+  "directoryOnly": [
+    ["super-deal-dekel","סופר דיל דקל","המרכז המסחרי דקל","Super Deal Dekel","https://efratlocal.com/listing/efrat-super-deal-dekel"],
+    ["super-deal-tamar","סופר דיל תמר","הדבש 18","Super Deal Tamar","https://efratlocal.com/listing/efrat-super-deal-tamar"],
+    ["kfar-market","כפר מרקט","נצח ירושלים 1","Kfar Market","https://efratlocal.com/listing/efrat-kfar-market"],
+    ["hasuper-shelanu","הסופר שלנו (איש הזית)","פיטום הקטורת 1","HaSuper Shelanu","https://efratlocal.com/listing/efrat-hasuper-shelanu"],
+    ["efrata-market","אפרתה (ירקניה)","נצר ישי 1","Efrata produce shop","https://www.efrata-market.co.il/"]
+  ]
+}

@@ -3,7 +3,7 @@ const vm = require("vm");
 const path = require("node:path");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const catalogSource = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data.json"), "utf8"));
 const dNow = new Date().toISOString();
 const makeOffer = (store, product, sale_mode, price) => ({
@@ -28,7 +28,7 @@ const appData = {
 function makeEl() {
   return {
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
-    addEventListener() {}, focus() {}, style: {}, dataset: {},
+    addEventListener() {}, setAttribute() {}, removeAttribute() {}, focus() {}, style: {}, dataset: {},
     textContent: "", innerHTML: "", value: ""
   };
 }
@@ -52,7 +52,8 @@ const sandbox = {
     }),
     querySelectorAll: () => []
   },
-  window: { open() {} },
+  window: { open() {}, addEventListener() {} },
+  URL, location: { hash: "" }, navigator: { onLine: true },
   fetch: async () => ({ ok: true, json: async () => JSON.parse(JSON.stringify(appData)) }),
   Date, Math, JSON, Number, String, Array, Object, RegExp, parseInt, parseFloat, isNaN, Promise, Error
 };

@@ -57,3 +57,78 @@ and deploys the site. It can also be triggered manually:
 ```powershell
 gh workflow run update.yml
 ```
+
+## Optional branch catalog pilot
+
+The Prices tab can link to `/catalog/` when a healthy branch directory is
+published. This separate list compares the same products at a single branch;
+no promotions, membership prices, stock promises, travel estimates or routing.
+The original 41-item Prices and Goal to Basket flows still use their existing
+source and Basket. Users decide which branches work for walking and driving;
+no coordinates or login are needed. Selection and the catalog list are local
+browser settings, not pantry or household records.
+
+The Jerusalem + Efrat pilot replaces the earlier five-city prototype. Jerusalem
+covers seven full Rami Levy branches, four Beit HaPerot storefronts with their
+own Rami Levy feed IDs, and three Osher Ad branches. Efrat has verified catalogs
+for Shuk HaIr and Mahsanei HaShuk and shows several other local shops in a
+separate section without comparison prices. This is a verified directory, not
+proof that every independent shop was found. Rami Levy at the Gush Etzion
+Junction is outside Efrat, and Be is a pharmacy rather than a grocery branch.
+
+Physical addresses and feed IDs were cross-checked from the [Rami Levy
+accessibility directory](https://www.rami-levy.co.il/he/stores-accessibility),
+[Osher Ad branch list](https://osherad.co.il/stores/), [Rami Levy branch-ID
+cross-check](https://www.netunim.co.il/kesef/mechirei-mazon/reshet/rami-levy),
+[Osher Ad branch-ID cross-check](https://www.netunim.co.il/kesef/mechirei-mazon/reshet/osher-ad),
+[Mahsanei HaShuk branch list](https://snfm.m-shuk.net/),
+[Efrat Local](https://efratlocal.com/guides/where-to-shop-and-eat) and the
+[Shuk HaIr branch directory feed](https://shuk-hayir.binaprojects.com/Main.aspx).
+Price files come from [Published Prices](https://url.publishedprices.co.il/),
+[Shuk HaIr](https://shuk-hayir.binaprojects.com/Main.aspx), and
+[Mahsanei HaShuk](https://laibcatalog.co.il/mshuk/index.html). The official
+[retailer-source index](https://www.gov.il/he/departments/legalInfo/cpfta_prices_regulations)
+links retailer feeds. Missing or unverified catalogs should never get guessed prices.
+
+- Exact packaged matches use a valid GTIN, normalized pack size and sale unit. Weighted
+  items and internal codes use the same chain, code, published name, and sale
+  unit. An identically named item is not automatically substituted. A weighted
+  listing with a conflicting or unknown per-kg unit remains searchable but
+  cannot be used as a weighed basket line.
+- Hebrew and published product codes have full coverage. Common English
+  search terms are aliases, not a translation of every product.
+- A branch can only rank if a PriceFull snapshot from the last 48 hours covers
+  every list line. Ties and missing lines are shown; per-item prices in older
+  files remain visible with an older-price label. No incremental files are
+  applied in this pilot, so same-day shelf changes can lag until the next full
+  snapshot.
+- JSON catalogs are fetched only for selected branches; current publication
+  files are generated outside Git history. On retrieval failure, deployment
+  may carry forward the last published files without changing their original
+  times. If the required feeds fail and no prior artifact exists, the link stays
+  hidden. Mahsanei HaShuk's optional feed loaded in the Israeli-facing portal but
+  timed out from the build network during local validation. A verified prior
+  snapshot retains its original timestamp or the branch is listed without prices.
+  When the official portal cannot be reached, the builder first tries [OVER’s
+  documented public Prices API](https://www.over.org.il/api). It requires
+  complete and stable PriceFull coverage and unambiguous purchase metadata
+  and attributes the alternate source in the UI.
+  To validate a public source file obtained directly from their Efrat branch 242
+  list, run the builder with `--mahsanei-pricefile /path/to/original-file.gz`.
+  It verifies header IDs and refuses stale or mismatched files.
+
+Build and test with Python 3.10+ and Node 20+:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install 'israeli-prices==0.3.1'
+.venv/bin/python scripts/build-branch-catalog.py
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/catalog/`. Run `python3 -m unittest discover -s tests`
+and `node tests/goal-to-basket.test.cjs` for the existing core suite. The
+browser smoke test `tests/branch-catalog-browser.cjs` requires Playwright Core,
+Chromium and the December 22 two-town pilot snapshots. Set `PLAYWRIGHT_CORE`
+if the module is outside the usual node_modules location, `CHROMIUM` for a
+specific binary, and `QA_URL` for the site under test.
