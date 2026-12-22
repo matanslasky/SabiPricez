@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/verify-branch-catalog.yml'
       - 'catalog-pilot.json'
+      - 'catalog/entry.js'
+      - 'index.html'
+      - 'tests/main-prices-browser.cjs'
       - 'scripts/build-branch-catalog.py'
       - 'scripts/over_mahsanei.py'
       - 'scripts/check-efrat-refresh.py'
@@ -21,12 +24,26 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Check Goal to Basket and Prices data
+        run: |
+          node tests/goal-to-basket.test.cjs
+          python3 -m unittest discover -s tests -q
       - name: Install feed adapter
         run: python3 -m venv "$RUNNER_TEMP/sabi-feed" && "$RUNNER_TEMP/sabi-feed/bin/python" -m pip install 'israeli-prices==0.3.1'
-      - name: Require fresh GitHub downloads for both Efrat stores
+      - name: Require fresh GitHub downloads for Efrat and the Tel Aviv-area defaults
         shell: bash
         run: |
           set -euo pipefail
           SNAPSHOT="$RUNNER_TEMP/sabi-branch-catalog"
           timeout 205 "$RUNNER_TEMP/sabi-feed/bin/python" scripts/build-branch-catalog.py --output "$SNAPSHOT"
           python3 scripts/check-efrat-refresh.py "$SNAPSHOT"
+          python3 - "$SNAPSHOT/branches.json" <<'PY'
+          import json
+          import sys
+          data = json.load(open(sys.argv[1], encoding='utf-8'))
+          expected = {'rami-levy-733', 'rami-levy-17', 'osher-ad-24', 'dor-alon-524', 'shufersal-1'}
+          found = {branch['id'] for branch in data['branches']}
+          assert expected <= found, 'Missing full price files: ' + ', '.join(sorted(expected - found))
+          assert data['staples'], 'Missing the curated staple rules'
+          print(f"Verified {len(found)} freshly downloaded branch files, including all five required Tel Aviv-area files.")
+          PY
