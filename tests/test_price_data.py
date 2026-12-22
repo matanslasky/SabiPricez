@@ -88,6 +88,30 @@ class SaleData(unittest.TestCase):
         unknown = {**weighted, 'sale_mode': 'unknown'}
         self.assertEqual(scraper.retain_matches(ranked + [weighted, other_store, unknown]), ranked + [weighted, other_store, unknown])
 
+    def test_pinned_ayalon_checks_filename_and_price_xml_header(self):
+        s = next(x for x in scraper.config['stores'] if x['label'] == 'Rami Levy (Ayalon Bnei Brak)')
+        def xml(sub, sid):
+            return fromstring(f'<Root><ChainID>7290058140886</ChainID><SubChainID>{sub}</SubChainID><StoreID>{sid}</StoreID></Root>')
+        date = '20261222-180010'
+        right = f'PriceFull7290058140886-001-016-{date}.gz'
+        wrong = right.replace('-016-', '-017-')
+        self.assertTrue(scraper.expected_feed_file(s, right, xml(1, 16), 'PriceFull'))
+        self.assertFalse(scraper.expected_feed_file(s, wrong, xml(1, 16), 'PriceFull'))
+        self.assertFalse(scraper.expected_feed_file(s, right, xml(1, 17), 'PriceFull'))
+        self.assertFalse(scraper.expected_feed_file(s, right, xml(2, 16), 'PriceFull'))
+        self.assertFalse(scraper.expected_feed_file(s, right, xml(1, 16), 'PromoFull'))
+
+    def test_old_attribution_cannot_be_preserved(self):
+        s = next(x for x in scraper.config['stores'] if x['label'] == 'Rami Levy (Ayalon Bnei Brak)')
+        expected = {**s['feed_identity'], 'store_id': '016'}
+        prior = {'stores': [dict(s, store_id='017')],
+                 'price_sources': {s['label']: {'feed_identity': expected}}}
+        self.assertFalse(scraper.previous_store_is_same(prior, s))
+        prior['stores'] = [s]
+        self.assertTrue(scraper.previous_store_is_same(prior, s))
+        prior['price_sources'][s['label']].clear()
+        self.assertFalse(scraper.previous_store_is_same(prior, s))
+
     def test_checked_in_carrefour_source_matches_recipe_and_flour(self):
         store = next(s for s in scraper.config['stores'] if s['chain'] == 'YAYNO_BITAN_AND_CARREFOUR')
         price, _promo = scraper.newest_cached_files(store)
