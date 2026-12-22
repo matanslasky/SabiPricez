@@ -9,6 +9,7 @@ import re
 from urllib.request import Request, urlopen
 
 BASE = 'https://matanslasky.github.io/SabiPricez/catalog/'
+ROOT = Path(__file__).resolve().parents[1]
 PART = re.compile(r'[a-z-]+-\d+-\d{8}-\d{6}\.json\Z')
 
 
@@ -42,6 +43,20 @@ def main():
     m, raw = get_json('branches.json', 50_000)
     if m.get('version') != 1 or m.get('scope') != 'jerusalem-efrat' or not isinstance(m.get('branches'), list) or not 1 <= len(m['branches']) <= 50:
         raise ValueError('Published directory missing or incompatible')
+    config = json.loads((ROOT / 'catalog-pilot.json').read_text(encoding='utf-8'))
+    # Never bring back retired branch IDs (including old Ayalon mislabeled
+    # as 017) or misidentified retailer files from a previously live deploy.
+    expected = {f"{chain}-{row[0]}": (cfg['id'], int(cfg['sub']), int(row[0]), row[1])
+                for chain, cfg in config['chains'].items() for row in cfg['branches']}
+    def keep_entry(b):
+        ref = re.fullmatch(r'PriceFull(\d+)-(\d+)-(\d+)-\d{8}-\d{6}\.(?:gz|xml)', b.get('file',''), re.I)
+        return ref is not None and expected.get(b['id']) == (ref[1], int(ref[2]), int(ref[3]), b['city'])
+    kept = [b for b in m['branches'] if keep_entry(b)]
+    if not kept:
+        raise ValueError('Previous catalog has no currently configured branch files')
+    if len(kept) != len(m['branches']):
+        m['branches'] = kept
+        raw = (json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
     with ThreadPoolExecutor(max_workers=3) as pool:
         branches = list(pool.map(branch_file, m['branches']))
     args.output.mkdir(parents=True, exist_ok=True)

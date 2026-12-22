@@ -16,7 +16,8 @@ def issues(payload, config, today, previous=None):
         return ["Waiting for the first price refresh with sale-mode metadata."]
     problems = []
     configured = {store["label"]: store for store in config["stores"]}
-    if {store["label"] for store in payload["stores"]} != configured.keys():
+    actual = {store["label"]: store for store in payload["stores"]}
+    if actual.keys() != configured.keys():
         problems.append("Configured store coverage does not match the price snapshot.")
     age = today - datetime.fromisoformat(payload["updated_at"]).date()
     if not timedelta(0) <= age <= timedelta(days=2):
@@ -63,6 +64,10 @@ def issues(payload, config, today, previous=None):
     for label, store in configured.items():
         source = sources.get(label) or {}
         kind = source.get("kind")
+        if identity := store.get("feed_identity"):
+            checked = {**identity, "store_id": store["store_id"].zfill(3)}
+            if (actual.get(label, {}).get("store_id") != checked["store_id"] or source.get("feed_identity") != checked):
+                problems.append(f"{label}: retailer branch identity is not verified.")
         exception = kind == "carrefour_cache" and store["chain"] == "YAYNO_BITAN_AND_CARREFOUR"
         day = date.fromisoformat(source["day"]) if source.get("day") else None
         if (kind != "feed" and not exception) or day is None:
