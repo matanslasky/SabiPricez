@@ -11,7 +11,8 @@
       "label": "Rami Levy (Ayalon Bnei Brak)",
       "short_name": "רמי לוי איילון",
       "chain": "RAMI_LEVY",
-      "store_id": "017",
+      "store_id": "016",
+      "feed_identity": {"chain_id": "7290058140886", "sub_chain_id": "001"},
       "tier": "big_box"
     },
     {

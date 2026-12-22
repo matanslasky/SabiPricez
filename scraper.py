@@ -132,6 +132,30 @@ def price_source(file_path, kind="feed"):
     return {"kind": kind, "day": day.isoformat()}
 
 
+def expected_feed_file(store, file_path, root, prefix):
+    """Check both the filename and the retailer's XML header for a pinned store."""
+    identity = store.get("feed_identity")
+    if not identity or root is None:
+        return not identity and root is not None
+    expected = (identity["chain_id"], identity["sub_chain_id"], store["store_id"].zfill(3))
+    fn = re.fullmatch(r"(PriceFull|PromoFull)(\d+)-(\d{3})-(\d{3})-\d{8}-\d{6}\.(?:gz|xml)",
+                      os.path.basename(file_path), re.IGNORECASE)
+    header = tuple(get_child_text(root, field) for field in ("ChainID", "SubChainID", "StoreID"))
+    return (fn is not None and fn[1].lower() == prefix.lower() and fn.groups()[1:] == expected
+            and header[0] == expected[0] and tuple(x.zfill(3) for x in header[1:]) == expected[1:])
+
+
+def previous_store_is_same(previous_payload, store):
+    identity = store.get("feed_identity")
+    if not identity:
+        return True
+    label = store["label"]
+    old_store = next((x for x in previous_payload.get("stores", []) if x.get("label") == label), {})
+    old_source = previous_payload.get("price_sources", {}).get(label, {})
+    expected = {**identity, "store_id": store["store_id"].zfill(3)}
+    return old_store.get("store_id") == expected["store_id"] and old_source.get("feed_identity") == expected
+
+
 def retain_matches(matches):
     """Keep catalog ordering and a verified alternative for each store/sale mode."""
     ranked = sorted(matches, key=lambda match: match["effective_unit_price"])
@@ -423,7 +447,7 @@ def preserve_missing_stores(results, previous_payload, processed_stores):
     total = 0
     for store_cfg in config["stores"]:
         label = store_cfg["label"]
-        if label in processed_stores:
+        if label in processed_stores or not previous_store_is_same(previous_payload, store_cfg):
             continue
         preserved = previous_by_store.get(label, {})
         count = 0
@@ -503,15 +527,19 @@ def main():
         promos_by_code = {}
         if promo_files:
             print(f"Parsing promos {os.path.basename(promo_files[0])} for {store_cfg['label']}")
-            promos_by_code = parse_promos(read_xml(promo_files[0]))
+            promo_root = read_xml(promo_files[0])
+            if expected_feed_file(store_cfg, promo_files[0], promo_root, "PromoFull"):
+                promos_by_code = parse_promos(promo_root)
             print(f"  -> {len(promos_by_code)} active promo barcodes indexed")
 
         pf = price_files[0]
         print(f"Parsing prices {os.path.basename(pf)} for {store_cfg['label']}")
         root = read_xml(pf)
         source = price_source(pf, source_kind)
-        if root is None or source is None:
+        if source is None or not expected_feed_file(store_cfg, pf, root, "PriceFull"):
             continue
+        if identity := store_cfg.get("feed_identity"):
+            source["feed_identity"] = {**identity, "store_id": sid_pad}
 
         matched_count = 0
         promo_hits = 0
@@ -589,7 +617,7 @@ def main():
     # keep its last known matches instead of dropping it from the comparison.
     preserve_missing_stores(results, previous_payload, processed_stores)
     for label, source in (previous_payload or {}).get("price_sources", {}).items():
-        if label not in processed_stores:
+        if label not in processed_stores and any(store["label"] == label and previous_store_is_same(previous_payload, store) for store in config["stores"]):
             # Preserve the original date and cache policy; never freshen a failed feed.
             sources[label] = {**source, "preserved": True}
 
