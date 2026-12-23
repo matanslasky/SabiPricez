@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from scripts import legacy_carrefour
+
 with open("config.json", "r", encoding="utf-8") as f:
     config = json.load(f)
 
@@ -236,7 +238,7 @@ def parse_promo_from_desc(desc):
     return 1.0, 0.0, 0.0
 
 
-def parse_promos(xml_root):
+def parse_promos(xml_root, *, require_current_interval=False):
     promos_by_code = {}
     if xml_root is None:
         return promos_by_code
@@ -245,6 +247,13 @@ def parse_promos(xml_root):
         if local_tag(el.tag) != "promotion":
             continue
         try:
+            if require_current_interval:
+                start = datetime.fromisoformat(get_child_text(el, 'PromotionStartDateTime'))
+                end = datetime.fromisoformat(get_child_text(el, 'PromotionEndDateTime'))
+                start = start.replace(tzinfo=TZ) if start.tzinfo is None else start
+                end = end.replace(tzinfo=TZ) if end.tzinfo is None else end
+                if not start <= datetime.now(TZ) <= end:
+                    continue
             end_date = get_child_text(el, "PromotionEndDate")[:10]
             start_date = get_child_text(el, "PromotionStartDate")[:10]
             if end_date and end_date < TODAY_STR:
@@ -447,7 +456,7 @@ def preserve_missing_stores(results, previous_payload, processed_stores):
     total = 0
     for store_cfg in config["stores"]:
         label = store_cfg["label"]
-        if label in processed_stores or not previous_store_is_same(previous_payload, store_cfg):
+        if label in processed_stores or legacy_carrefour.is_dizengoff(store_cfg) or not previous_store_is_same(previous_payload, store_cfg):
             continue
         preserved = previous_by_store.get(label, {})
         count = 0
@@ -524,22 +533,30 @@ def main():
             price_files = [cached_price]
             promo_files = [cached_promo] if cached_promo else []
 
-        promos_by_code = {}
-        if promo_files:
-            print(f"Parsing promos {os.path.basename(promo_files[0])} for {store_cfg['label']}")
-            promo_root = read_xml(promo_files[0])
-            if expected_feed_file(store_cfg, promo_files[0], promo_root, "PromoFull"):
-                promos_by_code = parse_promos(promo_root)
-            print(f"  -> {len(promos_by_code)} active promo barcodes indexed")
-
         pf = price_files[0]
         print(f"Parsing prices {os.path.basename(pf)} for {store_cfg['label']}")
         root = read_xml(pf)
         source = price_source(pf, source_kind)
-        if source is None or not expected_feed_file(store_cfg, pf, root, "PriceFull"):
+        optional = legacy_carrefour.is_dizengoff(store_cfg)
+        pinned = ({**store_cfg, 'feed_identity': {k: v for k, v in legacy_carrefour.IDENTITY.items() if k != 'store_id'}}
+                  if optional else store_cfg)
+        if source is None or not expected_feed_file(pinned, pf, root, "PriceFull"):
             continue
-        if identity := store_cfg.get("feed_identity"):
+        if identity := pinned.get("feed_identity"):
             source["feed_identity"] = {**identity, "store_id": sid_pad}
+        if optional and not legacy_carrefour.is_current(source, TODAY):
+            sources[store_cfg['label']] = legacy_carrefour.unavailable_source(source, TODAY)
+            print(f"  -> {store_cfg['label']}: old or unavailable snapshot omitted from current prices")
+            continue
+
+        promos_by_code = {}
+        if promo_files:
+            promo_source = price_source(promo_files[0], source_kind)
+            promo_root = read_xml(promo_files[0])
+            if (expected_feed_file(pinned, promo_files[0], promo_root, "PromoFull")
+                    and (not optional or (promo_source and promo_source['day'] == source['day']))):
+                promos_by_code = parse_promos(promo_root, require_current_interval=optional)
+            print(f"  -> {len(promos_by_code)} active promo barcodes indexed")
 
         matched_count = 0
         promo_hits = 0
@@ -560,7 +577,7 @@ def main():
                 unit_qty = get_child_text(item_el, "UnitQty")
                 sale = sale_metadata(item_el)
                 is_weighted = sale["sale_mode"] == "weight"
-                if price <= 0:
+                if price <= 0 or (optional and price <= 0.01):
                     continue
 
                 item_promos = promos_by_code.get(item_code, [])
@@ -616,10 +633,17 @@ def main():
     # 2b. If a store could not be downloaded (e.g. geo-blocked Carrefour),
     # keep its last known matches instead of dropping it from the comparison.
     preserve_missing_stores(results, previous_payload, processed_stores)
-    for label, source in (previous_payload or {}).get("price_sources", {}).items():
-        if label not in processed_stores and any(store["label"] == label and previous_store_is_same(previous_payload, store) for store in config["stores"]):
+    previous_sources = (previous_payload or {}).get('price_sources', {})
+    for store in config['stores']:
+        label = store['label']
+        if label in processed_stores:
+            continue
+        old_source = previous_sources.get(label) or {}
+        if legacy_carrefour.is_dizengoff(store):
+            sources.setdefault(label, legacy_carrefour.unavailable_source(old_source, TODAY))
+        elif old_source and previous_store_is_same(previous_payload, store):
             # Preserve the original date and cache policy; never freshen a failed feed.
-            sources[label] = {**source, "preserved": True}
+            sources[label] = {**old_source, 'preserved': True}
 
     # 3. Update 30-day history and save history.json + data.json
     history = load_history()
@@ -647,7 +671,7 @@ def main():
         "items": items_payload,
     }
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+        json.dump(legacy_carrefour.prepare(payload, config, TODAY), f, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":
