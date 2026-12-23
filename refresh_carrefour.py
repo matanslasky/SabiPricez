@@ -13,10 +13,12 @@ it cannot download from Carrefour itself.
 import json
 import os
 import re
+from tempfile import TemporaryDirectory
 import urllib.request
 from datetime import datetime, timedelta
 
 import scraper
+from scripts import legacy_carrefour
 
 LISTING_URL = "https://prices.carrefour.co.il/"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
@@ -124,7 +126,7 @@ def build_matches(store_cfg, price_root, promos_by_code):
         unit_qty = scraper.get_child_text(item_el, "UnitQty")
         sale = scraper.sale_metadata(item_el)
         is_weighted = sale["sale_mode"] == "weight"
-        if price <= 0:
+        if price <= 0.01:
             continue
 
         item_promos = promos_by_code.get(item_code, [])
@@ -183,34 +185,41 @@ def main():
 
     cache_dir = scraper.CARREFOUR_CACHE_DIR
     os.makedirs(cache_dir, exist_ok=True)
-    for old in os.listdir(cache_dir):
-        if old.lower().endswith((".gz", ".xml")) or old == "meta.json":
-            os.remove(os.path.join(cache_dir, old))
+    pinned = {**store_cfg, 'feed_identity': {k: v for k, v in legacy_carrefour.IDENTITY.items() if k != 'store_id'}}
+    # Do not replace the historical official files until a candidate passes.
+    with TemporaryDirectory(dir=cache_dir) as staging:
+        if os.path.basename(price_file['name']) != price_file['name']:
+            raise SystemExit('Unsafe Carrefour filename')
+        price_path = download(price_file, staging, date_path)
+        price_root = scraper.read_xml(price_path)
+        source = scraper.price_source(price_path, 'carrefour_cache') or {}
+        source['feed_identity'] = dict(legacy_carrefour.IDENTITY)
+        if (not scraper.expected_feed_file(pinned, price_path, price_root, 'PriceFull')
+                or not legacy_carrefour.is_current(source, scraper.TODAY)):
+            raise SystemExit('No fresh verified official Carrefour 116 PriceFull; prior cache unchanged')
+        promos_by_code = {}
+        verified_promo = None
+        if promo_file and os.path.basename(promo_file['name']) == promo_file['name']:
+            promo_path = download(promo_file, staging, date_path)
+            promo_root = scraper.read_xml(promo_path)
+            promo_source = scraper.price_source(promo_path) or {}
+            if (scraper.expected_feed_file(pinned, promo_path, promo_root, 'PromoFull')
+                    and promo_source.get('day') == source['day']):
+                promos_by_code = scraper.parse_promos(promo_root, require_current_interval=True)
+                verified_promo = promo_path
+        results, matched = build_matches(store_cfg, price_root, promos_by_code)
+        if not matched:
+            raise SystemExit('No matched Carrefour offers; prior cache unchanged')
+        for path in (price_path, verified_promo):
+            if path:
+                os.replace(path, os.path.join(cache_dir, os.path.basename(path)))
+        with open(os.path.join(cache_dir, 'meta.json'), 'w', encoding='utf-8') as f:
+            json.dump({'store': store_cfg['label'], 'store_id': store_id, 'date_path': date_path,
+                       'price_file': os.path.basename(price_path),
+                       'promo_file': os.path.basename(verified_promo) if verified_promo else None,
+                       'refreshed_at': datetime.now(scraper.TZ).strftime('%Y-%m-%d %H:%M')},
+                      f, ensure_ascii=False, indent=2)
 
-    price_path = download(price_file, cache_dir, date_path)
-    promo_path = download(promo_file, cache_dir, date_path) if promo_file else None
-
-    with open(os.path.join(cache_dir, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump({
-            "store": store_cfg["label"],
-            "store_id": store_id,
-            "date_path": date_path,
-            "price_file": price_file["name"],
-            "promo_file": promo_file["name"] if promo_file else None,
-            "refreshed_at": datetime.now(scraper.TZ).strftime("%Y-%m-%d %H:%M"),
-        }, f, ensure_ascii=False, indent=2)
-
-    price_root = scraper.read_xml(price_path)
-    promos_by_code = {}
-    if promo_path:
-        promos_by_code = scraper.parse_promos(scraper.read_xml(promo_path))
-
-    if price_root is None:
-        raise SystemExit("Could not parse the downloaded price file")
-
-    results, matched = build_matches(store_cfg, price_root, promos_by_code)
-    if not matched or not scraper.price_source(price_path):
-        raise SystemExit("No dated Carrefour offer matches; data.json was not changed")
     covered = sum(1 for item in results if results[item])
     print(f"Carrefour matches: {matched} across {covered}/{len(results)} items")
 
@@ -245,7 +254,7 @@ def main():
 
     payload["stores"] = scraper.config["stores"]
     payload["items"] = items_payload
-    payload.setdefault("price_sources", {})[label] = scraper.price_source(price_path)
+    payload.setdefault("price_sources", {})[label] = source
     payload["sale_mode_schema"] = 1
     updated_at = datetime.now(scraper.TZ)
     payload["updated_at"] = updated_at.strftime("%Y-%m-%d %H:%M")

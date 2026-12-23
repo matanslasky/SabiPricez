@@ -4,6 +4,10 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 import json
 import math
+try:
+    from scripts.legacy_carrefour import is_current, is_dizengoff, prepare, source_day
+except ModuleNotFoundError:  # Direct CLI invocation puts scripts/ on sys.path.
+    from legacy_carrefour import is_current, is_dizengoff, prepare, source_day
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -68,12 +72,22 @@ def issues(payload, config, today, previous=None):
             checked = {**identity, "store_id": store["store_id"].zfill(3)}
             if (actual.get(label, {}).get("store_id") != checked["store_id"] or source.get("feed_identity") != checked):
                 problems.append(f"{label}: retailer branch identity is not verified.")
-        exception = kind == "carrefour_cache" and store["chain"] == "YAYNO_BITAN_AND_CARREFOUR"
-        day = date.fromisoformat(source["day"]) if source.get("day") else None
-        if (kind != "feed" and not exception) or day is None:
-            problems.append(f"{label}: no verified source date.")
-        elif not timedelta(0) <= today - day <= timedelta(days=30 if exception else 2):
-            problems.append(f"{label}: supplier snapshot is too old or future-dated.")
+        optional = is_dizengoff(store)
+        if optional and not is_dizengoff(actual.get(label, {})):
+            problems.append(f"{label}: unexpected Carrefour store identity.")
+        if optional and kind == "unavailable":
+            if match_counts[label] or (source.get('day') is not None and source_day(source, today) is None):
+                problems.append(f"{label}: unavailable legacy source cannot include price or promo rows or an invalid date.")
+            continue
+        if optional:
+            if not is_current(source, today):
+                problems.append(f"{label}: present legacy prices require a fresh verified Carrefour 116 snapshot.")
+        else:
+            day = date.fromisoformat(source["day"]) if source.get("day") else None
+            if kind != "feed" or day is None:
+                problems.append(f"{label}: no verified source date.")
+            elif not timedelta(0) <= today - day <= timedelta(days=2):
+                problems.append(f"{label}: supplier snapshot is too old or future-dated.")
         if not match_counts[label] or verified[label] * 100 < match_counts[label] * 95:
             problems.append(f"{label}: fewer than 95% of offers have verified sale modes.")
         old = len(previous_counts[label])
@@ -88,10 +102,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("data", type=Path)
     parser.add_argument("--previous", type=Path)
+    parser.add_argument("--prepare-for-publication", type=Path)
     args = parser.parse_args()
     try:
         read = lambda path: json.loads(path.read_text(encoding="utf-8"))
-        problems = issues(read(args.data), read(Path("config.json")), datetime.now(TZ).date(), read(args.previous) if args.previous else None)
+        today = datetime.now(TZ).date()
+        config = read(Path("config.json"))
+        candidate = read(args.data)
+        if args.prepare_for_publication:
+            candidate = prepare(candidate, config, today)
+        problems = issues(candidate, config, today, read(args.previous) if args.previous else None)
+        if args.prepare_for_publication and not problems:
+            args.prepare_for_publication.write_text(json.dumps(candidate, ensure_ascii=False, indent=2), encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError) as err:
         problems = [f"Cannot verify price data: {err}"]
     for problem in problems:

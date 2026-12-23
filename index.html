@@ -961,7 +961,14 @@
       const note=document.getElementById("legacyCarrefourNotice");
       const shown=historical && (!state.storeFilters.length || state.storeFilters.includes(historical.branch.label));
       note.hidden=!shown;
-      note.textContent=!shown ? "" : `קרפור סיטי בדיזנגוף: ${historical.date ? "מחירים מ־"+historical.date : "אין תאריך מחיר מאומת"}. מחירי המצרכים האלה מוצגים לעיון בלבד, ללא מבצעים, השוואה או אומדן סל.`;
+      if (!shown) {
+        note.textContent="";
+        return;
+      }
+      const hasLegacyRows=(appData.items || []).some(item => (item.matches || []).some(m => m.store===historical.branch.label && !m.catalogAsOf));
+      note.textContent=hasLegacyRows
+        ? `קרפור סיטי בדיזנגוף: ${historical.date ? "מחירים מ־"+historical.date : "אין תאריך מחיר מאומת"}. מחירי המצרכים האלה מוצגים לעיון בלבד, ללא מבצעים, השוואה או אומדן סל.`
+        : `אין כרגע מחירי מצרכי יסוד מאומתים לקרפור סיטי בדיזנגוף.${historical.date ? " קובץ אחרון: "+historical.date+"." : ""}`;
     }
     function validPublicPrices(data) {
       return data && Array.isArray(data.items) && data.items.length && Array.isArray(data.stores) &&
