@@ -7,6 +7,7 @@ from xml.etree.ElementTree import fromstring
 
 import scraper
 import refresh_carrefour
+from scripts import legacy_carrefour
 
 ROOT = Path(__file__).resolve().parents[1]
 check = runpy.run_path(str(ROOT / 'scripts/check-price-data.py'))['issues']
@@ -17,7 +18,7 @@ class SaleData(unittest.TestCase):
     def setUp(self):
         self.stores = [
             {'label': 'test feed', 'chain': 'SHUFERSAL'},
-            {'label': 'test cache', 'chain': 'YAYNO_BITAN_AND_CARREFOUR'},
+            {'label': 'test cache', 'chain': 'YAYNO_BITAN_AND_CARREFOUR', 'store_id': '116'},
         ]
         self.items = []
         for name, mode in [('Tomatoes', 'weight'), ('Onions', 'weight'), ('Garlic', 'count'), ('Eggs 12-Pack', 'count')]:
@@ -29,7 +30,7 @@ class SaleData(unittest.TestCase):
         self.data = {'sale_mode_schema': 1, 'updated_at': '2026-12-17 09:00',
                      'stores': self.stores, 'items': self.items,
                      'price_sources': {'test feed': {'kind': 'feed', 'day': '2026-12-17'},
-                                       'test cache': {'kind': 'carrefour_cache', 'day': '2026-12-02'}}}
+                                       'test cache': {'kind': 'carrefour_cache', 'day': '2026-12-16', 'feed_identity': legacy_carrefour.IDENTITY}}}
 
     def check_data(self, previous=None):
         return check(self.data, self.config, TODAY, previous)
@@ -54,7 +55,43 @@ class SaleData(unittest.TestCase):
 
     def test_aged_cache_blocks_instead_of_accidentally_deploying(self):
         self.data['price_sources']['test cache']['day'] = '2026-11-01'
-        self.assertTrue(any('too old' in problem for problem in self.check_data()))
+        self.assertTrue(any('fresh verified Carrefour 116' in problem for problem in self.check_data()))
+
+    def test_stale_carrefour_is_omitted_without_freezing_other_stores(self):
+        previous = copy.deepcopy(self.data)
+        self.data['price_sources']['test cache']['day'] = '2026-11-01'
+        for item in self.data['items']:
+            item['matches'][1]['promo'] = {'desc': 'stale promo'}
+            item['trend'] = {'is_low': True, 'days': 30}
+        self.data = legacy_carrefour.prepare(self.data, self.config, TODAY)
+        self.assertEqual(self.check_data(previous), [])
+        self.assertEqual(self.data['price_sources']['test cache'], {'kind': 'unavailable', 'day': '2026-11-01'})
+        self.assertTrue(all(it['matches'] == [previous['items'][i]['matches'][0]] for i, it in enumerate(self.data['items'])))
+        self.assertTrue(all('is_low' not in it['trend'] for it in self.data['items']))
+
+    def test_missing_carrefour_source_does_not_freeze_other_stores(self):
+        del self.data['price_sources']['test cache']
+        self.data = legacy_carrefour.prepare(self.data, self.config, TODAY)
+        self.assertEqual(self.check_data(), [])
+        self.assertIsNone(self.data['price_sources']['test cache']['day'])
+        self.assertEqual(len(self.data['stores']), 2)
+
+    def test_unavailable_marker_cannot_launder_price_rows(self):
+        self.data['price_sources']['test cache'] = {'kind': 'unavailable', 'day': '2026-12-02'}
+        self.assertTrue(any('cannot include price or promo' in problem for problem in self.check_data()))
+
+    def test_wrong_xml_branch_identity_cannot_enter_legacy_prices(self):
+        self.data['price_sources']['test cache']['feed_identity'] = {**legacy_carrefour.IDENTITY, 'store_id': '117'}
+        self.assertTrue(any('fresh verified Carrefour 116' in problem for problem in self.check_data()))
+        self.data = legacy_carrefour.prepare(self.data, self.config, TODAY)
+        self.assertEqual(self.check_data(), [])
+        self.assertTrue(all(len(it['matches']) == 1 for it in self.data['items']))
+
+    def test_missing_non_carrefour_source_still_blocks(self):
+        del self.data['price_sources']['test feed']
+        self.data['price_sources']['test cache']['day'] = '2026-11-01'
+        self.data = legacy_carrefour.prepare(self.data, self.config, TODAY)
+        self.assertTrue(any('test feed: no verified source date' in problem for problem in self.check_data()))
 
     def test_unknown_small_fraction_allowed_without_being_counted(self):
         template = {'store': 'test feed', 'sale_mode': 'weight', 'price': 8.9}
@@ -111,6 +148,17 @@ class SaleData(unittest.TestCase):
         self.assertTrue(scraper.previous_store_is_same(prior, s))
         prior['price_sources'][s['label']].clear()
         self.assertFalse(scraper.previous_store_is_same(prior, s))
+
+    def test_carrefour_promos_need_a_current_explicit_datetime_interval(self):
+        from datetime import datetime, timedelta
+        now = datetime.now(scraper.TZ)
+        def promo(code, start, end):
+            return f'<Promotion><PromotionDescription>מוצר בהנחה</PromotionDescription><PromotionStartDateTime>{start}</PromotionStartDateTime><PromotionEndDateTime>{end}</PromotionEndDateTime><ItemCode>{code}</ItemCode></Promotion>'
+        valid = promo('current', now - timedelta(hours=1), now + timedelta(hours=1))
+        expired = promo('expired', now - timedelta(hours=2), now - timedelta(hours=1))
+        undated = promo('undated', '', '')
+        root = fromstring(f'<Root>{valid}{expired}{undated}</Root>')
+        self.assertEqual(set(scraper.parse_promos(root, require_current_interval=True)), {'current'})
 
     def test_checked_in_carrefour_source_matches_recipe_and_flour(self):
         store = next(s for s in scraper.config['stores'] if s['chain'] == 'YAYNO_BITAN_AND_CARREFOUR')

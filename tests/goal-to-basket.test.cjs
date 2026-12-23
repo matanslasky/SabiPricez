@@ -320,6 +320,25 @@ const carrefourCase = R(`(() => {
 check("Carrefour legacy date, historical shelf price only, no winner or promo",carrefourCase.date==="02.01.2026" && carrefourCase.safe);
 check("Carrefour legacy does not rank and cannot price Basket or Goal",carrefourCase.excluded);
 check("Carrefour current exact-store full and staple files remain eligible",carrefourCase.fullKept && carrefourCase.nowEligible);
+const carrefourNotice=R(`(() => {
+  const before=appData;
+  const selection=state.storeFilters;
+  const branch={label:"Dizengoff",chain:"YAYNO_BITAN_AND_CARREFOUR",store_id:"116"};
+  try {
+    state.storeFilters=[];
+    appData={...before,stores:[branch],items:[{matches:[]}],price_sources:{Dizengoff:{kind:"unavailable",day:"2026-01-02"}}};
+    renderLegacyCarrefourNotice(legacyCarrefourSnapshot());
+    const note=document.getElementById("legacyCarrefourNotice");
+    const unavailable=!note.hidden && note.textContent.includes("אין כרגע") && note.textContent.includes("02.01.2026") && !note.textContent.includes("לעיון בלבד");
+    appData.items=[{matches:[{store:"Dizengoff"}]}];
+    renderLegacyCarrefourNotice(legacyCarrefourSnapshot());
+    const reference=!note.hidden && note.textContent.includes("לעיון בלבד") && !note.textContent.includes("אין כרגע");
+    return {unavailable,reference};
+  } finally {appData=before; state.storeFilters=selection;}
+})()`);
+check("Carrefour empty payload gives a Hebrew unavailable message, not a historical-offer claim",carrefourNotice.unavailable);
+check("Already-cached historical Carrefour offers retain their Hebrew reference notice",carrefourNotice.reference);
+
 check("legacy Ayalon data with old store ID cannot return via stale browser assets",R(`!validPublicPrices({items:[{}],stores:[{chain:"RAMI_LEVY",store_id:"017"}]})`));
 
 console.log("\n" + pass + " passed, " + fail + " failed");
