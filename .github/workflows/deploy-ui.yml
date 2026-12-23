@@ -10,6 +10,8 @@ on:
       - 'scripts/build-branch-catalog.py'
       - 'scripts/over_mahsanei.py'
       - 'scripts/check-efrat-refresh.py'
+      - 'scripts/check-price-data.py'
+      - 'scripts/legacy_carrefour.py'
       - 'scripts/recover-branch-catalog.py'
       - '.github/workflows/deploy-ui.yml'
       - 'sw.js'
@@ -41,7 +43,7 @@ jobs:
       - name: Check price data compatibility
         id: price_data
         run: |
-          if python3 scripts/check-price-data.py data.json; then
+          if python3 scripts/check-price-data.py data.json --prepare-for-publication "$RUNNER_TEMP/published-price-data.json"; then
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           else
             echo 'ready=false' >> "$GITHUB_OUTPUT"
@@ -114,7 +116,8 @@ jobs:
           fi
           cp catalog/index.html catalog/catalog.js catalog/catalog.css _site/catalog/
           cp "$SNAPSHOT/"*.json _site/catalog/
-          cp index.html sw.js data.json manifest.json icon.jpg logo.jpg _site/
+          cp index.html sw.js manifest.json icon.jpg logo.jpg _site/
+          cp "$RUNNER_TEMP/published-price-data.json" _site/data.json
           for asset in sabi-ui.css sabi-ui.js; do if [ -f "$asset" ]; then cp "$asset" _site/; fi; done
           [ -f history.json ] && cp history.json _site/ || true
       - uses: actions/configure-pages@v6
