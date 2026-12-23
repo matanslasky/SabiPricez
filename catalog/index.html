@@ -20,7 +20,7 @@
   <div class="layout">
     <div class="browse">
       <section class="panel" aria-labelledby="branchHeading">
-        <div class="sectionhead"><span class="step">1</span><div><h2 id="branchHeading">בחירת סניפים</h2><p>סמנו את הסניפים שמתאימים לכם.</p></div></div>
+        <div class="sectionhead"><span class="step">1</span><div><h2 id="branchHeading" tabindex="-1">בחירת סניפים</h2><p>סמנו את הסניפים שמתאימים לכם.</p></div></div>
         <label for="cityQuery">חיפוש יישוב, סניף או רחוב</label>
         <input id="cityQuery" type="search" dir="auto" placeholder="שם יישוב, סניף או רחוב" autocomplete="off" maxlength="100" disabled>
         <div id="cityQuick" class="quick"><button type="button" data-city="Jerusalem">ירושלים</button><button type="button" data-city="Efrat">אפרת</button></div>
@@ -37,7 +37,7 @@
         <div id="quickSearches" class="quick"><button type="button" data-search="חלב">חלב</button><button type="button" data-search="ביצים">ביצים</button></div>
         <p id="productStatus" class="quiet" role="status">כדי לחפש, יש לבחור לפחות סניף אחד.</p>
         <div id="results"></div>
-        <div id="pages" class="pages"></div>
+        <div id="pages" class="pages" tabindex="-1"></div>
       </section>
     </div>
     <aside>
