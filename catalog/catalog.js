@@ -77,7 +77,11 @@
     for (const id of state.selected.keys()) {
       const info = state.directory.get(id);
       const chip = make('span', '', 'tag');
-      chip.append(bidi(info.name), button('×', `הסרת ${info.name}`, () => { removeBranch(id); $('cityQuery').focus(); }));
+      chip.append(bidi(info.name), button('×', `הסרת ${info.name}`, () => {
+        const index=[...selected.children].indexOf(chip);
+        removeBranch(id);
+        (selected.children[Math.min(index,selected.children.length-1)]?.querySelector('button') || $('branchHeading')).focus({preventScroll:true});
+      }));
       selected.append(chip);
     }
     const cities = new Set(directory.map(b => b.city));
@@ -103,7 +107,7 @@
     if (!filtered.length) list.append(make('p', 'לא נמצאו סניפים. כדאי לנסות יישוב או רחוב אחר.', 'quiet'));
     for (const b of filtered) {
       const row = make('div', '', 'branch'), details = make('div');
-      const strong = make('strong'); strong.append(bidi(b.name));
+      const strong = make('strong'); strong.tabIndex=-1; strong.id=`branch-name-${b.id}`; strong.append(bidi(b.name));
       const small = make('small'); small.append(bidi(b.address), ` · ${b.cityName}`);
       details.append(strong, small); row.append(details);
       if (state.selected.has(b.id)) {
@@ -118,7 +122,7 @@
       } else {
         const select = button('בחירה', `בחירת ${b.name}`, () => {
           addBranch(b.id);
-          document.getElementById(`travel-${b.id}`)?.focus();
+          document.getElementById(`branch-name-${b.id}`)?.focus({preventScroll:true});
         });
         select.disabled = state.selected.size === MAX_BRANCHES;
         row.append(select);
@@ -188,7 +192,7 @@
       card.append(offers); grid.append(card);
     }
     if (count > PAGE_SIZE) {
-      const go = direction => { state.page += direction; renderProducts(false); $('productQuery').focus(); };
+      const go = direction => { state.page += direction; renderProducts(false); $('pages').focus({preventScroll:true}); };
       const prev = button('הקודם', '', () => go(-1)); prev.disabled = !state.page;
       const next = button('הבא', '', () => go(1)); next.disabled = start + PAGE_SIZE >= count;
       pages.append(prev, make('span', `${start+1}–${Math.min(start+PAGE_SIZE,count)} מתוך ${count}`), next);
@@ -279,12 +283,15 @@
     } catch { $('coverage').replaceChildren(make('span','רשימת הסניפים לא זמינה כרגע. '),button('ניסיון חוזר','טעינה מחדש של רשימת הסניפים',start)); }
   }
   $('cityQuery').addEventListener('input',renderBranches);
-  $('cityQuick').addEventListener('click',e=>{const city=e.target.closest('button')?.dataset.city; if (city && state.directory.size) {$('cityQuery').value=city;renderBranches();$('cityQuery').focus();}});
+  $('cityQuick').addEventListener('click',e=>{
+    const shortcut=e.target.closest('button');
+    if (shortcut?.dataset.city && state.directory.size) { shortcut.focus({preventScroll:true}); $('cityQuery').value=shortcut.dataset.city; renderBranches(); }
+  });
   $('productQuery').addEventListener('input',() => renderProducts(true));
   $('travel').addEventListener('change',renderBasket);
   $('quickSearches').addEventListener('click',e => {
-    const value=e.target.closest('button')?.dataset.search;
-    if (value) { $('productQuery').value=value; renderProducts(true); $('productQuery').focus(); }
+    const shortcut=e.target.closest('button');
+    if (shortcut?.dataset.search) { shortcut.focus({preventScroll:true}); $('productQuery').value=shortcut.dataset.search; renderProducts(true); }
   });
   start();
 })();

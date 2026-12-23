@@ -207,22 +207,34 @@
       if (dialog.open) renderChoose();
     });
   }
-  function renderChoose() {
+  let cityOptionsManifest, cityOptionsDirectory;
+  function renderChoose(keepRows = false) {
     const select = $('branchCity'), status = $('branchCoverage'), list = $('branchOptions'), sources = $('branchSourceList');
-    const old = canonicalCity(select.value), query = indexText($('branchQuery').value), words = query.split(' ').filter(Boolean);
-    select.replaceChildren(); list.replaceChildren(); sources.replaceChildren();
+    const query = indexText($('branchQuery').value), words = query.split(' ').filter(Boolean);
+    if (!keepRows) list.replaceChildren();
+    sources.replaceChildren();
     const cityIndex = new Map(Object.entries(cities).map(([id,names])=>[canonicalCity(id),{name:names[1],searchNames:names}]));
     for (const [id,city] of broader?.cities || []) cityIndex.set(id,city);
-    const allOption = node('option','כל היישובים'); allOption.value=''; select.append(allOption);
-    const unknownCity = [...(broader?.branches.values() || [])].some(b=>!cityIndex.has(cityOf(b)));
-    if (unknownCity) { const option=node('option','יישוב לא ידוע'); option.value='unknown'; select.append(option); }
-    for (const [id,city] of [...cityIndex].sort(([,a],[,b])=>a.name.localeCompare(b.name,'he'))) {
-      const names = [city.name, ...(Array.isArray(city.searchNames) ? city.searchNames : [])];
-      if (id !== old && !words.every(w=>indexText(names.join(' ')).includes(w))) continue;
-      const option = node('option',city.name); option.value=id; select.append(option);
+    // City options are independent of store/address search. Keep the native
+    // picker and its options stable while someone is choosing from it.
+    if (cityOptionsManifest !== cities || cityOptionsDirectory !== broader) {
+      const old = canonicalCity(select.value);
+      const allOption = node('option','כל היישובים'); allOption.value='';
+      const options = [allOption];
+      if ([...(broader?.branches.values() || [])].some(b=>!cityIndex.has(cityOf(b)))) {
+        const option=node('option','יישוב לא ידוע'); option.value='unknown'; options.push(option);
+      }
+      for (const [id,city] of [...cityIndex].sort(([,a],[,b])=>a.name.localeCompare(b.name,'he'))) {
+        const option = node('option',city.name); option.value=id; options.push(option);
+      }
+      select.replaceChildren(...options);
+      select.value=old || '';
+      if (select.selectedIndex === -1) select.value='';
+      cityOptionsManifest=cities; cityOptionsDirectory=broader;
     }
-    select.value = old || '';
-    if (select.selectedIndex === -1) select.value='';
+    for (const chip of $('nearbyResults').querySelectorAll('[data-city]')) {
+      chip.setAttribute('aria-pressed',String(chip.dataset.city===select.value));
+    }
     const hasNearby = !!broader && !!navigator.geolocation;
     $('nearbyCities').hidden = !hasNearby;
     $('applyStores').disabled = !draft?.size && !custom;
@@ -235,7 +247,11 @@
     const selection = $('branchSelected'); selection.replaceChildren(); selection.hidden = !draft.size;
     for (const id of draft.keys()) {
       const b = selectedBranch(id,true);
-      const del = button(`${b?.name || 'סניף שמור ללא מידע'} ×`,()=>{draft.delete(id);draftManual.delete(id);renderChoose();$('branchQuery').focus();});
+      const del = button(`${b?.name || 'סניף שמור ללא מידע'} ×`,()=>{
+        const index=[...selection.children].indexOf(del);
+        draft.delete(id); draftManual.delete(id); renderChoose(true);
+        (selection.children[Math.min(index,selection.children.length-1)] || status).focus({preventScroll:true});
+      });
       del.setAttribute('aria-label',`הסרה: ${b?.name || 'סניף שמור ללא מידע'}`); selection.append(del);
     }
     if (draft.has(retiredAyalon)) status.append(' הבחירה הקודמת ברמי לוי איילון נשמרה כרישום בלבד. יש לבחור מחדש את הסניף הרצוי.');
@@ -247,24 +263,30 @@
     const current = [...all.values()].filter(b=>cityMatch(b) && queryMatch(b)).sort((a,b)=>Number(available.has(b.id))-Number(available.has(a.id)) || a.name.localeCompare(b.name,'he'));
     $('moreBranches').hidden = current.length <= shownBranches;
     for (const b of current.slice(0,shownBranches)) {
-      const row = node('div','','branch-option'), info=node('div');
-      const name=node('strong',b.name); name.dir='auto'; info.append(name);
-      const address=[b.address,cityName(b.city)].filter(Boolean).join(' · '); info.append(node('small',address));
       const usable=available.has(b.id);
-      const detail = usable ? (isFresh(b.asOf) ? `${b.count.toLocaleString('he-IL')} מוצרים מתומחרים` : 'קובץ ישן · לא נכלל באומדן הסל') : 'אין קובץ מחירים מלא מאומת';
-      info.append(node('small',detail)); row.append(info);
-      const travel=node('select'); travel.id=`price-travel-${b.id}`; travel.setAttribute('aria-label',`הגעה אל ${b.name}`);
-      for (const [value,label] of [['','לא נבחר'],['walk','הליכה'],['drive','נסיעה']]) {
-        const opt=node('option',label); opt.value=value;
-        if (value && !draft.has(b.id) && draft.size>=MAX_STORES) opt.disabled=true;
-        travel.append(opt);
+      let travel=$(`price-travel-${b.id}`);
+      if (!keepRows) {
+        const row = node('div','','branch-option'), info=node('div');
+        const name=node('strong',b.name); name.dir='auto'; info.append(name);
+        const address=[b.address,cityName(b.city)].filter(Boolean).join(' · '); info.append(node('small',address));
+        const detail = usable ? (isFresh(b.asOf) ? `${b.count.toLocaleString('he-IL')} מוצרים מתומחרים` : 'קובץ ישן · לא נכלל באומדן הסל') : 'אין קובץ מחירים מלא מאומת';
+        info.append(node('small',detail)); row.append(info);
+        travel=node('select'); travel.id=`price-travel-${b.id}`; travel.setAttribute('aria-label',`הגעה אל ${b.name}`);
+        for (const [value,label] of [['','לא נבחר'],['walk','הליכה'],['drive','נסיעה']]) {
+          const opt=node('option',label); opt.value=value; travel.append(opt);
+        }
+        travel.addEventListener('change',() => {
+          if (travel.value) draft.set(b.id,travel.value); else draft.delete(b.id);
+          renderChoose(true);
+        });
+        row.append(travel); list.append(row);
       }
-      travel.value=draft.get(b.id) || '';
-      travel.addEventListener('change',() => {
-        if (travel.value) draft.set(b.id,travel.value); else draft.delete(b.id);
-        renderChoose(); $(travel.id)?.focus();
-      });
-      row.append(travel); list.append(row);
+      // Updating sibling choices in place does not reopen the native picker.
+      if (travel) {
+        const value=draft.get(b.id) || '';
+        if (travel.value !== value) travel.value=value;
+        for (const opt of travel.options) opt.disabled=Boolean(opt.value && !draft.has(b.id) && draft.size>=MAX_STORES);
+      }
       if (usable && (area || query || draft.has(b.id))) {
         const line=node('p',`${b.name} · ${timestamp.format(new Date(b.asOf))} (שעון ישראל) · `,'price-note');
         for (const [title,src] of [['קובץ המחירים של הרשת',b.source],['דרך ארכיון אובר (OVER)',b.via]]) {
@@ -274,7 +296,7 @@
         sources.append(line);
       }
     }
-    if (!current.length && (manifestState==='ready' || broader)) list.append(node('p','לא נמצאו חנויות בחיפוש הזה. אפשר לשנות את הסינון או להוסיף חנות ידנית.','price-note'));
+    if (!keepRows && !current.length && (manifestState==='ready' || broader)) list.append(node('p','לא נמצאו חנויות בחיפוש הזה. אפשר לשנות את הסינון או להוסיף חנות ידנית.','price-note'));
     if (broader) {
       const credit=node('p','רשימת החנויות מבוססת על דיווחי רשתות דרך ','price-note');
       const link=(label,href)=>{const a=node('a',label);a.href=href;return a;};
@@ -289,6 +311,7 @@
   function showNearby() {
     const status = $('nearbyStatus'), dst = $('nearbyResults'), control = $('nearbyCities');
     const request = ++locationRequest;
+    control.focus({preventScroll:true});
     dst.replaceChildren(); dst.hidden=true; status.hidden=false;
     status.textContent='מחפשים יישובים קרובים לפי המיקום הנוכחי. המיקום לא נשמר ולא נשלח.';
     control.disabled=true;
@@ -308,10 +331,15 @@
           const id=String(city.id ?? city.city?.id ?? '');
           const name=broader.cities.get(id)?.name;
           if (!name) continue;
-          dst.append(button(name,()=>{
-            $('branchQuery').value=''; $('branchCity').value=''; shownBranches=35; renderChoose();
-            $('branchCity').value=id; renderChoose(); $('branchCity').focus();
-          }));
+          const chip=button(name,()=>{
+            chip.focus({preventScroll:true});
+            $('branchQuery').value='';
+            $('branchCity').value=$('branchCity').value===id ? '' : id;
+            shownBranches=35; renderChoose();
+          });
+          chip.dataset.city=id;
+          chip.setAttribute('aria-pressed',String($('branchCity').value===id));
+          dst.append(chip);
         }
         dst.hidden=!dst.childElementCount;
       },unavailable,{maximumAge:0,timeout:10000,enableHighAccuracy:false});
@@ -416,9 +444,10 @@
     draft=custom ? new Map(custom) : new Map(); draftManual=new Map(manual); shownBranches=35;
     $('branchCity').value=''; $('branchQuery').value=''; $('nearbyStatus').hidden=true; $('nearbyResults').hidden=true;
     $('nearbyCities').disabled=false; $('manualBranch').open=false; $('manualBranchForm').reset();
+    $('chooseStores').focus({preventScroll:true});
     dialog.showModal();
     if (manifestState!=='ready') loadDirectory();
-    loadBroader(); renderChoose(); $('branchQuery').focus();
+    loadBroader(); renderChoose();
   });
   $('closeStores').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{locationRequest++;});
@@ -432,7 +461,8 @@
     if (!name || !address || name.length>60 || address.length>100 || draft.size>=MAX_STORES) return;
     const id=`manual-${Date.now()}${String(Math.floor(Math.random()*100000)).padStart(5,'0')}`;
     draftManual.set(id,{id,name,address}); draft.set(id,$('manualBranchTravel').value==='drive'?'drive':'walk');
-    e.currentTarget.reset(); $('manualBranch').open=false; renderChoose(); $('branchQuery').focus();
+    e.currentTarget.reset(); $('manualBranch').open=false; renderChoose(true);
+    $('manualBranch').querySelector('summary').focus({preventScroll:true});
   });
   $('resetStores').addEventListener('click',()=>selectCustom(null));
   $('applyStores').addEventListener('click',()=>{if(draft?.size || custom)selectCustom(new Map(draft));});
