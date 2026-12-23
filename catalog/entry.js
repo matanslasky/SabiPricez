@@ -97,7 +97,7 @@
       for (const b of Array.isArray(m.directoryOnly) ? m.directoryOnly : []) {
         if (b?.id && cities[b.city] && typeof b.name === 'string' && typeof b.address === 'string') unpriced.set(b.id,b);
       }
-      rules = (Array.isArray(m.staples) ? m.staples : []).filter(x=>typeof x?.name==='string' && Array.isArray(x.keywords) && Array.isArray(x.exclude) && [...x.keywords,...x.exclude].every(y=>typeof y==='string' && y.length)).map(r=>({...r, patterns:r.keywords.map(k=>new RegExp(`(?<![א-ת])${k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![א-ת])`,'u'))}));
+      rules = (Array.isArray(m.staples) ? m.staples : []).filter(x=>typeof x?.name==='string' && Array.isArray(x.keywords) && Array.isArray(x.exclude) && [...x.keywords,...x.exclude].every(y=>typeof y==='string' && y.length)).map(r=>({...r, patterns:r.keywords.map(k=>new RegExp(`(?:^|[^א-ת])${k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![א-ת])`,'u'))}));
       manifestState = 'ready';
     }).catch(() => { manifestState = 'failed'; }).finally(() => {
       manifestPromise = null;
