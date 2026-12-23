@@ -680,6 +680,7 @@
     .store-find input,.manual-branch-form :is(input,select) { min-width:0; min-height:42px; width:100%; padding:7px 10px; border:1px solid var(--border-strong); border-radius:9px; font:inherit; }
     .nearby-results,.branch-selected { display:flex; flex-wrap:wrap; gap:5px; }
     .nearby-results .price-action,.branch-selected .price-action { min-height:34px; padding:5px 9px; }
+    .nearby-results .price-action[aria-pressed="true"] { color:white; background:var(--brand); border-color:var(--brand); }
     .branch-selected { margin:6px 0; }
     #moreBranches,#manualBranch,#branchSources { margin:9px 0; }
     :is(#manualBranch,#branchSources) summary { color:var(--brand); font-weight:700; cursor:pointer; }
@@ -781,7 +782,7 @@
   </main>
 
   <dialog id="storesDialog" aria-labelledby="storesTitle">
-    <div class="store-dialog-head"><h2 id="storesTitle">בחירת חנויות</h2><button class="icon-close" id="closeStores" type="button" aria-label="סגירת בחירת חנויות">×</button></div>
+    <div class="store-dialog-head"><h2 id="storesTitle">בחירת חנויות</h2><button class="icon-close" id="closeStores" type="button" autofocus aria-label="סגירת בחירת חנויות">×</button></div>
     <p class="price-note">בוחרים יישוב ומסמנים את הסניפים שמתאימים להליכה או לנסיעה. הבחירה נשמרת במכשיר הזה.</p>
     <div class="store-find">
       <label for="branchQuery">חיפוש יישוב, חנות או כתובת</label>
@@ -791,7 +792,7 @@
       <p id="nearbyStatus" class="price-note" role="status" hidden></p>
       <div id="nearbyResults" class="nearby-results" hidden></div>
     </div>
-    <p id="branchCoverage" class="price-note" role="status"></p>
+    <p id="branchCoverage" class="price-note" role="status" tabindex="-1"></p>
     <div id="branchSelected" class="branch-selected" hidden></div>
     <div id="branchOptions"></div>
     <button class="price-action" id="moreBranches" type="button" hidden>הצגת עוד חנויות</button>
@@ -1780,7 +1781,7 @@
       searchClear.style.display = "none";
       priceCatalog?.searchChanged();
       renderCards();
-      searchInput.focus();
+      document.getElementById("pricesHeading").focus({preventScroll:true});
     });
 
     document.getElementById("cardsGrid").addEventListener("click", function (e) {
@@ -2638,7 +2639,7 @@
       document.getElementById("goalCancelBtn").addEventListener("click", function () {
         gtbClearDraft();
         gtbRenderBody();
-        document.getElementById("goalInput").focus();
+        document.getElementById("goalHeading").focus({preventScroll:true});
       });
       document.getElementById("goalForm").addEventListener("submit", function (e) {
         e.preventDefault();
