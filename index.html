@@ -2105,7 +2105,9 @@
     }
 
     function gtbDetectItems(raw) {
-      const segments = String(raw).split(/,(?!\d)|;|\+|\s+and\s+|(?<=[א-ת])\s+(?=ו[א-ת])/iu);
+      // Preserve the preceding letter without using lookbehind, which prevents
+      // older Safari/WebKit from parsing this entire script.
+      const segments = String(raw).replace(/([א-ת])\s+(?=ו[א-ת])/gu, "$1;").split(/,(?!\d)|;|\+|\s+and\s+/iu);
       return segments.map(function (segment) {
         const text = gtbNorm(segment).replace(/\s+(?:under|up to|max(?:imum)?|עד)\s+[\d,.]+.*$/u, "");
         const m = text.match(/^(?:(\S+)\s+)?(.+)$/);
@@ -2886,6 +2888,6 @@
     loadPrices(false);
   </script>
   <script src="catalog/store-directory.js" defer></script>
-  <script src="catalog/entry.js?v=he-pages1" defer></script>
+  <script src="catalog/entry.js?v=picker-compat1" defer></script>
 </body>
 </html>
