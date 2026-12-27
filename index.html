@@ -165,6 +165,7 @@
     .stepper {
       display: inline-flex;
       align-items: center;
+      gap: 3px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-pill);
@@ -186,7 +187,7 @@
     }
 
     .stepper-btn.add-primary { background: var(--brand); color: #FFFFFF; }
-    .stepper-qty { min-width: 26px; text-align: center; font-size: 13.5px; font-weight: 800; }
+    .stepper-qty { min-width: 26px; text-align: center; font-size: 13.5px; font-weight: 800; flex: 0 0 auto; white-space: nowrap; padding-inline: 5px; }
 
     .matches-list { display: flex; flex-direction: column; gap: 8px; direction: rtl; }
 
@@ -649,6 +650,40 @@
     .price-section-head { margin:16px 0 7px; }
     .price-section-head h2 { font-size:18px; margin:0; letter-spacing:-.025em; }
     .price-section-head p { margin:3px 0 0; }
+
+    /* Prices: product-by-product comparison with the shelf description of every offer. */
+    .quick-list { display:flex; flex-direction:column; gap:10px; }
+    .quick-item { background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-card); overflow:hidden; }
+    .quick-item-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:var(--surface-subtle); }
+    .quick-item-title { display:flex; align-items:center; gap:8px; min-width:0; }
+    .quick-item-head .grocery-icon { width:32px; height:32px; border-radius:9px; }
+    .quick-item-head .grocery-icon svg { width:22px; height:22px; }
+    .quick-item-name { font-size:14px; font-weight:800; margin:0; letter-spacing:-.01em; }
+    .quick-unit { font-size:11px; font-weight:700; color:var(--ink-secondary); text-align:left; }
+    .quick-offers { list-style:none; margin:0; padding:0; }
+    .quick-offer { padding:8px 12px; border-top:1px solid var(--border); }
+    .quick-offer.best { background:var(--emerald-bg); }
+    .offer-line { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+    .offer-store { font-size:12.5px; font-weight:800; color:var(--ink-secondary); }
+    .offer-price { display:flex; align-items:baseline; gap:5px; font-size:15px; font-weight:800; }
+    .quick-offer.best .offer-price { color:var(--emerald-ink); }
+    .offer-shelf { font-size:11px; font-weight:600; color:var(--ink-muted); margin-top:1px; }
+    .offer-product { font-size:12px; color:var(--ink-secondary); margin-top:2px; line-height:1.35; }
+    .quick-best-tag { font-size:10px; font-weight:800; color:var(--emerald-ink); }
+    .quick-promo-tag { color:var(--amber-ink); }
+    .quick-note { padding:8px 12px; border-top:1px solid var(--border); font-size:11.5px; font-weight:700; color:var(--ink-muted); }
+    .add-basket-btn { font:inherit; font-size:12px; font-weight:800; min-height:34px; padding:5px 11px; border-radius:var(--radius-pill); border:1px solid var(--border-strong); background:var(--surface); color:var(--brand); cursor:pointer; white-space:nowrap; }
+    .add-basket-btn.in-basket { background:var(--emerald-bg); border-color:var(--emerald-border); color:var(--emerald-ink); }
+    .products-tools { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
+    .products-list { max-height:52vh; overflow:auto; padding-inline-end:2px; }
+    .products-group { border:1px solid var(--border); border-radius:12px; padding:8px 10px 10px; margin:0 0 10px; }
+    .products-group legend { font-size:12px; font-weight:800; padding:0 4px; color:var(--ink-secondary); }
+    .product-check { display:flex; align-items:center; gap:8px; min-height:38px; font-size:13.5px; }
+    .product-check input { width:20px; height:20px; accent-color:var(--brand); flex:none; }
+    .cart-add { display:flex; flex-direction:column; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin:0 0 12px; }
+    .cart-add-label { font-size:12px; font-weight:800; color:var(--ink-secondary); }
+    .cart-add-amounts { display:flex; gap:6px; flex-wrap:wrap; }
+    .cart-add-amounts .quantity-label { align-self:center; }
     #catalogStatus { margin:3px 0 9px; }
     #legacyCarrefourNotice { margin:8px 0 0; padding:8px 10px; border:1px solid #e8ddaf; border-radius:9px; background:#fdf9ed; color:#63501c; }
     .historical-price-note { color:#63501c; }
@@ -740,6 +775,16 @@
       <div><strong id="storeScope">חנויות ברירת המחדל בתל אביב</strong><small id="storeScopeDetail">החנויות המקוריות בהליכה ובנסיעה</small></div>
       <button id="chooseStores" class="price-action" type="button" aria-haspopup="dialog">בחירת חנויות</button>
     </section>
+
+    <section class="prices-setup" aria-label="מוצרים להשוואה">
+      <div><strong id="productScope">כל המצרכים</strong><small id="productScopeDetail">המוצרים שנבחרו למכשיר הזה</small></div>
+      <button id="chooseProducts" class="price-action" type="button" aria-haspopup="dialog">בחירת מוצרים</button>
+    </section>
+
+    <section aria-labelledby="quickTitle" id="quickSection">
+      <div class="price-section-head"><h2 id="quickTitle">השוואה מהירה</h2><p class="price-note" id="quickNote"></p></div>
+      <div id="quickGrid"></div>
+    </section>
     <section class="prices-search" aria-label="חיפוש מוצרים">
       <label for="searchInput">חיפוש מוצרים</label>
       <div class="search-box">
@@ -810,6 +855,18 @@
     <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button">חזרה לחנויות בתל אביב</button><button class="price-action primary" id="applyStores" type="button">שמירת החנויות</button></div>
   </dialog>
 
+  <dialog id="productsDialog" aria-labelledby="productsTitle">
+    <div class="store-dialog-head"><h2 id="productsTitle">בחירת מוצרים</h2><button class="icon-close" id="closeProducts" type="button" autofocus aria-label="סגירת בחירת מוצרים">×</button></div>
+    <p class="price-note">הבחירה נשמרת במכשיר הזה בלבד. ההשוואה המהירה מציגה רק את המוצרים שתבחרו, והסל נשאר בעמוד הסל.</p>
+    <div class="products-tools">
+      <button class="chip" id="productsAll" type="button">בחירת הכול</button>
+      <button class="chip" id="productsNone" type="button">ניקוי הבחירה</button>
+    </div>
+    <div id="productsList" class="products-list"></div>
+    <p id="productsStatus" class="price-note" role="status"></p>
+    <div class="store-dialog-foot"><button class="price-action" id="productsCancel" type="button">ביטול</button><button class="price-action primary" id="applyProducts" type="button">שמירת המוצרים</button></div>
+  </dialog>
+
   <main class="container" id="basketWorkspace" aria-labelledby="basketHeading" hidden>
     <header class="page-hero">
       <span class="page-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5zM6 10l3-6m9 6-3-6m-5 10v3m4-3v3"/></svg></span>
@@ -873,6 +930,8 @@
   <script>
     const CACHE_KEY = "sabipricez_cache_v10";
     const BASKET_KEY = "sabipricez_basket_v3";
+    // Which staples this device compares. Saved per browser, like the store choice.
+    const PRODUCTS_KEY = "sabipricez_products_v1";
     const WEIGHT_STEP = 250;
     const WEIGHT_PRESETS = [250, 500, 1000];
     let appData = { updated_at: "", stores: [], items: [] };
@@ -890,13 +949,30 @@
       customItems: JSON.parse(localStorage.getItem("sabipricez_custom_v1") || "[]"),
       checkedIds: JSON.parse(localStorage.getItem("sabipricez_checked_v1") || "{}"),
       selectedStore: null,
-      basketMode: "plan"
+      basketMode: "plan",
+      selectedProducts: loadSelectedProducts(),
+      cartAddItem: null
     };
 
     function saveState() {
       localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket));
       localStorage.setItem("sabipricez_custom_v1", JSON.stringify(state.customItems));
       localStorage.setItem("sabipricez_checked_v1", JSON.stringify(state.checkedIds));
+    }
+
+    function loadSelectedProducts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "null");
+        if (Array.isArray(saved)) return saved.filter(function (name) { return typeof name === "string"; });
+      } catch (e) { /* unavailable storage: compare everything */ }
+      return null; // null means every catalog item, including items added later
+    }
+
+    function saveSelectedProducts() {
+      try {
+        if (state.selectedProducts === null) localStorage.removeItem(PRODUCTS_KEY);
+        else localStorage.setItem(PRODUCTS_KEY, JSON.stringify(state.selectedProducts));
+      } catch (e) { /* unavailable storage */ }
     }
 
     function esc(v) {
@@ -1116,6 +1192,15 @@
       renderCards();
       if (!document.getElementById("basketWorkspace").hidden) renderBasketDrawer();
     }
+    // Prices adds one sensible default; the amounts are chosen in the cart.
+    function addDefaultToBasket(name) {
+      const item = catalogItem(name);
+      if (!item) return;
+      const mode = preferredMode(item);
+      const qty = mode === "weight" ? 1000 : 1;
+      setBasketQty(name, mode, (state.basket[name]?.[mode] || 0) + qty);
+      syncBasket();
+    }
     function quantityControls(mode, qty, attr, canRemove) {
       const weight = mode === "weight";
       const step = stepFor(mode);
@@ -1232,15 +1317,19 @@
       ['מזווה ושמנים','jar'], ['אפייה וקפה','bag']
     ]);
 
-    function priceIdentity(item) {
+    // The same artwork the staple cards use, shared with the comparison blocks.
+    function itemIcon(item) {
       const name = String(item.name);
       const translation = name.match(/^(.*?)\s+\(([^()]*[\u0590-\u05ff][^()]*)\)$/u);
       const title = translation ? translation[1] : name;
       const kind = groceryKinds.get(title.trim().toLowerCase()) || groceryCategoryKinds.get(item.category) || 'basket';
       const [tone, artwork] = groceryShapes[kind];
-      return '<div class="card-identity"><span class="grocery-icon ' + tone + '" aria-hidden="true">' +
-        '<svg viewBox="0 0 24 24" focusable="false">' + artwork + '</svg></span>' +
-        '<div class="card-title-group"><h2 class="card-title" dir="auto">' + esc(localProductName(name)) + '</h2>' +
+      return '<span class="grocery-icon ' + tone + '" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" focusable="false">' + artwork + '</svg></span>';
+    }
+    function priceIdentity(item) {
+      return '<div class="card-identity">' + itemIcon(item) +
+        '<div class="card-title-group"><h2 class="card-title" dir="auto">' + esc(localProductName(String(item.name))) + '</h2>' +
         '<div class="card-meta">' +
         '<span class="card-cat"><bdi>' + esc(item.category || 'מצרכים') + '</bdi></span></div></div></div>';
     }
@@ -1284,6 +1373,240 @@
       );
     }
 
+    /* ---- Prices: the products and stores this device compares ---- */
+    function catalogItems() {
+      return (appData.items || []).filter(function (item) { return item && item.name; });
+    }
+    function productSelected(name) {
+      return !state.selectedProducts || state.selectedProducts.indexOf(name) !== -1;
+    }
+    function selectedItemCount() {
+      return catalogItems().filter(function (item) { return productSelected(item.name); }).length;
+    }
+    function renderProductScope() {
+      const label = document.getElementById("productScope");
+      const detail = document.getElementById("productScopeDetail");
+      if (!label || !detail) return;
+      const total = catalogItems().length;
+      const chosen = selectedItemCount();
+      label.textContent = !state.selectedProducts ? "כל המצרכים" : (chosen ? chosen + " מוצרים שנבחרו" : "לא נבחרו מוצרים");
+      detail.textContent = !state.selectedProducts
+        ? total + " מוצרים בהשוואה"
+        : "מתוך " + total + " מוצרים ברשימה";
+    }
+
+    // One comparable rate per product and store: per kilo for weighed items,
+    // per pack for counted ones. Mixing the two inside a row would be wrong.
+    function quickModeOf(item) {
+      const counts = { weight: 0, count: 0 };
+      for (const match of item.matches || []) {
+        const mode = modeOf(match);
+        if (mode === "weight" || mode === "count") counts[mode] += 1;
+      }
+      // Weighed items compare per kilo whenever any store sells them by weight.
+      return counts.weight > 0 ? "weight" : "count";
+    }
+    function quickComparison() {
+      const historical = legacyCarrefourSnapshot()?.branch.label;
+      const stores = (appData.stores || []).filter(function (store) {
+        if (state.storeFilters.length && state.storeFilters.indexOf(store.label) === -1) return false;
+        if (state.walkOnly && store.tier !== "neighborhood") return false;
+        return true;
+      });
+      const rows = [];
+      for (const item of catalogItems()) {
+        if (!productSelected(item.name)) continue;
+        const usable = getFilteredMatches(item).filter(function (match) {
+          return !(match.store === historical && !match.catalogAsOf);
+        });
+        const rateCells = function (mode) {
+          const byFamily = new Map();
+          for (const match of usable) {
+            if (modeOf(match) !== mode) continue;
+            const rate = quickRate(match);
+            const family = unitFamily(match.unit);
+            if (!(rate > 0) || !family) continue;
+            if (!byFamily.has(family)) byFamily.set(family, new Map());
+            const best = byFamily.get(family);
+            const seen = best.get(match.store);
+            // Pack size in the row's own unit: shelf price divided by the normalized shelf rate.
+            const shelfRate = Number(match.unit_price) || rate;
+            const pack = shelfRate > 0 ? Number((Number(match.price) / shelfRate).toFixed(2)) : 1;
+            if (!seen || rate < seen.rate) best.set(match.store, { rate: rate, unit: match.unit, pack: pack, promo: openPromo(match),
+              product: match.product || "", shelf: Number(match.price) || rate });
+          }
+          // Cells in a row must share one unit family: a kilo is never compared with a litre.
+          let chosen = null;
+          for (const [family, best] of byFamily) {
+            if (!chosen || best.size > chosen.size) chosen = best;
+          }
+          if (!chosen) return [];
+          return stores.filter(function (store) { return chosen.has(store.label); })
+            .map(function (store) { return Object.assign({ store: store }, chosen.get(store.label)); });
+        };
+        // One sale mode per row keeps the cells comparable; fall back when only
+        // one store sells the item that way.
+        let cells = rateCells(quickModeOf(item));
+        if (cells.length < 2) cells = rateCells(quickModeOf(item) === "weight" ? "count" : "weight");
+        if (cells.length < 2) continue; // one store is not a comparison
+        const cheapest = cells.reduce(function (lowest, cell) { return cell.rate < lowest.rate ? cell : lowest; }, cells[0]);
+        const family = unitFamily(cheapest.unit);
+        rows.push({ item: item, cells: cells, unit: cheapest.unit, family: family, pack: packLabel(cells, family) });
+      }
+      return { stores: stores, rows: rows };
+    }
+    // Only rates that share a unit family may sit in one row.
+    function unitFamily(unit) {
+      const value = String(unit || "").replace(/["׳״']/g, "");
+      if (/קג|קילו|ק ג/.test(value)) return "kg";
+      if (/ליטר/.test(value)) return "liter";
+      if (/יח/.test(value)) return "unit";
+      if (/גרם/.test(value)) return "gram";
+      return value ? "other:" + value : "";
+    }
+    // A promo price only counts when it is available for a single unit with no
+    // club, spend or bundle condition; otherwise the shelf rate is compared.
+    function openPromo(match) {
+      const promo = match.promo;
+      if (!promo) return false;
+      const minQty = Number(promo.min_qty ?? 1);
+      return !promo.is_club && !promo.is_conditional && Number.isSafeInteger(minQty) && minQty <= 1 &&
+        !/מוגבל|מעל|בקניית|בקניה|לחברי|מועדון|בקנייה|בקנית|limit|minimum|with purchase|members only/i.test(promo.desc || "");
+    }
+    function quickRate(match) {
+      const shelf = Number(match.unit_price ?? match.price) || 0;
+      const effective = Number(match.effective_unit_price ?? shelf) || shelf;
+      return openPromo(match) ? Math.min(shelf, effective) : shelf;
+    }
+    // The pack line only ever describes packs measured the same way as the row,
+    // so a 500 g tub never turns into a "1.2-500" range next to unit packs.
+    const PACK_UNIT_LABEL = { kg: 'ק״ג', gram: 'גרם', liter: 'ליטר', unit: 'יח׳' };
+    function packLabel(cells, family) {
+      const sizes = cells
+        .map(function (cell) { return Number(cell.pack); })
+        .filter(function (size) { return Number.isFinite(size) && size > 0; });
+      if (!sizes.length || Math.max.apply(null, sizes) <= 1) return "";
+      const unit = PACK_UNIT_LABEL[family] || '';
+      const low = Math.min.apply(null, sizes);
+      const high = Math.max.apply(null, sizes);
+      const fmt = function (n) { return String(n >= 10 ? Math.round(n) : Math.round(n * 100) / 100); };
+      if (low === high) return 'מארז ' + fmt(low) + ' ' + unit;
+      // "עד" instead of a dash: a numeric range in RTL text can reverse.
+      return 'מארזים ' + fmt(low) + ' עד ' + fmt(high) + ' ' + unit;
+    }
+    // One block per product, cheapest offer first, every offer showing the
+    // shelf description so a pricier product can be chosen knowingly.
+    function renderQuick() {
+      const section = document.getElementById("quickSection");
+      const grid = document.getElementById("quickGrid");
+      const note = document.getElementById("quickNote");
+      if (!section || !grid || !note) return;
+      if (state.search) { section.hidden = true; return; }
+      const comparison = quickComparison();
+      const rows = comparison.rows;
+      section.hidden = false;
+      if (!rows.length) {
+        note.textContent = "";
+        grid.innerHTML = '<div class="empty-state">אין עדיין שני מחירים להשוואה עבור המוצרים והחנויות שבחרתם.</div>';
+        return;
+      }
+      const wins = {}, shared = {};
+      let tiedRows = 0, missingCells = 0;
+      let html = '<div class="quick-list">';
+      let unmatchedRows = 0;
+      for (const row of rows) {
+        // A pack sold by the piece is only comparable with another pack whose
+        // size we know; offers without a pack size are listed, never ranked.
+        const comparable = row.family === "unit"
+          ? row.cells.filter(function (cell) { return cell.pack >= 2; })
+          : row.cells;
+        const loose = row.family === "unit"
+          ? row.cells.filter(function (cell) { return !(cell.pack >= 2); })
+          : [];
+        const cheapest = comparable.length ? Math.min.apply(null, comparable.map(function (cell) { return cell.rate; })) : null;
+        const cheapestCells = cheapest === null ? [] : comparable.filter(function (cell) { return cell.rate === cheapest; });
+        const ranked = comparable.length >= 2;
+        if (ranked) {
+          if (cheapestCells.length > 1) {
+            tiedRows += 1;
+            for (const cell of cheapestCells) shared[cell.store.label] = (shared[cell.store.label] || 0) + 1;
+          } else {
+            wins[cheapestCells[0].store.label] = (wins[cheapestCells[0].store.label] || 0) + 1;
+          }
+        } else if (row.cells.length > 1) {
+          unmatchedRows += 1;
+        }
+        if (row.cells.length < comparison.stores.length) missingCells += comparison.stores.length - row.cells.length;
+        const packText = packLabel(comparable, row.family);
+        html += '<article class="quick-item">' +
+          '<div class="quick-item-head"><div class="quick-item-title">' + itemIcon(row.item) +
+          '<h3 class="quick-item-name" dir="auto">' + esc(localProductName(row.item.name)) + '</h3></div>' +
+          '<span class="quick-unit">' + (row.unit ? 'לכל ' + esc(row.unit) : '') + (packText ? ' · ' + esc(packText) : '') + '</span></div>' +
+          '<ul class="quick-offers">';
+        const ordered = comparable.slice().sort(function (a, b) { return a.rate - b.rate; })
+          .concat(loose.slice().sort(function (a, b) { return a.shelf - b.shelf; }));
+        for (const cell of ordered) {
+          const isCheapest = ranked && cell.rate === cheapest && comparable.indexOf(cell) !== -1;
+          const isLoose = loose.indexOf(cell) !== -1;
+          html += '<li class="quick-offer' + (isCheapest ? ' best' : '') + '">' +
+            '<div class="offer-line">' +
+              '<span class="offer-store">' + esc(cell.store.short_name || cell.store.label) + '</span>' +
+              '<span class="offer-price num">₪' + (isLoose ? cell.shelf.toFixed(2) : cell.rate.toFixed(2)) +
+                (isCheapest ? '<span class="quick-best-tag">' + (cheapestCells.length > 1 ? 'הזול (תיקו)' : 'הזול') + '</span>' : '') +
+                (cell.promo ? '<span class="quick-best-tag quick-promo-tag">מבצע</span>' : '') + '</span>' +
+            '</div>' +
+            (isLoose ? '<div class="offer-shelf">מחיר לאריזה · לא להשוואה</div>'
+                     : (cell.shelf > cell.rate + 0.001 ? '<div class="offer-shelf">מדף ₪' + cell.shelf.toFixed(2) + '</div>' : '')) +
+            '<div class="offer-product" dir="auto">' + esc(cell.product || "ללא תיאור מדף") + '</div>' +
+          '</li>';
+        }
+        if (!ranked && row.cells.length > 1) html += '<li class="quick-note">אין שני מחירים בני השוואה למוצר הזה</li>';
+        html += '</ul></article>';
+      }
+      html += '</div>';
+      grid.innerHTML = html;
+
+      const ranked = comparison.stores.filter(function (store) { return (wins[store.label] || 0) > 0 || (shared[store.label] || 0) > 0; })
+        .map(function (store) { return { store: store, count: wins[store.label] || 0, shared: shared[store.label] || 0 }; })
+        .sort(function (a, b) { return b.count - a.count || b.shared - a.shared; });
+      const parts = [];
+      if (ranked.length) {
+        const top = ranked[0];
+        const leaders = ranked.filter(function (row) { return row.count === top.count && row.count > 0; })
+          .map(function (row) { return row.store.short_name || row.store.label; });
+        parts.push((leaders.length > 1 ? "הזולים ביותר: " + leaders.join(" · ") : (top.store.short_name || top.store.label) + " הזול ביותר") +
+          " ב־" + top.count + " מתוך " + rows.length + " מוצרים");
+      }
+      if (tiedRows) parts.push("תיקו בין חנויות ב־" + tiedRows + (tiedRows === 1 ? " מוצר" : " מוצרים"));
+      if (missingCells) parts.push("לא לכל מוצר יש מחיר בכל החנויות");
+      if (unmatchedRows) parts.push("ב־" + unmatchedRows + " מוצרים אין שני מחירים בני השוואה");
+      parts.push("השוואה לכל מוצר בנפרד");
+      note.textContent = parts.join(" · ");
+    }
+
+    let productDraft = null;
+    function renderProductsDialog() {
+      const list = document.getElementById("productsList");
+      const groups = new Map();
+      for (const item of catalogItems()) {
+        const category = item.category || "מצרכים";
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(item);
+      }
+      let html = "";
+      for (const [category, items] of groups) {
+        html += '<fieldset class="products-group"><legend>' + esc(category) + '</legend>';
+        for (const item of items) {
+          const checked = productDraft.has(item.name) ? ' checked' : '';
+          html += '<label class="product-check"><input type="checkbox" value="' + esc(item.name) + '"' + checked +
+            ' /><span dir="auto">' + esc(localProductName(item.name)) + '</span></label>';
+        }
+        html += '</fieldset>';
+      }
+      list.innerHTML = html || '<div class="empty-state">אין מוצרים ברשימה.</div>';
+      document.getElementById("productsStatus").textContent = productDraft.size + " מוצרים נבחרו";
+    }
+
     function renderCards() {
       const grid = document.getElementById("cardsGrid");
       const items = Array.isArray(appData.items) ? appData.items : [];
@@ -1291,6 +1614,8 @@
       const historical = legacyCarrefourSnapshot();
       const historicalStore = historical?.branch.label;
       renderLegacyCarrefourNotice(historical);
+      renderProductScope();
+      renderQuick();
       const low = item => item.trend?.is_low && (!historicalStore || item.matches?.[0]?.store !== historicalStore);
       document.getElementById("priceFilterCount").textContent = [state.storeFilters.length > 0, state.walkOnly, state.onlyDeals, state.onlyLows, state.category !== "All"].filter(Boolean).length ? "· פעיל" : "";
       document.getElementById("staplesHeading").hidden = false;
@@ -1308,6 +1633,7 @@
 
       const filtered = items.filter(function (item) {
         if (!item || !item.name) return false;
+        if (!productSelected(item.name)) return false;
         if (state.category !== "All" && item.category !== state.category) return false;
         const matches = getFilteredMatches(item, historicalStore);
         if (matches.length === 0) return false;
@@ -1324,7 +1650,7 @@
 
       if (filtered.length === 0) {
         document.getElementById("staplesHeading").hidden = !!state.search;
-        grid.innerHTML = state.search ? '' : '<div class="empty-state">לא נמצאו מצרכים מתאימים. אפשר לנקות את הסינון או לבחור חנות אחרת.</div>';
+        grid.innerHTML = state.search ? '' : '<div class="empty-state">לא נמצאו מצרכים מתאימים. אפשר לבחור מוצרים או חנויות נוספות, או לנקות את הסינון.</div>';
         return;
       }
 
@@ -1365,12 +1691,7 @@
         }
 
         const modes = modesFor(item);
-        const choices = ["weight", "count"].filter(mode => modes.has(mode) || quantities[mode]);
-        const stepperHtml = choices.map(mode =>
-          (choices.length > 1 ? '<span class="quantity-label">' + (mode === "weight" ? "לפי משקל" : "אריזות או יחידות") + '</span>' : '') +
-          basketQuantityControls(item.name, mode, quantities[mode] || 0)).join("") +
-          (quantities.legacy ? basketModeChoices(item.name, quantities.legacy) :
-            choices.length ? '' : '<span class="quantity-label">יחידת מכירה לא מאומתת</span>' + (priceCatalog?.custom ? '' : basketQuantityControls(item.name, "legacy", 0)));
+        const inBasket = Object.keys(quantities).some(function (mode) { return Number(quantities[mode]) > 0; });
         const expandLabel = isExpanded
           ? "הצגת האפשרויות המובילות"
           : (uniqueStores > 1
@@ -1388,7 +1709,8 @@
               priceIdentity(item) +
               '<div class="card-badges">' +
                 (isLow ? '<span class="low-badge num">-' + Number(item.trend.pct_below_avg || 0) + '% · שפל של 30 יום</span>' : '') +
-                '<div class="quantity-controls">' + stepperHtml + '</div>' +
+                '<button type="button" class="add-basket-btn' + (inBasket ? ' in-basket' : '') + '" data-add-item="' + esc(item.name) + '" aria-label="' +
+                  esc("הוספת " + localProductName(item.name) + " לסל") + '">' + (inBasket ? '+ עוד' : '+ לסל') + '</button>' +
               '</div>' +
             '</div>' +
             '<div class="matches-list">' + rowsHtml + '</div>' +
@@ -1462,13 +1784,57 @@
       return { summaries, splitTotal, splitMissing };
     }
 
+    function cartAddOptions() {
+      const groups = new Map();
+      for (const item of catalogItems()) {
+        const category = item.category || "מצרכים";
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(item);
+      }
+      let html = "";
+      for (const [category, items] of groups) {
+        html += '<optgroup label="' + esc(category) + '">';
+        for (const item of items) {
+          const selected = state.cartAddItem === item.name ? ' selected' : '';
+          html += '<option value="' + esc(item.name) + '"' + selected + '>' + esc(localProductName(item.name)) + '</option>';
+        }
+        html += '</optgroup>';
+      }
+      return html;
+    }
+    // The cart is where amounts are chosen: grams for weighed items, packs for counted ones.
+    function cartAddAmounts() {
+      const item = catalogItem(state.cartAddItem || "") || catalogItems()[0];
+      if (!item) return "";
+      const modes = modesFor(item);
+      const weight = modes.has("weight") || !modes.size;
+      const count = modes.has("count") || !modes.size;
+      const button = function (mode, qty, label) {
+        return '<button type="button" class="quantity-pill" data-cart-add="' + esc(item.name) + '" data-cart-mode="' + mode +
+          '" data-cart-qty="' + qty + '">' + label + '</button>';
+      };
+      let html = "";
+      if (weight) html += (count ? '<span class="quantity-label">לפי משקל</span>' : '') +
+        WEIGHT_PRESETS.map(function (grams) { return button("weight", grams, weightLabel(grams)); }).join("");
+      if (count) html += (weight ? '<span class="quantity-label">לפי יחידות</span>' : '') +
+        [1, 2, 3].map(function (n) { return button("count", n, n === 1 ? "יחידה אחת" : n + " יחידות"); }).join("");
+      return html;
+    }
+    function cartAddForm() {
+      return '<form class="cart-add" id="cartAddForm" aria-label="הוספת מוצר לסל">' +
+        '<label class="cart-add-label" for="cartAddSelect">הוספת מוצר לסל, לפי גרמים או לפי יחידות</label>' +
+        '<select id="cartAddSelect" class="gtb-picker">' + cartAddOptions() + '</select>' +
+        '<div id="cartAddAmounts" class="cart-add-amounts">' + cartAddAmounts() + '</div>' +
+      '</form>';
+    }
+
     function renderBasketDrawer() {
       const body = document.getElementById("drawerBody");
       const empty = !Object.keys(state.basket).length && !state.customItems.length;
       document.getElementById("basketModes").hidden = empty;
       document.getElementById("basketActions").hidden = empty;
       if (empty) {
-        body.innerHTML = '<div class="workspace-empty"><strong>הסל שלך עוד ריק</strong><span>אפשר להוסיף מוצרים מעמוד המחירים או להתחיל מטיוטת קניות.</span><a class="price-action workspace-link" href="#prices">לחיפוש מוצרים</a><a class="workspace-link" href="#goal-to-basket">ליצירת טיוטת סל</a></div>';
+        body.innerHTML = '<div class="workspace-empty"><strong>הסל שלך עוד ריק</strong><span>אפשר להוסיף מוצר כאן לפי גרמים או לפי יחידות, או להתחיל מטיוטת קניות.</span><a class="workspace-link" href="#goal-to-basket">ליצירת טיוטת סל</a></div>' + cartAddForm();
         return;
       }
 
@@ -1636,6 +2002,7 @@
       body.innerHTML =
         tabsHtml +
         (walkVsDriveHtml ? '<div class="callout-card">' + walkVsDriveHtml + '</div>' : '') +
+        cartAddForm() +
         '<form class="custom-add-form" id="customAddForm">' +
           '<input id="customItemName" class="custom-name-input" type="text" dir="auto" aria-label="שם מוצר" placeholder="שם מוצר נוסף" />' +
           '<input id="customItemPrice" class="custom-price-input num" type="number" aria-label="מחיר משוער בשקלים" step="0.5" min="0" placeholder="מחיר משוער" />' +
@@ -1774,6 +2141,41 @@
       renderCards();
     });
 
+    const productsDialog = document.getElementById("productsDialog");
+    document.getElementById("chooseProducts").addEventListener("click", function () {
+      productDraft = new Set(catalogItems().filter(function (item) { return productSelected(item.name); })
+        .map(function (item) { return item.name; }));
+      renderProductsDialog();
+      productsDialog.showModal();
+    });
+    document.getElementById("closeProducts").addEventListener("click", function () { productsDialog.close(); });
+    document.getElementById("productsCancel").addEventListener("click", function () { productsDialog.close(); });
+    document.getElementById("productsAll").addEventListener("click", function () {
+      for (const item of catalogItems()) productDraft.add(item.name);
+      renderProductsDialog();
+    });
+    document.getElementById("productsNone").addEventListener("click", function () {
+      productDraft.clear();
+      renderProductsDialog();
+    });
+    document.getElementById("productsList").addEventListener("change", function (e) {
+      const box = e.target.closest('input[type="checkbox"]');
+      if (!box) return;
+      if (box.checked) productDraft.add(box.value);
+      else productDraft.delete(box.value);
+      document.getElementById("productsStatus").textContent = productDraft.size + " מוצרים נבחרו";
+    });
+    document.getElementById("applyProducts").addEventListener("click", function () {
+      const all = catalogItems().map(function (item) { return item.name; });
+      state.selectedProducts = productDraft.size === all.length
+        ? null
+        : all.filter(function (name) { return productDraft.has(name); });
+      saveSelectedProducts();
+      productsDialog.close();
+      renderProductScope();
+      renderCards();
+    });
+
     const searchInput = document.getElementById("searchInput");
     const searchClear = document.getElementById("searchClear");
     searchInput.addEventListener("input", function () {
@@ -1792,6 +2194,11 @@
     });
 
     document.getElementById("cardsGrid").addEventListener("click", function (e) {
+      const addBtn = e.target.closest("[data-add-item]");
+      if (addBtn) {
+        addDefaultToBasket(addBtn.getAttribute("data-add-item"));
+        return;
+      }
       if (handleBasketQuantity(e)) return;
       const expBtn = e.target.closest("[data-expand-item]");
       if (expBtn) {
@@ -1817,11 +2224,30 @@
       });
     }
 
+    document.getElementById("drawerBody").addEventListener("change", function (e) {
+      if (e.target.id !== "cartAddSelect") return;
+      state.cartAddItem = e.target.value;
+      const amounts = document.getElementById("cartAddAmounts");
+      if (amounts) amounts.innerHTML = cartAddAmounts();
+    });
+
     document.getElementById("drawerBody").addEventListener("click", function (e) {
       const storeBtn = e.target.closest("[data-select-store]");
       if (storeBtn) {
         state.selectedStore = storeBtn.getAttribute("data-select-store");
         renderBasketDrawer();
+        return;
+      }
+      const cartAdd = e.target.closest("[data-cart-add]");
+      if (cartAdd) {
+        const name = cartAdd.getAttribute("data-cart-add");
+        const mode = cartAdd.getAttribute("data-cart-mode");
+        const qty = Number(cartAdd.getAttribute("data-cart-qty"));
+        if (name && Number.isSafeInteger(qty) && qty > 0) {
+          state.cartAddItem = name;
+          setBasketQty(name, mode, (state.basket[name]?.[mode] || 0) + qty);
+          syncBasket();
+        }
         return;
       }
       if (handleBasketQuantity(e)) return;
