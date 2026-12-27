@@ -11,6 +11,8 @@ on:
       - 'scripts/over_mahsanei.py'
       - 'scripts/check-efrat-refresh.py'
       - 'scripts/check-price-data.py'
+      - 'scripts/clean-published-matches.py'
+      - 'scripts/export-staple-rules.py'
       - 'scripts/legacy_carrefour.py'
       - 'scripts/recover-branch-catalog.py'
       - '.github/workflows/deploy-ui.yml'
@@ -40,10 +42,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Remove mismatched products from the published copy
+        run: |
+          python3 scripts/clean-published-matches.py data.json --config config.json --output "$RUNNER_TEMP/sanitized-price-data.json"
       - name: Check price data compatibility
         id: price_data
         run: |
-          if python3 scripts/check-price-data.py data.json --prepare-for-publication "$RUNNER_TEMP/published-price-data.json"; then
+          if python3 scripts/check-price-data.py "$RUNNER_TEMP/sanitized-price-data.json" --previous data.json --prepare-for-publication "$RUNNER_TEMP/published-price-data.json"; then
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           else
             echo 'ready=false' >> "$GITHUB_OUTPUT"
@@ -116,6 +121,7 @@ jobs:
           fi
           cp catalog/index.html catalog/catalog.js catalog/catalog.css _site/catalog/
           cp "$SNAPSHOT/"*.json _site/catalog/
+          python3 scripts/export-staple-rules.py --output _site/catalog/staples-rules.json
           cp index.html sw.js manifest.json icon.jpg logo.jpg _site/
           cp "$RUNNER_TEMP/published-price-data.json" _site/data.json
           for asset in sabi-ui.css sabi-ui.js; do if [ -f "$asset" ]; then cp "$asset" _site/; fi; done
