@@ -19,7 +19,20 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / 'catalog-pilot.json').read_text(encoding='utf-8'))
 CITIES = CONFIG['cities']
 PILOT = CONFIG['chains']
-STAPLES = json.loads((ROOT / 'config.json').read_text(encoding='utf-8'))['items']
+STAPLE_CONFIG = json.loads((ROOT / 'config.json').read_text(encoding='utf-8'))
+STAPLES = STAPLE_CONFIG['items']
+STAPLE_GUARDS = STAPLE_CONFIG.get('guards', {})
+STAPLE_GUARD_FOR_CATEGORY = {'ירקות ופירות': 'produce', 'בשר ועוף': 'meat', 'חלב וביצים': 'dairy'}
+
+
+def staple_excludes(item):
+    """Merge the shared guards so branch catalogs reject the same products as the daily scrape."""
+    terms = list(item.get('exclude') or [])
+    terms.extend(STAPLE_GUARDS.get('non_food') or [])
+    category_guard = STAPLE_GUARD_FOR_CATEGORY.get(item.get('category'))
+    if category_guard:
+        terms.extend(STAPLE_GUARDS.get(category_guard) or [])
+    return list(dict.fromkeys(terms))
 REQUIRED_CITIES = {'3000', '10044'}
 
 
@@ -184,7 +197,7 @@ def main():
     opts.output.mkdir(parents=True, exist_ok=True)
     directory = [dict(id=id, name=name, address=address, brand=brand, source=source, city='10044', status='not-verified')
                  for id,name,address,brand,source in CONFIG['directoryOnly']]
-    manifest = dict(version=1, scope='jerusalem-efrat', cities=CITIES, branches=[], directoryOnly=directory, staples=[{k: x[k] for k in ('name', 'category', 'keywords', 'exclude')} for x in STAPLES])
+    manifest = dict(version=1, scope='jerusalem-efrat', cities=CITIES, branches=[], directoryOnly=directory, staples=[dict(name=x['name'], category=x['category'], keywords=x['keywords'], exclude=staple_excludes(x)) for x in STAPLES])
     for chain,(entries,errors) in batches.items():
         for branch,rows in entries:
             filename = f"{branch['id']}-{refstamp(branch['asOf'])}.json"

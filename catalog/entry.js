@@ -83,6 +83,11 @@
         !Number.isSafeInteger(b.count) || b.count < 500 || b.count > 100000 || !Number.isFinite(Date.parse(b.asOf))) throw new Error('Invalid catalog entry');
     if (b.id!=='rami-levy-17') seen.set(b.id,b);
   }
+  function ruleSet(list) {
+    return (Array.isArray(list) ? list : [])
+      .filter(x=>typeof x?.name==='string' && Array.isArray(x.keywords) && Array.isArray(x.exclude) && [...x.keywords,...x.exclude].every(y=>typeof y==='string' && y.length))
+      .map(r=>({...r, patterns:r.keywords.map(k=>new RegExp(`(?:^|[^א-ת])${k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![א-ת])`,'u'))}));
+  }
   function loadDirectory() {
     if (manifestState === 'ready') return Promise.resolve();
     if (manifestPromise) return manifestPromise;
@@ -97,8 +102,13 @@
       for (const b of Array.isArray(m.directoryOnly) ? m.directoryOnly : []) {
         if (b?.id && cities[b.city] && typeof b.name === 'string' && typeof b.address === 'string') unpriced.set(b.id,b);
       }
-      rules = (Array.isArray(m.staples) ? m.staples : []).filter(x=>typeof x?.name==='string' && Array.isArray(x.keywords) && Array.isArray(x.exclude) && [...x.keywords,...x.exclude].every(y=>typeof y==='string' && y.length)).map(r=>({...r, patterns:r.keywords.map(k=>new RegExp(`(?:^|[^א-ת])${k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?![א-ת])`,'u'))}));
-      manifestState = 'ready';
+      rules = ruleSet(m.staples);
+      // The published rules win over the manifest's own copy: a reused branch
+      // snapshot carries the excludes from the day it was built.
+      return fetchJSON('staples-rules.json')
+        .then(doc => { const current = ruleSet(doc?.version === 1 ? doc.staples : null); if (current.length) rules = current; })
+        .catch(() => { /* keep the snapshot's rules */ })
+        .then(() => { manifestState = 'ready'; });
     }).catch(() => { manifestState = 'failed'; }).finally(() => {
       manifestPromise = null;
       if (dialog.open) renderChoose();
@@ -409,18 +419,10 @@
       const unit=p.mode==='kg' ? 'לפי משקל · לק״ג' : p.mode==='unit' ? `ליחידה${p.size ? ` · ${p.size}` : ''}` : 'יחידת מכירה לא מאומתת';
       title.append(node('small',unit,'price-note')); header.append(title);
       if (mode!=='legacy' && p.offers.some(({s})=>isFresh(available.get(s.id).asOf))) {
-        const qty=node('div');
-        qty.innerHTML=basketQuantityControls(id,mode,state.basket[id]?.[mode] || 0);
-        qty.addEventListener('click',e=>{
-          if (!e.target.closest('[data-basket-mode]')) return;
-          products.set(id,p.name);
-          handleBasketQuantity(e);
-          if (!state.basket[id]) products.delete(id);
-          write(productsKey,[...products]);
-          // Keep the focused shopper on the same action after replacing the grid.
-          [...grid.querySelectorAll('[data-basket-mode]')].find(el=>el.dataset.item===id)?.focus({preventScroll:true});
-        });
-        header.append(qty);
+        const qty=node('div','','card-badges');
+        const add=node('button',state.basket[id]?.[mode] ? '+ עוד' : '+ לסל','add-basket-btn');
+        add.type='button'; add.dataset.addCatalog=id; add.dataset.addMode=mode; add.dataset.addName=p.name;
+        qty.append(add); header.append(qty);
       }
       entry.append(header);
       const offers=node('div','','matches-list');
@@ -440,6 +442,16 @@
   }
   priceCatalog={get custom(){return !!custom;}, priceView, isFresh, renderResults, basketItem,
     basketName:key=>products.get(key), searchChanged:()=>{pageSize=PAGE;ensureCatalogs();}};
+  // Prices adds one default amount; the amounts themselves are chosen in the cart.
+  grid.addEventListener('click',e=>{
+    const add=e.target.closest('[data-add-catalog]'); if(!add) return;
+    const id=add.dataset.addCatalog, mode=add.dataset.addMode, name=add.dataset.addName;
+    if (!id || !['weight','count'].includes(mode)) return;
+    setBasketQty(id,mode,(state.basket[id]?.[mode] || 0) + (mode==='weight' ? 1000 : 1));
+    products.set(id,name); write(productsKey,[...products]);
+    add.textContent='+ עוד'; add.classList.add('in-basket');
+    syncBasket();
+  });
   $('chooseStores').addEventListener('click',()=>{
     draft=custom ? new Map(custom) : new Map(); draftManual=new Map(manual); shownBranches=35;
     $('branchCity').value=''; $('branchQuery').value=''; $('nearbyStatus').hidden=true; $('nearbyResults').hidden=true;

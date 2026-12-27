@@ -76,6 +76,7 @@ jobs:
           fi
           cp catalog/index.html catalog/catalog.js catalog/catalog.css _site/catalog/
           cp "$SNAPSHOT/"*.json _site/catalog/
+          python3 scripts/export-staple-rules.py --output _site/catalog/staples-rules.json
           cp index.html sw.js data.json history.json manifest.json icon.jpg logo.jpg _site/
           for asset in sabi-ui.css sabi-ui.js; do if [ -f "$asset" ]; then cp "$asset" _site/; fi; done
       - uses: actions/configure-pages@v6

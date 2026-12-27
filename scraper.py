@@ -93,6 +93,31 @@ def matches_keyword(name, kw):
     return re.search(rf"(?<![א-ת]){re.escape(kw)}(?![א-ת])", name) is not None
 
 
+# Shared rejection terms, so a new catalog item cannot repeat a known mismatch.
+# non_food applies to every item; the category guards apply to fresh departments,
+# where a drink, snack, prepared dish, pickle or cleaning product is never the item.
+GUARDS = config.get("guards", {})
+GUARD_FOR_CATEGORY = {"ירקות ופירות": "produce", "בשר ועוף": "meat", "חלב וביצים": "dairy"}
+
+
+def item_excludes(item, guards=None):
+    """Every rejection term that applies to one catalog item."""
+    guards = GUARDS if guards is None else guards
+    terms = list(item.get("exclude") or [])
+    terms.extend(guards.get("non_food") or [])
+    category_guard = GUARD_FOR_CATEGORY.get(item.get("category"))
+    if category_guard:
+        terms.extend(guards.get(category_guard) or [])
+    return terms
+
+
+def matches_item(name, item, guards=None):
+    """True when a feed name is the catalog item, not a similar product."""
+    if not any(matches_keyword(name, kw) for kw in item["keywords"]):
+        return False
+    return not any(term in name for term in item_excludes(item, guards))
+
+
 def parse_weight_from_name(name, price):
     """Fallback when XML mislabels a weighted package (e.g. 800g lentils) as 'יחידות'."""
     m_kg = re.search(r"(\d+(?:\.\d+)?)\s*(?:ק\"ג|קג|קילו)", name)
@@ -585,9 +610,8 @@ def main():
 
                 for cfg_item in config["items"]:
                     if (
-                        any(matches_keyword(name, kw) for kw in cfg_item["keywords"])
-                        and not any(ex in name for ex in cfg_item["exclude"])
-                        and not ("קפוא" in cfg_item["exclude"] and "קפוא" in promo_text_blob)
+                        matches_item(name, cfg_item)
+                        and not ("קפוא" in item_excludes(cfg_item) and "קפוא" in promo_text_blob)
                     ):
                         norm_up, norm_unit = calc_normalized_unit_price(
                             name, price, unit_price, unit, qty, unit_qty, is_weighted
