@@ -467,6 +467,64 @@ def newest_cached_files(store_cfg):
     return price, promo
 
 
+# A retailer file can arrive with only part of its catalog (a supplier dip).
+# Above this share of the previous catalog the file is merged and only the
+# missing items keep their last known price; below it the file is treated as
+# broken and the whole previous snapshot for that store is kept instead.
+PARTIAL_KEEP_FLOOR = 0.5
+
+
+def previous_matches_by_store(previous_payload):
+    """Index the previous snapshot as store -> item name -> matches."""
+    by_store = {}
+    for prev_item in (previous_payload or {}).get("items", []):
+        name = prev_item.get("name")
+        for match in prev_item.get("matches", []):
+            by_store.setdefault(match.get("store"), {}).setdefault(name, []).append(match)
+    return by_store
+
+
+def merge_partial_stores(results, previous_payload, processed_stores, fresh_counts):
+    """Merge a partial refresh instead of failing the whole publish.
+
+    A store that returned a usable file keeps its new prices; every catalog
+    item it did not cover keeps the last price we published for that store, so
+    one thin feed never blanks the comparison. A store whose file covers less
+    than PARTIAL_KEEP_FLOOR of its previous catalog is dropped from this run, so
+    the existing preserve-missing path republishes its last good snapshot whole.
+
+    Returns {store label: number of carried offers}.
+    """
+    previous = previous_matches_by_store(previous_payload)
+    carried = {}
+    for store_cfg in config["stores"]:
+        label = store_cfg["label"]
+        if label not in processed_stores or not previous_store_is_same(previous_payload, store_cfg):
+            continue
+        old = previous.get(label) or {}
+        if not old:
+            continue
+        fresh = fresh_counts.get(label, 0)
+        if fresh < max(1, math.ceil(len(old) * PARTIAL_KEEP_FLOOR)):
+            for item in config["items"]:
+                results[item["name"]] = [m for m in results[item["name"]] if m.get("store") != label]
+            processed_stores.discard(label)
+            print(f"  -> {label}: only {fresh} of {len(old)} items in this file; keeping the previous snapshot")
+            continue
+        count = 0
+        for item in config["items"]:
+            name = item["name"]
+            if any(m.get("store") == label for m in results[name]):
+                continue
+            for match in old.get(name, []):
+                results[name].append({**match, "carried": True})
+                count += 1
+        if count:
+            carried[label] = count
+            print(f"  -> {label}: merged this file, kept the last known price for {count} offers")
+    return carried
+
+
 def preserve_missing_stores(results, previous_payload, processed_stores):
     """Keep last-known matches for stores that could not be downloaded."""
     if not previous_payload:
@@ -529,6 +587,7 @@ def main():
             print(f"Warning: could not read previous data.json: {e}")
 
     processed_stores = set()
+    fresh_counts = {}
     sources = {}
 
     for store_cfg in config["stores"]:
@@ -584,6 +643,7 @@ def main():
             print(f"  -> {len(promos_by_code)} active promo barcodes indexed")
 
         matched_count = 0
+        matched_items = set()
         promo_hits = 0
         discounted_hits = 0
         for item_el in root.iter():
@@ -649,12 +709,21 @@ def main():
                             **sale,
                         })
                         matched_count += 1
+                        matched_items.add(cfg_item["name"])
         if matched_count:
             processed_stores.add(store_cfg["label"])
+            fresh_counts[store_cfg["label"]] = len(matched_items)
             sources[store_cfg["label"]] = source
         print(f"  -> {matched_count} matches ({promo_hits} promos, {discounted_hits} lowered price)")
 
-    # 2b. If a store could not be downloaded (e.g. geo-blocked Carrefour),
+    # 2b. A store that returned a partial file keeps its new prices and the
+    # last known price for whatever the file left out. A broken or nearly empty
+    # file is discarded here so the next step republishes the previous snapshot.
+    carried = merge_partial_stores(results, previous_payload, processed_stores, fresh_counts)
+    for label, count in carried.items():
+        sources.setdefault(label, {})["carried_items"] = count
+
+    # 2c. If a store could not be downloaded (e.g. geo-blocked Carrefour),
     # keep its last known matches instead of dropping it from the comparison.
     preserve_missing_stores(results, previous_payload, processed_stores)
     previous_sources = (previous_payload or {}).get('price_sources', {})
