@@ -170,11 +170,28 @@
     });
     return {updated_at:'', stores, items};
   }
+  // One "last updated" line for the whole page: the newest branch file the
+  // prices on screen come from, never a per-store attribution.
+  const israelStampFormat = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Jerusalem', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+  function lastUpdatedStamp() {
+    let latest = 0;
+    for (const id of snapshots.keys()) {
+      const at = Date.parse(available.get(id)?.asOf || '');
+      if (Number.isFinite(at) && at > latest) latest = at;
+    }
+    if (!latest) return '';
+    const p = Object.fromEntries(israelStampFormat.formatToParts(latest).map(x=>[x.type,x.value]));
+    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+  }
   function refresh() {
     if (custom) {
       appData = priceView(basePriceData);
-      $('freshnessText').textContent = 'לפי חנות';
-      $('freshnessPill').classList.remove('stale');
+      const updated = lastUpdatedStamp();
+      if (updated) updateFreshness(updated, false);
+      else {
+        $('freshnessText').textContent = 'עדכון מחירים…';
+        $('freshnessPill').classList.remove('stale');
+      }
     } else if (basePriceData && appData !== basePriceData) {
       appData = basePriceData;
       updateFreshness(appData.updated_at, false);
