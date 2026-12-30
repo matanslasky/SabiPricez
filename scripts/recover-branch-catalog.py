@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PART = re.compile(r'[a-z-]+-\d+-\d{8}-\d{6}\.json\Z')
 TZ = ZoneInfo('Asia/Jerusalem')
 OVER = 'https://www.over.org.il/projects/prices'
+# The published directory grows with every branch the pilot adds (21 branches
+# and the staple rules already pass 70 KB), so the cap must stay well above it.
+MANIFEST_LIMIT = 500_000
 
 
 def get_json(name, limit):
@@ -45,7 +48,7 @@ def branch_file(b, *, strict=False):
 
 def recover(output, *, strict_reuse=False, now=None):
     now = now or datetime.now(timezone.utc)
-    m, raw = get_json('branches.json', 50_000)
+    m, raw = get_json('branches.json', MANIFEST_LIMIT)
     if m.get('version') != 1 or m.get('scope') != 'jerusalem-efrat' or not isinstance(m.get('branches'), list) or not 1 <= len(m['branches']) <= 50:
         raise ValueError('Published directory missing or incompatible')
     config = json.loads((ROOT / 'catalog-pilot.json').read_text(encoding='utf-8'))
@@ -81,7 +84,7 @@ def recover(output, *, strict_reuse=False, now=None):
         raw = (json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
     with ThreadPoolExecutor(max_workers=3) as pool:
         branches = list(pool.map(lambda b: branch_file(b, strict=strict_reuse), m['branches']))
-    if strict_reuse and get_json('branches.json', 50_000)[1] != raw:
+    if strict_reuse and get_json('branches.json', MANIFEST_LIMIT)[1] != raw:
         raise ValueError('Published manifest changed during recovery')
     output.mkdir(parents=True, exist_ok=not strict_reuse)
     for name, blob in branches:

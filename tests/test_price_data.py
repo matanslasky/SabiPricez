@@ -102,10 +102,22 @@ class SaleData(unittest.TestCase):
         self.items[0]['matches'].append(dict(template))
         self.assertTrue(any('95%' in problem for problem in self.check_data()))
 
-    def test_coverage_loss_versus_previous_snapshot_blocks(self):
+    def test_partial_store_file_publishes_with_the_items_it_kept(self):
         previous = copy.deepcopy(self.data)
         self.items[0]['matches'].pop(0)
-        self.assertTrue(any('10%' in problem for problem in self.check_data(previous)))
+        self.assertEqual(self.check_data(previous), [])
+
+    def test_store_that_lost_half_its_catalog_blocks(self):
+        previous = copy.deepcopy(self.data)
+        for item in self.items[1:]:
+            item['matches'] = [m for m in item['matches'] if m['store'] != 'test feed']
+        self.assertTrue(any('fewer than half' in problem for problem in self.check_data(previous)))
+
+    def test_snapshot_that_lost_half_its_offers_blocks(self):
+        previous = copy.deepcopy(self.data)
+        for item in self.items:
+            item['matches'] = []
+        self.assertTrue(any('half of the previous offers' in problem for problem in self.check_data(previous)))
 
     def test_recipe_rejects_packs_in_place_of_weight(self):
         for tomato in self.items[0]['matches']:
@@ -169,6 +181,62 @@ class SaleData(unittest.TestCase):
         for prefix, expected in [('Tomatoes', 'weight'), ('Onions', 'weight'), ('Eggs 12-Pack', 'count'), ('Garlic', 'count'), ('White / Bread Flour', 'count')]:
             matches = next(matches for label, matches in results.items() if label.startswith(prefix + ' ('))
             self.assertIn(expected, {m['sale_mode'] for m in matches})
+
+
+class PartialStoreMerge(unittest.TestCase):
+    """One thin retailer file must not blank a store's last known prices."""
+
+    def setUp(self):
+        self.saved = scraper.config
+        self.store = {'label': 'test feed', 'chain': 'SHUFERSAL', 'store_id': '001'}
+        self.catalog = [{'name': f'Item {n}', 'category': 'כללי'} for n in range(10)]
+        scraper.config = {'stores': [self.store], 'items': self.catalog}
+
+    def tearDown(self):
+        scraper.config = self.saved
+
+    def previous(self):
+        return {'items': [{'name': item['name'], 'matches': [
+            {'store': 'test feed', 'price': 5.0, 'sale_mode': 'count', 'price_updated': '2026-12-28'}]}
+            for item in self.catalog]}
+
+    def fresh(self, names):
+        return {item['name']: ([{'store': 'test feed', 'price': 7.5, 'sale_mode': 'count',
+                                 'price_updated': '2026-12-29'}] if item['name'] in names else [])
+                for item in self.catalog}
+
+    def test_missing_items_keep_their_last_known_price(self):
+        names = [item['name'] for item in self.catalog[:6]]
+        results = self.fresh(names)
+        carried = scraper.merge_partial_stores(results, self.previous(), {'test feed'}, {'test feed': 6})
+        self.assertEqual(carried, {'test feed': 4})
+        for item in self.catalog:
+            matches = results[item['name']]
+            self.assertEqual(len(matches), 1)
+            if item['name'] in names:
+                self.assertEqual(matches[0]['price'], 7.5)
+                self.assertNotIn('carried', matches[0])
+            else:
+                self.assertEqual(matches[0]['price'], 5.0)
+                self.assertEqual(matches[0]['price_updated'], '2026-12-28')
+                self.assertTrue(matches[0]['carried'])
+
+    def test_broken_file_keeps_the_previous_snapshot_whole(self):
+        results = self.fresh([item['name'] for item in self.catalog[:4]])
+        processed = {'test feed'}
+        carried = scraper.merge_partial_stores(results, self.previous(), processed, {'test feed': 4})
+        self.assertEqual(carried, {})
+        self.assertEqual(processed, set())
+        self.assertTrue(all(not results[item['name']] for item in self.catalog))
+        scraper.preserve_missing_stores(results, self.previous(), processed)
+        self.assertTrue(all(len(results[item['name']]) == 1 and results[item['name']][0]['price'] == 5.0
+                            for item in self.catalog))
+
+    def test_full_file_needs_no_carry(self):
+        names = [item['name'] for item in self.catalog]
+        results = self.fresh(names)
+        self.assertEqual(scraper.merge_partial_stores(results, self.previous(), {'test feed'}, {'test feed': 10}), {})
+        self.assertTrue(all(len(results[item['name']]) == 1 for item in self.catalog))
 
 
 if __name__ == '__main__':
