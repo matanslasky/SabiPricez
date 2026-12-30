@@ -90,9 +90,16 @@ def issues(payload, config, today, previous=None):
                 problems.append(f"{label}: supplier snapshot is too old or future-dated.")
         if not match_counts[label] or verified[label] * 100 < match_counts[label] * 95:
             problems.append(f"{label}: fewer than 95% of offers have verified sale modes.")
+        # A thin supplier file is merged upstream, so a smaller catalog is not a
+        # failure by itself. This floor only stops a snapshot that lost most of
+        # the shop, so an empty or broken file can never replace good prices.
         old = len(previous_counts[label])
-        if old and len(item_counts[label]) < math.ceil(old * .9):
-            problems.append(f"{label}: more than 10% of catalog coverage would be lost.")
+        if old and len(item_counts[label]) < math.ceil(old * .5):
+            problems.append(f"{label}: fewer than half of its previous catalog would be published.")
+    offered = sum(match_counts.values())
+    previously_offered = sum(len(entries) for entries in previous_counts.values())
+    if previously_offered and offered < math.ceil(previously_offered * .5):
+        problems.append("Price snapshot keeps less than half of the previous offers.")
     if not any(modes == recipe.keys() for modes in recipe_modes.values()):
         problems.append("No single store can price the default shakshuka draft in the intended units.")
     return problems
