@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F5132" />
   <title>מחירים | סבי פרייס</title>
-  <link rel="icon" href="icon.jpg" />
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -438,6 +438,7 @@
     .store-tab.active { border-color: var(--brand); background: var(--emerald-bg); }
     .store-tab-name { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
     .store-tab-total { font-size: 15px; font-weight: 800; color: var(--brand); margin-top: 2px; }
+    .store-tab-total .no-price { color: var(--ink-muted); }
 
     .callout-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--ink-secondary); display: flex; flex-direction: column; gap: 6px; }
     .callout-highlight { color: var(--brand); font-weight: 700; }
@@ -697,10 +698,10 @@
     #catalogGrid .match-info .store-pill { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
     #catalogStatus button { margin-inline-start:5px; }
     #moreCatalog { margin:9px 0 14px; }
-    #storesDialog { color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:18px; width:min(560px,calc(100% - 24px)); max-height: min(740px,85dvh); padding:16px; }
-    #storesDialog::backdrop { background:#15282088; }
-    #storesDialog h2 { margin:0; font-size:20px; }
-    #storesDialog .price-note { margin:5px 0 8px; }
+    #storesDialog,#productsDialog { color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:18px; width:min(560px,calc(100% - 24px)); max-height: min(740px,85dvh); padding:16px; }
+    #storesDialog::backdrop,#productsDialog::backdrop { background:#15282088; }
+    #storesDialog h2,#productsDialog h2 { margin:0; font-size:20px; }
+    #storesDialog .price-note,#productsDialog .price-note { margin:5px 0 8px; }
     .store-dialog-head,.store-dialog-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .store-dialog-foot { position:sticky; bottom:-16px; padding:8px 0; background:var(--surface); }
     .store-dialog-foot .primary { background:var(--brand); color:white; }
@@ -719,7 +720,7 @@
     .branch-selected { margin:6px 0; }
     #moreBranches,#manualBranch,#branchSources { margin:9px 0; }
     :is(#manualBranch,#branchSources) summary { color:var(--brand); font-weight:700; cursor:pointer; }
-    #storesDialog :is(button,input,select,summary):focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+    #storesDialog :is(button,input,select,summary):focus-visible,#productsDialog :is(button,input,select,summary):focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
     @media (min-width: 701px) {
       #priceWorkspace .card { padding:15px 17px; }
       .grocery-icon { width:46px; height:46px; }
@@ -749,7 +750,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="logo-wrap" href="#prices" aria-label="Sabi Pricez, לעמוד המחירים">
-        <img src="logo.jpg" alt="Sabi Pricez" onerror="this.hidden=true;this.style.display='none';this.nextElementSibling.hidden=false;">
+        <picture>
+          <source srcset="logo.webp" type="image/webp">
+          <img src="logo.jpg" alt="Sabi Pricez" width="412" height="136" onerror="this.hidden=true;this.style.display='none';this.closest('picture').nextElementSibling.hidden=false;">
+        </picture>
         <span class="logo-fallback" lang="en" dir="ltr" hidden>Sabi Pricez</span>
       </a>
       <div id="freshnessPill" class="freshness-pill">
@@ -1180,7 +1184,7 @@
         state.customItems.reduce((n, item) => n + Number(item.qty || 1), 0);
       document.getElementById("basketCountBadge").textContent = String(count);
       document.getElementById("basketCountBadge").hidden = count === 0;
-      document.getElementById("basketFab").setAttribute("aria-label", count ? `הסל שלי, ${count} פריטים` : "הסל שלי");
+      document.getElementById("basketFab").setAttribute("aria-label", count ? `הסל שלי, ${count === 1 ? "פריט אחד" : count + " פריטים"}` : "הסל שלי");
     }
     function refreshShoppingPages() {
       if (!document.getElementById("basketWorkspace").hidden) renderBasketDrawer();
@@ -1784,6 +1788,11 @@
       return { summaries, splitTotal, splitMissing };
     }
 
+    function storeTotalLabel(summary) {
+      if (!(summary.total > 0) && summary.missing) return '<span class="no-price">אין מחיר</span>';
+      return "₪" + summary.total.toFixed(2) + (summary.missing ? " + ללא מחיר" : "");
+    }
+
     function cartAddOptions() {
       const groups = new Map();
       for (const item of catalogItems()) {
@@ -1864,7 +1873,7 @@
         tabsHtml +=
           '<button type="button" class="store-tab ' + active + '" data-select-store="' + esc(s.store.label) + '">' +
             '<div class="store-tab-name">' + tag + ': ' + esc(s.store.short_name) + '</div>' +
-            '<div class="store-tab-total num">₪' + s.total.toFixed(2) + (s.missing ? " + ללא מחיר" : "") + '</div>' +
+            '<div class="store-tab-total num">' + storeTotalLabel(s) + '</div>' +
           '</button>';
       }
       tabsHtml += '</div>';
@@ -1928,7 +1937,7 @@
           tabsHtml +
           '<div class="aisle-progress">' +
             '<div class="aisle-progress-top">' +
-              '<span>' + checked.length + ' מתוך ' + allRows.length + ' פריטים בעגלה</span>' +
+              '<span>' + checked.length + ' מתוך ' + (allRows.length === 1 ? "פריט אחד" : allRows.length + " פריטים") + ' בעגלה</span>' +
               '<span class="num" style="color: var(--brand);">נותר: ₪' + remainingCost.toFixed(2) + '</span>' +
             '</div>' +
             '<div class="progress-track"><div class="progress-fill" style="width:' + pctDone + '%"></div></div>' +

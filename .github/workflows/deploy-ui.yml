@@ -20,7 +20,11 @@ on:
       - 'sabi-ui.css'
       - 'sabi-ui.js'
       - 'manifest.json'
-      - 'icon.jpg'
+      - 'icon-192.png'
+      - 'icon-512.png'
+      - 'icon-maskable-512.png'
+      - 'apple-touch-icon.png'
+      - 'logo.webp'
       - 'logo.jpg'
 
 permissions:
@@ -122,7 +126,7 @@ jobs:
           cp catalog/index.html catalog/catalog.js catalog/catalog.css _site/catalog/
           cp "$SNAPSHOT/"*.json _site/catalog/
           python3 scripts/export-staple-rules.py --output _site/catalog/staples-rules.json
-          cp index.html sw.js manifest.json icon.jpg logo.jpg _site/
+          cp index.html sw.js manifest.json logo.jpg logo.webp icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png _site/
           cp "$RUNNER_TEMP/published-price-data.json" _site/data.json
           for asset in sabi-ui.css sabi-ui.js; do if [ -f "$asset" ]; then cp "$asset" _site/; fi; done
           [ -f history.json ] && cp history.json _site/ || true

@@ -3,7 +3,10 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.jpg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './logo.webp',
   './logo.jpg',
 ];
 
