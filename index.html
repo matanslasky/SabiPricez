@@ -707,19 +707,21 @@
     #storesDialog .price-note,#productsDialog .price-note { margin:5px 0 8px; }
     .store-dialog-head,.store-dialog-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .store-dialog-foot { position:sticky; bottom:-16px; padding:8px 0; background:var(--surface); flex-wrap:wrap; }
-    .store-dialog-foot .price-action { flex:1 1 0; min-width:0; white-space:nowrap; padding-inline:8px; font-size:11.5px; }
+    .store-dialog-foot .price-action { flex:0 0 auto; min-width:0; white-space:nowrap; padding-inline:12px; font-size:12px; }
+    .store-dialog-foot .primary { flex:1 1 auto; }
     .store-dialog-foot .primary { background:var(--brand); color:white; }
     .branch-option { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); }
     .branch-option strong,.branch-option small { display:block; }
     .branch-option small { color:var(--ink-secondary); }
     .branch-option select { font:inherit; font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--border-strong); border-radius:8px; min-height:40px; max-width:100%; }
-    #branchCity { width:100%; font:inherit; padding:10px; margin:4px 0; border:1px solid var(--border-strong); border-radius:10px; }
+    #branchCity { width:100%; min-width:0; font:inherit; padding:10px; margin:4px 0; border:1px solid var(--border-strong); border-radius:10px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
     #branchCityLabel { font-size:13px; font-weight:800; }
     .store-find,.manual-branch-form { display:grid; gap:5px; }
     .store-find label,.manual-branch-form label { font-size:13px; font-weight:800; }
     .store-find input,.manual-branch-form :is(input,select) { min-width:0; min-height:42px; width:100%; padding:7px 10px; border:1px solid var(--border-strong); border-radius:9px; font:inherit; }
     .nearby-results,.branch-selected { display:flex; flex-wrap:wrap; gap:5px; }
-    .nearby-results .price-action,.branch-selected .price-action { min-height:34px; padding:5px 9px; }
+    .nearby-results .price-action,.branch-selected .price-action { min-height:34px; padding:5px 9px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .prices-setup strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .nearby-results .price-action[aria-pressed="true"] { color:white; background:var(--brand); border-color:var(--brand); }
     .branch-selected { margin:6px 0; }
     #moreBranches,#manualBranch,#branchSources { margin:9px 0; }
@@ -870,7 +872,7 @@
       </form>
     </details>
     <details id="branchSources"><summary>מקורות המחירים והכיסוי</summary><div id="branchSourceList"></div></details>
-    <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button">חזרה לחנויות בתל אביב</button><button class="price-action" id="clearStores" type="button">ניקוי הבחירה</button><button class="price-action primary" id="applyStores" type="button">שמירת החנויות</button></div>
+    <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button" aria-label="חזרה לחנויות ברירת המחדל בתל אביב">איפוס</button><button class="price-action" id="clearStores" type="button" aria-label="ניקוי הבחירה">ניקוי</button><button class="price-action primary" id="applyStores" type="button">שמירת החנויות</button></div>
   </dialog>
 
   <dialog id="productsDialog" aria-labelledby="productsTitle">
