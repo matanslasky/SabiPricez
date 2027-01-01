@@ -292,7 +292,29 @@
     const area = select.value;
     const cityMatch = b => area === 'unknown' ? !cityIndex.has(cityOf(b)) : !area || area===cityOf(b);
     const queryMatch = b => words.every(w=>indexText([b.name,b.address,b.brand,cityName(b.city),...(cityIndex.get(cityOf(b))?.searchNames || [])].join(' ')).includes(w));
-    const all = new Map([...(broader?.branches || []), ...unpriced, ...available]);
+    // A national-directory row and a priced catalog row can describe the same
+    // physical store. Show the priced one only: two rows for one shop, one of
+    // them claiming there is no price file, reads as a broken store.
+    const pricedNames = new Map();
+    for (const b of [...unpriced.values(), ...available.values()]) {
+      if (!b.address) continue;
+      const key = `${cityOf(b)}|${indexText(b.address)}`;
+      if (!pricedNames.has(key)) pricedNames.set(key, []);
+      pricedNames.get(key).push(indexText(b.name || ''));
+    }
+    const sameStoreName = (a, b) => {
+      if (a && b && (a.includes(b) || b.includes(a))) return true;
+      const words = new Set(a.split(' ').filter(w=>w.length >= 3));
+      return b.split(' ').filter(w=>w.length >= 3 && words.has(w)).length >= 2;
+    };
+    const broaderRows = [...(broader?.branches || new Map())].filter(([, b]) => {
+      if (!b.address) return true;
+      const names = pricedNames.get(`${cityOf(b)}|${indexText(b.address)}`);
+      if (!names) return true;
+      const name = indexText(b.name || '');
+      return !names.some(priced=>sameStoreName(priced, name));
+    });
+    const all = new Map([...broaderRows, ...unpriced, ...available]);
     all.delete('rami-levy-17');
     const current = [...all.values()].filter(b=>cityMatch(b) && queryMatch(b)).sort((a,b)=>Number(available.has(b.id))-Number(available.has(a.id)) || a.name.localeCompare(b.name,'he'));
     $('moreBranches').hidden = current.length <= shownBranches;
