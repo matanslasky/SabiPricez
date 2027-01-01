@@ -54,11 +54,15 @@ def recover(output, *, strict_reuse=False, now=None):
     config = json.loads((ROOT / 'catalog-pilot.json').read_text(encoding='utf-8'))
     # Never bring back retired branch IDs (including old Ayalon mislabeled
     # as 017) or misidentified retailer files from a previously live deploy.
-    expected = {f"{chain}-{row[0]}": (cfg['id'], int(cfg['sub']), int(row[0]), row[1])
+    def subs_of(cfg):
+        return {int(x) for x in (cfg.get('subs') or [cfg['sub']])}
+    expected = {f"{chain}-{row[0]}": (cfg['id'], subs_of(cfg), int(row[0]), row[1])
                 for chain, cfg in config['chains'].items() for row in cfg['branches']}
     def keep_entry(b):
         ref = re.fullmatch(r'PriceFull(\d+)-(\d+)-(\d+)-\d{8}-\d{6}\.(?:gz|xml)', b.get('file',''), re.I)
-        return ref is not None and expected.get(b['id']) == (ref[1], int(ref[2]), int(ref[3]), b['city'])
+        entry = expected.get(b['id'])
+        return (ref is not None and entry is not None and entry[0] == ref[1] and int(ref[2]) in entry[1]
+                and entry[2] == int(ref[3]) and entry[3] == b['city'])
     kept = [b for b in m['branches'] if keep_entry(b)]
     if not kept:
         raise ValueError('Previous catalog has no currently configured branch files')
