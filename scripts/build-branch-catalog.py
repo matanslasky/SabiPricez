@@ -118,7 +118,8 @@ def fresh(stamp):
 
 def branch_price(chain, cfg, branch_info, refname, timestamp, catalog):
     sid, city, name, address, *brand = branch_info
-    if (identifier(catalog.store_id) != sid or identifier(catalog.sub_chain_id) != cfg['sub']
+    allowed_subs = [identifier(x) for x in cfg.get('subs') or [cfg['sub']]]
+    if (identifier(catalog.store_id) != sid or identifier(catalog.sub_chain_id) not in allowed_subs
             or catalog.chain_id != cfg['id']):
         raise ValueError('PriceFull XML chain/sub-chain/store IDs do not match the verified physical branch')
     rows = priced_rows(catalog.items, chain)
