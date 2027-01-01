@@ -2,6 +2,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 const {join}=require('node:path');
+const {readFileSync}=require('node:fs');
+// The store-filter chips are one per store in the published basket data.
+const storeCount=JSON.parse(readFileSync(join(__dirname,'..','data.json'),'utf8')).stores.length;
 const base=process.env.QA_URL||'http://127.0.0.1:8341/';
 const server=process.env.QA_URL ? null : spawn('python3',['-m','http.server','8341','--bind','127.0.0.1'],{stdio:['ignore','ignore','pipe'],cwd:join(__dirname,'..')});
 const screenshot=(p,n)=>process.env.QA_OUTPUT ? p.screenshot({path:join(process.env.QA_OUTPUT,n)}) : null;
@@ -21,7 +24,7 @@ async function check() {
   assert.equal(await p.locator('#catalogSection').isVisible(),false);
   const initial = await p.locator('#cardsGrid h2').allTextContents(); assert.ok(initial.includes('חלב 3%')); assert.ok(initial.includes('תפוחי עץ'));
   await p.locator('#priceFilters summary').click();
-  assert.equal(await p.locator('#storeFilterRow [data-store]').count(),7);
+  assert.equal(await p.locator('#storeFilterRow [data-store]').count(),storeCount);
   await p.locator('#priceFilters summary').click();
   assert.equal(await p.getByRole('navigation').getByRole('link',{name:'ממטרה לסל'}).count(),1);
   await p.getByRole('link',{name:'ממטרה לסל'}).click();
@@ -53,6 +56,8 @@ async function check() {
   await wait('#catalogStatus','מוצרים');
   assert.match(await p.locator('#catalogGrid').textContent(),/מקל|צופה|[Ll]ollipop|[Cc]hupa|לוליפ/);
   await p.getByRole('button',{name:'בחירת חנויות'}).click();
+  // The sheet opens on the stores already in use, so start this case from an empty draft.
+  await p.getByRole('button',{name:'ניקוי הבחירה'}).click();
   await p.getByLabel('יישוב',{exact:true}).selectOption({label:'אפרת'});
   await p.locator('#price-travel-shuk-hayir-16').selectOption('walk');
   await p.locator('#price-travel-mahsanei-hashuk-242').selectOption('drive');
@@ -74,7 +79,7 @@ async function check() {
   for (const barcode of ['7290002868996','7290106576537']) {
    await search.fill(barcode); await wait('#catalogStatus','נמצא מוצר אחד');
    assert.equal(await p.locator('#catalogGrid .match-row').count(),2);
-   await p.locator('#catalogGrid').getByRole('button',{name:'הוספת יחידה'}).click();
+   await p.locator('#catalogGrid [data-add-catalog]').first().click();
   }
   await p.getByRole('link',{name:/^הסל שלי/}).click();
   await wait('#drawerBody','21.50'); await wait('#drawerBody','22.40');
@@ -95,7 +100,7 @@ async function check() {
   await p.locator('#mobilePrices').click();
   await search.fill('pears'); await wait('#catalogStatus','אינם נכללים באומדן');
   assert.equal(await p.locator('#catalogGrid [data-basket-mode]').count(),0);
-  await p.getByRole('link',{name:/^הסל שלי/}).click(); await wait('#drawerBody','ללא מחיר');
+  await p.getByRole('link',{name:/^הסל שלי/}).click(); await wait('#drawerBody','אין מחיר');
   assert.equal((await p.locator('#drawerBody').textContent()).includes('21.50'),false);
   await p.clock.setFixedTime(new Date());
   await p.locator('#mobilePrices').click();
@@ -118,7 +123,7 @@ async function check() {
   await direct.locator('#goalChips button').first().click();
   await direct.locator('#goalConfirmBtn').click();
   await direct.waitForURL('**/#basket');
-  await direct.locator('#drawerBody').getByText('עגבניות',{exact:true}).waitFor();
+  await direct.locator('#drawerBody .basket-item-title').getByText('עגבניות',{exact:true}).first().waitFor();
   await direct.goto(base+'#shopping-plan');
   await direct.frameLocator('#agentFrame').getByText('plan').waitFor();
   await direct.locator('#mobilePantry').click();

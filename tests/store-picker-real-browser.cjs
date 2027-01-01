@@ -20,12 +20,13 @@ const capture=(p,name)=>process.env.QA_OUTPUT && p.screenshot({path:join(process
   await page.locator('#nearbyCities').waitFor();
   assert.ok(requests.some(x=>x.endsWith('/catalog/store-directory.json')));
   assert.ok(await city.locator('option').count()>1230);
-  assert.equal(await city.inputValue(),'');
+  // The town opens on the town of the saved stores (Efrat) instead of the national list.
+  assert.equal(await city.inputValue(),'3650');
   await page.locator('#branchSelected').getByText('רמי לוי איילון, נדרשת בחירה מחדש',{exact:false}).waitFor();
   assert.equal(await page.locator('#branchSelected').getByText('ראש העין').count(),0);
   await page.locator('#nearbyCities').click();
   await page.locator('#nearbyResults').getByRole('button',{name:'חיפה',exact:true}).waitFor();
-  assert.equal(await city.inputValue(),'');
+  assert.equal(await city.inputValue(),'3650');
   await page.locator('#nearbyResults').getByRole('button',{name:'חיפה',exact:true}).click();
   assert.equal(await city.inputValue(),'4000');
   const haifa=page.locator('.branch-option').first();

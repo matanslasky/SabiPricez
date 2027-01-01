@@ -51,7 +51,7 @@
     return new Map((Array.isArray(value) ? value : []).filter(row=>Array.isArray(row) && manualId.test(row[0]) &&
       typeof row[1]?.name==='string' && row[1].name.length<=60 && typeof row[1]?.address==='string' && row[1].address.length<=100).slice(0,MAX_STORES));
   }
-  let manual = manualFromStorage(), draftManual;
+  let manual = manualFromStorage(), draftManual, cityPicked = false;
   const retiredAyalon='needs-review-rami-levy-17';
   const savedVersioned=read(prefsKey);
   const saved=Array.isArray(savedVersioned?.selected) || savedVersioned?.selected===null ? savedVersioned.selected : read(legacyPrefsKey);
@@ -237,6 +237,7 @@
   let cityOptionsManifest, cityOptionsDirectory;
   function renderChoose(keepRows = false) {
     const select = $('branchCity'), status = $('branchCoverage'), list = $('branchOptions'), sources = $('branchSourceList');
+    primeDraft();
     const query = indexText($('branchQuery').value), words = query.split(' ').filter(Boolean);
     if (!keepRows) list.replaceChildren();
     sources.replaceChildren();
@@ -258,6 +259,12 @@
       select.value=old || '';
       if (select.selectedIndex === -1) select.value='';
       cityOptionsManifest=cities; cityOptionsDirectory=broader;
+    }
+    // Open on the town most of the chosen stores sit in, not on the national
+    // list: the branches already in use were buried under Jerusalem shops.
+    if (!keepRows && !select.value && !cityPicked) {
+      const home = selectionCity();
+      if (home) select.value = home;
     }
     for (const chip of $('nearbyResults').querySelectorAll('[data-city]')) {
       chip.setAttribute('aria-pressed',String(chip.dataset.city===select.value));
@@ -372,6 +379,31 @@
       },unavailable,{maximumAge:0,timeout:10000,enableHighAccuracy:false});
     } catch { unavailable(); }
   }
+  // The dialog opens on the stores already in use, not on an empty draft: the
+  // coverage line said "0 of 8" while the page compared five of them.
+  function defaultSelection() {
+    return new Map(selectedStores().filter(s=>available.has(s.id)).map(s=>[s.id,s.tier==='neighborhood'?'walk':'drive']));
+  }
+  let draftPrimed = false;
+  function primeDraft() {
+    if (!draft) draft = new Map();
+    if (draftPrimed) return;
+    if (custom) { draft = new Map(custom); draftPrimed = true; return; }
+    // Wait for the directory before calling the current stores known.
+    if (!available.size && manifestState !== 'failed') return;
+    draft = defaultSelection(); draftPrimed = true;
+  }
+  function selectionCity() {
+    if (!draft?.size) return '';
+    const counts = new Map();
+    for (const id of draft.keys()) {
+      const city = cityOf(selectedBranch(id) || {});
+      if (city) counts.set(city, (counts.get(city) || 0) + 1);
+    }
+    let best = '', bestCount = 0;
+    for (const [city, count] of counts) if (count > bestCount) { best = city; bestCount = count; }
+    return best;
+  }
   function selectCustom(next) {
     custom = next;
     manual = next ? new Map([...draftManual].filter(([id])=>next.has(id))) : new Map();
@@ -424,7 +456,8 @@
     const ready=selected.filter(x=>snapshots.has(x.id));
     const results=groupedProducts(query,ready);
     const older=ready.filter(x=>!isFresh(available.get(x.id).asOf));
-    const text=results.length ? (results.length===1 ? 'נמצא מוצר אחד' : `נמצאו ${results.length} מוצרים`) : ready.length ? 'לא נמצאו התאמות בחנויות שנטענו. כדאי לנסות שם קצר יותר או ברקוד.' : 'עדיין לא נטענו קובצי מחירים מלאים.';
+    const shown=Math.min(pageSize,results.length);
+    const text=results.length ? (results.length===1 ? 'נמצא מוצר אחד' : shown<results.length ? `מציגים ${shown} מתוך ${results.length} מוצרים` : `נמצאו ${results.length} מוצרים`) : ready.length ? 'לא נמצאו התאמות בחנויות שנטענו. כדאי לנסות שם קצר יותר או ברקוד.' : 'עדיין לא נטענו קובצי מחירים מלאים.';
     status.textContent=`${text}${results.length ? ` · מחירים נטענו מ־${ready.length} ${ready.length===1?'חנות':'חנויות'}.` : ''}${pending.length ? ` בטעינה: עוד ${pending.length} חנויות…` : ''}${missing.length ? ` אין קובץ מחירים מלא מאומת עבור ${missing.map(s=>s.short_name).join(', ')}.` : ''}${errors.length ? ` הטעינה נכשלה ב־${errors.length} חנויות. ` : ''}${older.length ? ' מחירים ישנים מסומנים ואינם נכללים באומדן.' : ''}`;
     if (errors.length) status.append(button('ניסיון חוזר',()=>{errors.forEach(s=>loadBranch(s.id));renderResults();}));
     if (!results.length) return;
@@ -432,25 +465,41 @@
       const id=`catalog:${p.key}`, mode=p.mode==='kg' ? 'weight' : p.mode==='unit' ? 'count' : 'legacy';
       const entry=node('article','','card');
       const header=node('div','','card-header');
-      const title=node('div'); const name=node('h3',p.name,'card-title'); name.dir='auto'; title.append(name);
-      const unit=p.mode==='kg' ? 'לפי משקל · לק״ג' : p.mode==='unit' ? `ליחידה${p.size ? ` · ${p.size}` : ''}` : 'יחידת מכירה לא מאומתת';
-      title.append(node('small',unit,'price-note')); header.append(title);
+      // Same card, header and row markup as the staple cards: one list, one design.
+      const identity=node('div','','card-identity');
+      const icon=window.itemIcon?.({name:p.name,category:''});
+      if (icon) identity.insertAdjacentHTML('beforeend',icon);
+      const title=node('div','','card-title-group');
+      const name=node('h3',p.name,'card-title'); name.dir='auto'; title.append(name);
+      const meta=node('div','','card-meta');
+      const unit=p.mode==='kg' ? 'לכל ק״ג' : p.mode==='unit' ? `ליחידה${p.size ? ` · ${p.size}` : ''}` : 'יחידת מכירה לא מאומתת';
+      meta.append(node('span',unit,'card-cat card-unit')); title.append(meta); identity.append(title);
+      header.append(identity);
       if (mode!=='legacy' && p.offers.some(({s})=>isFresh(available.get(s.id).asOf))) {
         const qty=node('div','','card-badges');
         const add=node('button',state.basket[id]?.[mode] ? '+ עוד' : '+ לסל','add-basket-btn');
         add.type='button'; add.dataset.addCatalog=id; add.dataset.addMode=mode; add.dataset.addName=p.name;
+        add.setAttribute('aria-label',`הוספת ${p.name} לסל`);
         qty.append(add); header.append(qty);
       }
       entry.append(header);
       const offers=node('div','','matches-list');
-      for (const {s,p:item} of p.offers.sort((a,b)=>Number(isFresh(available.get(b.s.id).asOf))-Number(isFresh(available.get(a.s.id).asOf)) || a.p.cents-b.p.cents)) {
-        const row=node('div','','match-row'), info=node('div','','match-info');
+      const ordered=p.offers.slice().sort((a,b)=>Number(isFresh(available.get(b.s.id).asOf))-Number(isFresh(available.get(a.s.id).asOf)) || a.p.cents-b.p.cents);
+      for (const [index,{s,p:item}] of ordered.entries()) {
+        const stamp=available.get(s.id).asOf, fresh=isFresh(stamp);
+        const row=node('div','','match-row'+(index===0 && fresh ? ' winner' : '')), info=node('div','','match-info');
+        const top=node('div','','match-top-line');
         const branch=node('span',`${s.tier==='neighborhood' ? 'הליכה' : 'נסיעה'} · ${s.short_name}`,'store-pill store-default'); branch.dir='auto';
-        const stamp=available.get(s.id).asOf;
-        const when=node('div',`${isFresh(stamp) ? '' : 'קובץ ישן · '}${timestamp.format(new Date(stamp))}`, 'price-note');
-        info.append(branch,when);
-        const price=node('strong',`₪${(item.cents/100).toFixed(2)}${mode==='weight' ? ' לק״ג' : mode==='legacy' ? ' · מחיר מדווח' : ''}`,'num'); price.dir='ltr';
-        row.append(info,price); offers.append(row);
+        top.append(branch);
+        if (index===0 && fresh) top.append(node('span','המחיר הנמוך ביותר','winner-tag'));
+        info.append(top);
+        const desc=node('div',item.name,'product-name'); desc.dir='auto'; desc.title=item.name; info.append(desc);
+        const col=node('div','','price-col num'), hero=node('div');
+        const price=node('span',`₪${(item.cents/100).toFixed(2)}`,'price-hero'); price.dir='ltr';
+        hero.append(price,node('span',mode==='weight' ? '/ ק״ג' : mode==='legacy' ? 'מחיר מדווח' : "/ יח'",'price-unit'));
+        col.append(hero);
+        col.append(node('div',`${fresh ? '' : 'קובץ ישן · '}${timestamp.format(new Date(stamp))}`,'price-sub'));
+        row.append(info,col); offers.append(row);
       }
       entry.append(offers); grid.append(entry);
     }
@@ -470,7 +519,7 @@
     syncBasket();
   });
   $('chooseStores').addEventListener('click',()=>{
-    draft=custom ? new Map(custom) : new Map(); draftManual=new Map(manual); shownBranches=35;
+    draft=new Map(); draftPrimed=false; draftManual=new Map(manual); shownBranches=35; cityPicked=false;
     $('branchCity').value=''; $('branchQuery').value=''; $('nearbyStatus').hidden=true; $('nearbyResults').hidden=true;
     $('nearbyCities').disabled=false; $('manualBranch').open=false; $('manualBranchForm').reset();
     $('chooseStores').focus({preventScroll:true});
@@ -480,7 +529,7 @@
   });
   $('closeStores').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{locationRequest++;});
-  $('branchCity').addEventListener('change',()=>{ shownBranches=35; renderChoose(); });
+  $('branchCity').addEventListener('change',()=>{ cityPicked=true; shownBranches=35; renderChoose(); });
   $('branchQuery').addEventListener('input',()=>{ shownBranches=35; renderChoose(); });
   $('moreBranches').addEventListener('click',()=>{ shownBranches+=35; renderChoose(); });
   $('nearbyCities').addEventListener('click',showNearby);
@@ -494,7 +543,23 @@
     $('manualBranch').querySelector('summary').focus({preventScroll:true});
   });
   $('resetStores').addEventListener('click',()=>selectCustom(null));
-  $('applyStores').addEventListener('click',()=>{if(draft?.size || custom)selectCustom(new Map(draft));});
+  $('clearStores').addEventListener('click',()=>{
+    draft=new Map(); draftPrimed=true; draftManual=new Map(); cityPicked=false;
+    $('branchCity').value=''; $('branchQuery').value=''; shownBranches=35;
+    renderChoose(); $('branchCoverage').focus({preventScroll:true});
+  });
+  // Saving the untouched default selection is a no-op, not a switch to a
+  // hand-picked list that happens to match it.
+  function sameAsDefault(){
+    const base=defaultSelection();
+    if (!draft || draft.size!==base.size) return false;
+    for (const [id,travel] of base) if (draft.get(id)!==travel) return false;
+    return true;
+  }
+  $('applyStores').addEventListener('click',()=>{
+    if (!custom && sameAsDefault()) { dialog.close(); $('chooseStores').focus(); return; }
+    if(draft?.size || custom)selectCustom(new Map(draft));
+  });
   $('moreCatalog').addEventListener('click',()=>{pageSize+=PAGE;renderResults();});
   renderScope(); loadDirectory();
 })();
