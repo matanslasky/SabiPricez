@@ -16,6 +16,15 @@ SOURCES = {
     'shuk-hayir-16': ('10044', '7290058148776-000-016', 'https://shuk-hayir.binaprojects.com/Main.aspx'),
     'mahsanei-hashuk-242': ('10044', '7290661400001-003-242', 'https://laibcatalog.co.il/mshuk/index.html'),
     'carrefour-116': ('5000', '7290055700007-001-116', 'https://prices.carrefour.co.il/'),
+    'shefa-birkat-hashem-1': ('3780', '7290058134977-000-001', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'shefa-birkat-hashem-2': ('3780', '7290058134977-000-002', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'shefa-birkat-hashem-5': ('3780', '7290058134977-000-005', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'shefa-birkat-hashem-18': ('3780', '7290058134977-000-018', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'shefa-birkat-hashem-19': ('3780', '7290058134977-000-019', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'shefa-birkat-hashem-26': ('3780', '7290058134977-000-026', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'shefa-birkat-hashem-28': ('3780', '7290058134977-000-028', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'shefa-birkat-hashem-29': ('3780', '7290058134977-000-029', 'https://shefabirkathashem.binaprojects.com/Main.aspx'),
+    'super-sapir-40': ('3780', '7290058156016-003-040', 'https://supersapir.binaprojects.com/Main.aspx'),
 }
 
 
