@@ -81,10 +81,17 @@ def sale_mode(item):
     return 'kg' if per_kg and finite_positive(item.unit_price) and item.unit_price == item.price else '?'
 
 
+# Shefa Birkat HaShem publishes shop overheads in the item list. They are not
+# products and must not appear in a catalog someone searches or baskets.
+SHEFA_NON_PRODUCTS = {'עלות משלוח', 'מחיר כללי כולל מע"מ', 'החזר פיקדון של מיחזור בקבוקים'}
+
+
 def priced_rows(items, chain):
     found, conflicts = {}, set()
     for p in items:
         if not (p.name and p.name.strip() and p.item_code and finite_positive(p.price)):
+            continue
+        if chain == 'shefa-birkat-hashem' and norm(p.name) in {norm(x) for x in SHEFA_NON_PRODUCTS}:
             continue
         cents = p.price * 100
         # Carrefour 116 lists some ordinary multi-packs and detergents at one
