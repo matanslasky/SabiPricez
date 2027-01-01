@@ -124,6 +124,7 @@
       font-size: 12.5px;
       font-weight: 600;
       padding: 6px 12px;
+      min-height: 44px;
       border-radius: var(--radius-pill);
       cursor: pointer;
       white-space: nowrap;
@@ -298,6 +299,7 @@
       font-size: 12px;
       font-weight: 700;
       padding: 5px 11px;
+      min-height: 44px;
       border-radius: var(--radius-pill);
       cursor: pointer;
       white-space: nowrap;
@@ -376,7 +378,7 @@
     .workspace-actions button:disabled { opacity:.48; cursor:default; }
     #drawerBody > *, #goalBody > * { min-width:0; }
     #goalChips { flex-wrap:wrap; }
-    #goalChips .chip { min-height:34px; }
+    #goalChips .chip { min-height:44px; }
     .store-tab,.nudge-pill { text-align:start; }
     .aisle-row { width:100%; text-align:start; color:inherit; font:inherit; }
     .nav-glyph .basket-count { inset:-5px calc(100% - 2px) auto auto; }
@@ -576,6 +578,19 @@
     #agentFrame { display:block; width:100%; height:calc(100vh - 115px); height:calc(100dvh - 115px); min-height:400px; border:0; background:var(--bg); }
     .sabi-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .sabi-pane-note { margin:12px 16px; color:var(--ink-secondary); font-size:13px; }
+    #agentWorkspace { position:relative; }
+    .pane-skeleton { position:absolute; inset:0; z-index:2; display:grid; gap:12px; padding:16px; align-content:start; background:var(--bg); }
+    .pane-skeleton[hidden] { display:none; }
+    .pane-skeleton span { display:block; border-radius:10px; background:linear-gradient(90deg,#ebeeeb 25%,#f4f6f3 37%,#ebeeeb 63%); background-size:400% 100%; animation:sabiSkeleton 1.4s ease infinite; }
+    .pane-skeleton .sk-title { width:44%; height:22px; }
+    .pane-skeleton .sk-card { height:96px; border-radius:16px; }
+    .pane-skeleton .sk-line { height:14px; }
+    .pane-skeleton .sk-line.short { width:62%; }
+    @keyframes sabiSkeleton { 0% { background-position:100% 0; } 100% { background-position:0 0; } }
+    @media (prefers-reduced-motion: reduce) { .pane-skeleton span { animation:none; } }
+    .pane-error { margin:16px; padding:16px; border:1px solid var(--border-strong); border-radius:14px; background:var(--surface); display:grid; gap:10px; justify-items:start; }
+    .pane-error[hidden] { display:none; }
+    .pane-error p { margin:0; font-size:13.5px; color:var(--ink-secondary); }
     :root { --sabi-nav-height:64px; --sabi-safe-bottom:env(safe-area-inset-bottom, 0px); }
     body { padding-bottom:calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
     html { scroll-padding:76px 0 calc(var(--sabi-nav-height) + var(--sabi-safe-bottom)); }
@@ -602,7 +617,7 @@
     .prices-intro > svg { flex:none; width:64px; height:52px; }
     #priceWorkspace .filter-row { margin-bottom:7px; }
     #priceWorkspace .filter-row:not(#storeFilterRow) { flex-wrap:wrap; }
-    #priceWorkspace .chip { min-height:32px; }
+    #priceWorkspace .chip { min-height:44px; }
     #priceWorkspace .card { border-color:#dce5de; border-radius:17px; padding:13px; box-shadow:0 2px 5px rgba(31,62,43,.035); }
     #priceWorkspace .card-header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; }
     .card-identity { display:flex; align-items:center; gap:10px; min-width:0; }
@@ -631,12 +646,12 @@
     #priceWorkspace .price-unit { margin-inline-start:3px; }
     #priceWorkspace .product-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
     #priceWorkspace .promo-pill { display:block; white-space:normal; overflow-wrap:anywhere; }
-    #priceWorkspace .expand-btn { display:flex; align-items:center; justify-content:center; gap:6px; color:#265841; border-color:#dce5de; background:#fcfdfb; min-height:37px; }
+    #priceWorkspace .expand-btn { display:flex; align-items:center; justify-content:center; gap:6px; color:#265841; border-color:#dce5de; background:#fcfdfb; min-height:44px; }
     .prices-setup { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; }
     .prices-setup strong,.prices-setup small { display:block; }
     .prices-setup strong { font-size:15px; }
     .prices-setup small,.price-note { color:var(--ink-secondary); font-size:12px; }
-    .price-action { background:var(--surface); border:1px solid var(--border-strong); border-radius:11px; padding:8px 12px; min-height:42px; font:inherit; font-size:12px; font-weight:800; color:var(--brand); cursor:pointer; }
+    .price-action { background:var(--surface); border:1px solid var(--border-strong); border-radius:11px; padding:8px 12px; min-height:44px; font:inherit; font-size:12px; font-weight:800; color:var(--brand); cursor:pointer; }
     .price-action:disabled { opacity:.55; cursor:default; }
     #priceWorkspace :is(button,input,summary):focus-visible { outline:2px solid #1b6947; outline-offset:2px; }
     .prices-control-icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
@@ -646,40 +661,28 @@
     .prices-search .search-input { padding:0 38px 0 39px; font-size:16px; }
     .prices-search p { margin:6px 0 0; }
     .prices-filterbox { margin:8px 0 15px; color:var(--ink-secondary); }
-    .prices-filterbox summary { font-size:13px; font-weight:800; cursor:pointer; padding:5px 0; }
+    .prices-filterbox summary { display:flex; align-items:center; gap:6px; min-height:44px; font-size:13px; font-weight:800; cursor:pointer; padding:5px 0; }
     .prices-filterbox .filter-row { margin-top:6px; }
     .price-section-head { margin:16px 0 7px; }
     .price-section-head h2 { font-size:18px; margin:0; letter-spacing:-.025em; }
     .price-section-head p { margin:3px 0 0; }
 
-    /* Prices: product-by-product comparison with the shelf description of every offer. */
-    .quick-list { display:flex; flex-direction:column; gap:10px; }
-    .quick-item { background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow-card); overflow:hidden; }
-    .quick-item-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:var(--surface-subtle); }
-    .quick-item-title { display:flex; align-items:center; gap:8px; min-width:0; }
-    .quick-item-head .grocery-icon { width:32px; height:32px; border-radius:9px; }
-    .quick-item-head .grocery-icon svg { width:22px; height:22px; }
-    .quick-item-name { font-size:14px; font-weight:800; margin:0; letter-spacing:-.01em; }
-    .quick-unit { font-size:11px; font-weight:700; color:var(--ink-secondary); text-align:left; }
-    .quick-offers { list-style:none; margin:0; padding:0; }
-    .quick-offer { padding:8px 12px; border-top:1px solid var(--border); }
-    .quick-offer.best { background:var(--emerald-bg); }
-    .offer-line { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
-    .offer-store { font-size:12.5px; font-weight:800; color:var(--ink-secondary); }
-    .offer-price { display:flex; align-items:baseline; gap:5px; font-size:15px; font-weight:800; }
-    .quick-offer.best .offer-price { color:var(--emerald-ink); }
-    .offer-shelf { font-size:11px; font-weight:600; color:var(--ink-muted); margin-top:1px; }
-    .offer-product { font-size:12px; color:var(--ink-secondary); margin-top:2px; line-height:1.35; }
-    .quick-best-tag { font-size:10px; font-weight:800; color:var(--emerald-ink); }
-    .quick-promo-tag { color:var(--amber-ink); }
-    .quick-note { padding:8px 12px; border-top:1px solid var(--border); font-size:11.5px; font-weight:700; color:var(--ink-muted); }
-    .add-basket-btn { font:inherit; font-size:12px; font-weight:800; min-height:34px; padding:5px 11px; border-radius:var(--radius-pill); border:1px solid var(--border-strong); background:var(--surface); color:var(--brand); cursor:pointer; white-space:nowrap; }
+    /* Prices: one list of products, each card listing every store's offer. */
+    .prices-toolbar { margin:0 0 2px; }
+    .prices-toolbar .prices-search { margin:0 0 2px; }
+    .prices-toolbar .prices-filterbox { margin:2px 0 6px; }
+    .cat-strip-sticky {
+      position:sticky; top:var(--prices-topbar-h,56px); z-index:20;
+      margin:0 0 10px; padding:6px 0; background:var(--bg);
+    }
+    .card-unit { color:#3c6b52; }
+    .add-basket-btn { font:inherit; font-size:12px; font-weight:800; min-height:44px; padding:5px 11px; border-radius:var(--radius-pill); border:1px solid var(--border-strong); background:var(--surface); color:var(--brand); cursor:pointer; white-space:nowrap; }
     .add-basket-btn.in-basket { background:var(--emerald-bg); border-color:var(--emerald-border); color:var(--emerald-ink); }
     .products-tools { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; }
     .products-list { max-height:52vh; overflow:auto; padding-inline-end:2px; }
     .products-group { border:1px solid var(--border); border-radius:12px; padding:8px 10px 10px; margin:0 0 10px; }
     .products-group legend { font-size:12px; font-weight:800; padding:0 4px; color:var(--ink-secondary); }
-    .product-check { display:flex; align-items:center; gap:8px; min-height:38px; font-size:13.5px; }
+    .product-check { display:flex; align-items:center; gap:8px; min-height:44px; font-size:13.5px; }
     .product-check input { width:20px; height:20px; accent-color:var(--brand); flex:none; }
     .cart-add { display:flex; flex-direction:column; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin:0 0 12px; }
     .cart-add-label { font-size:12px; font-weight:800; color:var(--ink-secondary); }
@@ -703,7 +706,8 @@
     #storesDialog h2,#productsDialog h2 { margin:0; font-size:20px; }
     #storesDialog .price-note,#productsDialog .price-note { margin:5px 0 8px; }
     .store-dialog-head,.store-dialog-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    .store-dialog-foot { position:sticky; bottom:-16px; padding:8px 0; background:var(--surface); }
+    .store-dialog-foot { position:sticky; bottom:-16px; padding:8px 0; background:var(--surface); flex-wrap:wrap; }
+    .store-dialog-foot .price-action { flex:1 1 0; min-width:0; white-space:nowrap; padding-inline:8px; font-size:11.5px; }
     .store-dialog-foot .primary { background:var(--brand); color:white; }
     .branch-option { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); }
     .branch-option strong,.branch-option small { display:block; }
@@ -785,38 +789,37 @@
       <button id="chooseProducts" class="price-action" type="button" aria-haspopup="dialog">בחירת מוצרים</button>
     </section>
 
-    <section aria-labelledby="quickTitle" id="quickSection">
-      <div class="price-section-head"><h2 id="quickTitle">השוואה מהירה</h2><p class="price-note" id="quickNote"></p></div>
-      <div id="quickGrid"></div>
-    </section>
-    <section class="prices-search" aria-label="חיפוש מוצרים">
-      <label for="searchInput">חיפוש מוצרים</label>
-      <div class="search-box">
-        <svg class="prices-control-icon price-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-        <input id="searchInput" class="search-input" type="search" autocomplete="off" maxlength="100" dir="auto" placeholder="שם מוצר או ברקוד" aria-describedby="searchHint" />
-        <button id="searchClear" class="search-clear" type="button" aria-label="ניקוי החיפוש">×</button>
-      </div>
-      <p id="searchHint" class="price-note">החיפוש כולל את רשימת המוצרים הקבועים ואת קובצי המחירים של החנויות שבחרת.</p>
-    </section>
-    <details class="prices-filterbox" id="priceFilters">
-      <summary>סינון <span id="priceFilterCount"></span></summary>
+    <div class="prices-toolbar">
+      <section class="prices-search" aria-label="חיפוש מוצרים">
+        <label for="searchInput">חיפוש מוצרים</label>
+        <div class="search-box">
+          <svg class="prices-control-icon price-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="searchInput" class="search-input" type="search" autocomplete="off" maxlength="100" dir="auto" placeholder="שם מוצר או ברקוד" aria-describedby="searchHint" />
+          <button id="searchClear" class="search-clear" type="button" aria-label="ניקוי החיפוש">×</button>
+        </div>
+        <p id="searchHint" class="price-note">החיפוש כולל את המצרכים שלך ואת כל מוצרי קובצי המחירים של החנויות שבחרת.</p>
+      </section>
+      <details class="prices-filterbox" id="priceFilters">
+        <summary>סינון <span id="priceFilterCount"></span></summary>
         <div id="storeFilterRow" class="filter-row"></div>
         <div class="filter-row" id="priceFilterRow">
           <button class="chip" id="toggleDeals" data-filter="deals">מבצעים פעילים</button>
           <button class="chip" id="toggleLows" data-filter="lows">שפל של 30 יום</button>
           <button class="chip" id="toggleWalkOnly" data-filter="walk">רק חנויות בהליכה</button>
         </div>
-        <div id="catStrip" class="cat-strip"></div>
       </details>
+    </div>
+    <div id="catStrip" class="cat-strip cat-strip-sticky" role="group" aria-label="סינון לפי מדף"></div>
     <section aria-labelledby="catalogTitle" id="catalogSection" hidden>
-      <div class="price-section-head"><h2 id="catalogTitle">תוצאות מקובצי המחירים</h2></div>
+      <div class="price-section-head"><h2 id="catalogTitle">עוד מוצרים מקובצי המחירים</h2></div>
       <p class="price-note" role="status" id="catalogStatus"></p>
       <div class="cards-grid" id="catalogGrid"></div>
       <button class="price-action" id="moreCatalog" type="button" hidden>הצגת מוצרים נוספים</button>
     </section>
     <section aria-labelledby="staplesTitle" id="staplesSection">
       <div class="price-section-head" id="staplesHeading">
-        <h2 id="staplesTitle">מצרכים קבועים</h2><p class="price-note" id="staplesDetail">המצרכים הקבועים, עם מבצעים והיסטוריית מחירים כשיש מידע.</p>
+        <h2 id="staplesTitle">מצרכים קבועים</h2><p class="price-note" id="priceSummary"></p>
+        <p class="price-note" id="staplesDetail">כל מצרך עם המחירים בכל החנויות שבחרת, מבצעים והיסטוריית מחירים כשיש מידע.</p>
         <p class="price-note" id="legacyCarrefourNotice" hidden></p>
       </div>
       <div id="cardsGrid" class="cards-grid"><div class="empty-state">המחירים בטעינה…</div></div>
@@ -827,6 +830,17 @@
     <h1 id="privateHeading" class="sabi-sr-only workspace-heading" tabindex="-1">מזווה</h1>
     <p class="sabi-pane-note" id="agentOffline" hidden>כדי לפתוח את האזור האישי צריך להתחבר לאינטרנט.</p>
     <p id="agentAccessNote" class="sabi-sr-only">כניסה לחשבון כדי לראות את המזווה ואת תוכנית הקניות שלך.</p>
+    <div class="pane-skeleton" id="paneSkeleton" hidden aria-hidden="true">
+      <span class="sk-title"></span>
+      <span class="sk-card"></span>
+      <span class="sk-card"></span>
+      <span class="sk-line"></span>
+      <span class="sk-line short"></span>
+    </div>
+    <div class="pane-error" id="paneError" role="alert" hidden>
+      <p>האזור האישי לא נטען. ייתכן שהחיבור איטי או שהשירות לא זמין כרגע.</p>
+      <button class="price-action" id="paneRetry" type="button">ניסיון חוזר</button>
+    </div>
     <iframe aria-describedby="agentAccessNote" id="agentFrame" title="כניסה לאזור האישי" sandbox="allow-scripts allow-same-origin allow-forms" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
   </main>
 
@@ -856,7 +870,7 @@
       </form>
     </details>
     <details id="branchSources"><summary>מקורות המחירים והכיסוי</summary><div id="branchSourceList"></div></details>
-    <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button">חזרה לחנויות בתל אביב</button><button class="price-action primary" id="applyStores" type="button">שמירת החנויות</button></div>
+    <div class="store-dialog-foot"><button class="price-action" id="resetStores" type="button">חזרה לחנויות בתל אביב</button><button class="price-action" id="clearStores" type="button">ניקוי הבחירה</button><button class="price-action primary" id="applyStores" type="button">שמירת החנויות</button></div>
   </dialog>
 
   <dialog id="productsDialog" aria-labelledby="productsTitle">
@@ -1331,11 +1345,13 @@
       return '<span class="grocery-icon ' + tone + '" aria-hidden="true">' +
         '<svg viewBox="0 0 24 24" focusable="false">' + artwork + '</svg></span>';
     }
-    function priceIdentity(item) {
+    function priceIdentity(item, unitNote = "") {
       return '<div class="card-identity">' + itemIcon(item) +
         '<div class="card-title-group"><h2 class="card-title" dir="auto">' + esc(localProductName(String(item.name))) + '</h2>' +
         '<div class="card-meta">' +
-        '<span class="card-cat"><bdi>' + esc(item.category || 'מצרכים') + '</bdi></span></div></div></div>';
+        '<span class="card-cat"><bdi>' + esc(item.category || 'מצרכים') + '</bdi></span>' +
+        (unitNote ? '<span class="card-cat card-unit"><bdi>' + esc(unitNote) + '</bdi></span>' : '') +
+        '</div></div></div>';
     }
 
     function renderMatchRow(m, isWinner, isWalkHighlight, legacy = legacyCarrefourSnapshot(m.store)) {
@@ -1498,35 +1514,25 @@
       // "עד" instead of a dash: a numeric range in RTL text can reverse.
       return 'מארזים ' + fmt(low) + ' עד ' + fmt(high) + ' ' + unit;
     }
-    // One block per product, cheapest offer first, every offer showing the
-    // shelf description so a pricier product can be chosen knowingly.
-    function renderQuick() {
-      const section = document.getElementById("quickSection");
-      const grid = document.getElementById("quickGrid");
-      const note = document.getElementById("quickNote");
-      if (!section || !grid || !note) return;
-      if (state.search) { section.hidden = true; return; }
+    // One line above the list: which store leads the comparison, and what the
+    // list cannot rank. Every product's offers live in its own card below.
+    function renderPriceSummary() {
+      const note = document.getElementById("priceSummary");
+      if (!note) return;
       const comparison = quickComparison();
       const rows = comparison.rows;
-      section.hidden = false;
       if (!rows.length) {
-        note.textContent = "";
-        grid.innerHTML = '<div class="empty-state">אין עדיין שני מחירים להשוואה עבור המוצרים והחנויות שבחרתם.</div>';
+        note.textContent = "אין עדיין שני מחירים להשוואה עבור המצרכים והחנויות שבחרת.";
         return;
       }
       const wins = {}, shared = {};
-      let tiedRows = 0, missingCells = 0;
-      let html = '<div class="quick-list">';
-      let unmatchedRows = 0;
+      let tiedRows = 0, missingCells = 0, unmatchedRows = 0;
       for (const row of rows) {
         // A pack sold by the piece is only comparable with another pack whose
-        // size we know; offers without a pack size are listed, never ranked.
+        // size we know; offers without a pack size are never ranked.
         const comparable = row.family === "unit"
           ? row.cells.filter(function (cell) { return cell.pack >= 2; })
           : row.cells;
-        const loose = row.family === "unit"
-          ? row.cells.filter(function (cell) { return !(cell.pack >= 2); })
-          : [];
         const cheapest = comparable.length ? Math.min.apply(null, comparable.map(function (cell) { return cell.rate; })) : null;
         const cheapestCells = cheapest === null ? [] : comparable.filter(function (cell) { return cell.rate === cheapest; });
         const ranked = comparable.length >= 2;
@@ -1541,35 +1547,7 @@
           unmatchedRows += 1;
         }
         if (row.cells.length < comparison.stores.length) missingCells += comparison.stores.length - row.cells.length;
-        const packText = packLabel(comparable, row.family);
-        html += '<article class="quick-item">' +
-          '<div class="quick-item-head"><div class="quick-item-title">' + itemIcon(row.item) +
-          '<h3 class="quick-item-name" dir="auto">' + esc(localProductName(row.item.name)) + '</h3></div>' +
-          '<span class="quick-unit">' + (row.unit ? 'לכל ' + esc(row.unit) : '') + (packText ? ' · ' + esc(packText) : '') + '</span></div>' +
-          '<ul class="quick-offers">';
-        const ordered = comparable.slice().sort(function (a, b) { return a.rate - b.rate; })
-          .concat(loose.slice().sort(function (a, b) { return a.shelf - b.shelf; }));
-        for (const cell of ordered) {
-          const isCheapest = ranked && cell.rate === cheapest && comparable.indexOf(cell) !== -1;
-          const isLoose = loose.indexOf(cell) !== -1;
-          html += '<li class="quick-offer' + (isCheapest ? ' best' : '') + '">' +
-            '<div class="offer-line">' +
-              '<span class="offer-store">' + esc(cell.store.short_name || cell.store.label) + '</span>' +
-              '<span class="offer-price num">₪' + (isLoose ? cell.shelf.toFixed(2) : cell.rate.toFixed(2)) +
-                (isCheapest ? '<span class="quick-best-tag">' + (cheapestCells.length > 1 ? 'הזול (תיקו)' : 'הזול') + '</span>' : '') +
-                (cell.promo ? '<span class="quick-best-tag quick-promo-tag">מבצע</span>' : '') + '</span>' +
-            '</div>' +
-            (isLoose ? '<div class="offer-shelf">מחיר לאריזה · לא להשוואה</div>'
-                     : (cell.shelf > cell.rate + 0.001 ? '<div class="offer-shelf">מדף ₪' + cell.shelf.toFixed(2) + '</div>' : '')) +
-            '<div class="offer-product" dir="auto">' + esc(cell.product || "ללא תיאור מדף") + '</div>' +
-          '</li>';
-        }
-        if (!ranked && row.cells.length > 1) html += '<li class="quick-note">אין שני מחירים בני השוואה למוצר הזה</li>';
-        html += '</ul></article>';
       }
-      html += '</div>';
-      grid.innerHTML = html;
-
       const ranked = comparison.stores.filter(function (store) { return (wins[store.label] || 0) > 0 || (shared[store.label] || 0) > 0; })
         .map(function (store) { return { store: store, count: wins[store.label] || 0, shared: shared[store.label] || 0 }; })
         .sort(function (a, b) { return b.count - a.count || b.shared - a.shared; });
@@ -1584,7 +1562,6 @@
       if (tiedRows) parts.push("תיקו בין חנויות ב־" + tiedRows + (tiedRows === 1 ? " מוצר" : " מוצרים"));
       if (missingCells) parts.push("לא לכל מוצר יש מחיר בכל החנויות");
       if (unmatchedRows) parts.push("ב־" + unmatchedRows + " מוצרים אין שני מחירים בני השוואה");
-      parts.push("השוואה לכל מוצר בנפרד");
       note.textContent = parts.join(" · ");
     }
 
@@ -1619,7 +1596,7 @@
       const historicalStore = historical?.branch.label;
       renderLegacyCarrefourNotice(historical);
       renderProductScope();
-      renderQuick();
+      renderPriceSummary();
       const low = item => item.trend?.is_low && (!historicalStore || item.matches?.[0]?.store !== historicalStore);
       document.getElementById("priceFilterCount").textContent = [state.storeFilters.length > 0, state.walkOnly, state.onlyDeals, state.onlyLows, state.category !== "All"].filter(Boolean).length ? "· פעיל" : "";
       document.getElementById("staplesHeading").hidden = false;
@@ -1707,10 +1684,12 @@
           rowsHtml += renderMatchRow(visibleMatches[idx], !priceCatalog?.custom && idx === 0, !priceCatalog?.custom && idx === walkHighlightIdx, historical);
         }
 
+        const firstMode = matches[0] ? modeOf(matches[0]) : "";
+        const unitNote = firstMode === "weight" ? "לכל ק״ג" : firstMode === "count" ? "ליחידה" : "";
         html +=
           '<article class="card">' +
             '<div class="card-header">' +
-              priceIdentity(item) +
+              priceIdentity(item, unitNote) +
               '<div class="card-badges">' +
                 (isLow ? '<span class="low-badge num">-' + Number(item.trend.pct_below_avg || 0) + '% · שפל של 30 יום</span>' : '') +
                 '<button type="button" class="add-basket-btn' + (inBasket ? ' in-basket' : '') + '" data-add-item="' + esc(item.name) + '" aria-label="' +
@@ -2829,7 +2808,9 @@
         const s = storeSums[i];
         const tag = s.store.tier === "neighborhood" ? "הליכה" : "נסיעה";
         const active = s.store.label === storeLabel ? "active" : "";
-        const totalTxt = s.unknown > 0 ? "\u20AA" + s.total.toFixed(2) + "+" : "\u20AA" + s.total.toFixed(2);
+        const totalTxt = !(s.total > 0) && s.unknown > 0
+          ? "אין מחיר"
+          : s.unknown > 0 ? "\u20AA" + s.total.toFixed(2) + "+" : "\u20AA" + s.total.toFixed(2);
         html +=
           '<button type="button" class="store-tab ' + active + '" aria-pressed="' + Boolean(active) + '" data-gtb-store="' + esc(s.store.label) + '">' +
             '<div class="store-tab-name">' + tag + ": " + esc(s.store.short_name) + "</div>" +
@@ -3257,7 +3238,33 @@
         '#pantry': ['mobilePantry', 'agentWorkspace', 'privateHeading', 'מזווה', 'pantry'],
         '#shopping-plan': ['mobilePlan', 'agentWorkspace', 'privateHeading', 'תכנון קניות', 'plan']
       };
-      let route, frameLoaded = false;
+      const skeleton = document.getElementById('paneSkeleton');
+      const paneError = document.getElementById('paneError');
+      const paneRetry = document.getElementById('paneRetry');
+      let route, frameLoaded = false, frameState = 'idle', frameTimer = 0;
+      // The private pane used to be a pure white rectangle for two to three
+      // seconds, and stayed white forever when the worker was down.
+      function setPaneState(next) {
+        frameState = next;
+        if (skeleton) skeleton.hidden = next !== 'loading';
+        if (paneError) paneError.hidden = next !== 'error';
+        frame.hidden = !navigator.onLine || next === 'error';
+      }
+      // A frame that never loads fires "load" on its error page too, so the
+      // pane is only trusted once a reachability probe answers.
+      function loadFrame(retry = false) {
+        setPaneState('loading');
+        frameLoaded = false;
+        clearTimeout(frameTimer);
+        const url = retry ? embedUrl + '?retry=' + Date.now() : embedUrl;
+        frame.src = url;
+        frameTimer = setTimeout(function () { if (!frameLoaded) setPaneState('error'); }, 12000);
+        // Runs beside the frame, so a dead worker shows the error instead of
+        // an error page that still fires "load".
+        fetch(url, {mode: 'no-cors', cache: 'no-store'}).catch(function () {
+          frameLoaded = false; setPaneState('error');
+        });
+      }
       function sendView() {
         const view = routes[route]?.[4];
         if (frameLoaded && view && navigator.onLine) {
@@ -3278,8 +3285,10 @@
         }
         freshness.hidden = route !== '#prices';
         offline.hidden = !view || navigator.onLine;
-        frame.hidden = !navigator.onLine;
-        if (view && navigator.onLine && !frame.hasAttribute('src')) frame.src = embedUrl;
+        if (!view || !navigator.onLine) setPaneState('idle');
+        else if (!frame.hasAttribute('src')) loadFrame();
+        else if (frameState === 'idle') setPaneState(frameLoaded ? 'ready' : 'loading');
+        frame.hidden = !navigator.onLine || frameState === 'error';
         if (!changed) return;
         document.title = title + ' | סבי פרייס';
         if (view) { document.getElementById(heading).textContent = title; sendView(); }
@@ -3304,7 +3313,11 @@
         tab.addEventListener('pointerenter', warmConnection);
         tab.addEventListener('focus', warmConnection);
       }
-      frame.addEventListener('load', () => { frameLoaded = true; sendView(); });
+      frame.addEventListener('load', () => {
+        if (frameState === 'error') return;
+        frameLoaded = true; clearTimeout(frameTimer); setPaneState('ready'); sendView();
+      });
+      if (paneRetry) paneRetry.addEventListener('click', () => { if (navigator.onLine) loadFrame(true); });
       window.addEventListener('message', event => {
         if (event.origin !== embedOrigin || event.source !== frame.contentWindow || !routes[route]?.[4]) return;
         if (event.data?.type !== 'sabi:active-view' || !['pantry','plan'].includes(event.data.view)) return;
@@ -3318,6 +3331,15 @@
       window.addEventListener('hashchange', () => show(true));
       ['offline','online'].forEach(event => window.addEventListener(event, () => { show(); sendView(); }));
       show();
+    })();
+    // The category strip sticks under the top bar, whose height is not fixed.
+    (function pinCategoryStrip() {
+      if (typeof document.querySelector !== "function") return;
+      const bar = document.querySelector('.topbar');
+      const set = function () { document.documentElement.style.setProperty('--prices-topbar-h', (bar ? bar.offsetHeight : 56) + 'px'); };
+      set();
+      window.addEventListener('resize', set);
+      window.addEventListener('orientationchange', set);
     })();
     updateBasketBadge();
     loadPrices(false);
