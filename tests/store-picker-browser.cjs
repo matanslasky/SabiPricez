@@ -18,6 +18,8 @@ const assert=require('node:assert/strict');
   await p.goto(base);
   await p.locator('#cardsGrid .card').first().waitFor();
   await p.locator('#chooseStores').click();
+  // The sheet opens on the stores already in use; this case is about choosing from scratch.
+  await p.locator('#clearStores').click();
   await p.locator('#nearbyCities').waitFor();
   assert.equal(await p.locator('#nearbyResults button').count(),0);
   await p.locator('#nearbyCities').click();
