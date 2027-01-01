@@ -130,6 +130,39 @@ def branch_price(chain, cfg, branch_info, refname, timestamp, catalog):
     return branch, rows
 
 
+SEED = ROOT / 'catalog-seed'
+
+
+def seed_branch(chain, cfg, branch_info):
+    """A verified snapshot committed to the repo, used only when a branch fails live.
+
+    The retailer's own host is geo-blocked for CI and the public OVER archive
+    rate-limits shared runner addresses, so one branch can be impossible to
+    fetch on a given day. The seed carries its own timestamp and attribution:
+    it is published as that date, never as today's price.
+    """
+    sid, city, name, address, *brand = branch_info
+    branch_id = f'{chain}-{sid}'
+    path = SEED / f'{branch_id}.json'
+    if not path.is_file():
+        raise ValueError('no committed seed')
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    rows = doc.get('rows')
+    if doc.get('id') != branch_id or not isinstance(rows, list) or len(rows) < 500:
+        raise ValueError('seed disagrees with the branch')
+    if not all(isinstance(r, list) and len(r) == 7 and isinstance(r[3], int) and r[3] > 1 for r in rows):
+        raise ValueError('seed contains an invalid price or row')
+    at = datetime.fromisoformat(doc['asOf'])
+    if at.tzinfo is None:
+        raise ValueError('seed timestamp has no timezone')
+    stem = f"PriceFull{cfg['id']}-{int(cfg['sub']):03d}-{int(sid):03d}-"
+    if not str(doc.get('file', '')).startswith(stem) or doc.get('via') != over_mahsanei.SOURCE:
+        raise ValueError('seed file name or attribution disagrees with the branch')
+    branch = dict(id=branch_id, name=name, address=address, city=city, brand=brand[0] if brand else cfg['brand'],
+                  source=cfg['source'], file=doc['file'], asOf=doc['asOf'], count=len(rows), via=doc['via'])
+    return branch, rows
+
+
 def read_mahsanei_file(path):
     cfg = PILOT['mahsanei-hashuk']
     match = re.fullmatch(r'PriceFull7290661400001-003-242-(\d{8}-\d{6})\.gz', path.name, re.I)
@@ -175,17 +208,24 @@ def fetch_chain(inp):
     client.close()
     archive = {'mahsanei-hashuk': over_mahsanei.MAHSANEI, 'carrefour': over_mahsanei.CARREFOUR}.get(chain)
     for branch in failed.copy():
-        if not archive or branch[0] != archive.store:
-            continue
+        if archive and branch[0] == archive.store:
+            try:
+                name, stamp, catalog = over_mahsanei.read_latest(fresh, archive)
+                row, codes = branch_price(chain, cfg, branch, name, stamp, catalog)
+                row['via'] = over_mahsanei.SOURCE
+                print(f'{row["id"]}: validated attributed OVER fallback', flush=True)
+                output.append((row, codes))
+                failed.remove(branch)
+                continue
+            except Exception as error:
+                print(f'{chain}-{branch[0]} OVER fallback not usable: {type(error).__name__}: {error}', file=sys.stderr, flush=True)
         try:
-            name, stamp, catalog = over_mahsanei.read_latest(fresh, archive)
-            row, codes = branch_price(chain, cfg, branch, name, stamp, catalog)
-            row['via'] = over_mahsanei.SOURCE
-            print(f'{row["id"]}: validated attributed OVER fallback', flush=True)
+            row, codes = seed_branch(chain, cfg, branch)
+            print(f'{row["id"]}: live fetch unavailable, publishing the committed seed of {row["asOf"]}', flush=True)
             output.append((row, codes))
             failed.remove(branch)
         except Exception as error:
-            print(f'{chain}-{branch[0]} OVER fallback not usable: {type(error).__name__}: {error}', file=sys.stderr, flush=True)
+            print(f'{chain}-{branch[0]} seed not usable: {type(error).__name__}: {error}', file=sys.stderr, flush=True)
     return output, failed
 
 
